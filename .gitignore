@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+# local data caches / downloads
+data/
+*.gwf
+*.hdf5
