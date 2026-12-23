@@ -81,10 +81,14 @@ def _validate(name: str, ifo: str, arr, n: int) -> np.ndarray:
 def refine(event: Event, components: list[Component], max_passes: int = 5, tol: float = 1e-3,
            callback: Callable[[PassRecord], None] | None = None) -> Decomposition:
     """Backfitting: each component refits to the data minus every other component's template."""
+    names = [c.name for c in components]
+    dups = sorted({n for n in names if names.count(n) > 1})
+    if dups:
+        raise ValueError(f"component names must be unique; duplicated: {', '.join(dups)}")
     states: dict[str, dict[str, Any]] = {}
     templates = {c.name: {ifo: np.zeros(seg.n) for ifo, seg in event.segments.items()}
                  for c in components}
-    dec = Decomposition(event, components, states, templates)
+    dec = Decomposition(event, components, states, templates)  # shares the dicts above
     for p in range(max_passes):
         t_start = time.perf_counter()
         changes: dict[str, dict[str, float]] = {}
@@ -99,10 +103,10 @@ def refine(event: Event, components: list[Component], max_passes: int = 5, tol: 
             else:
                 changes[c.name] = {
                     ifo: float(np.linalg.norm(new[ifo] - templates[c.name][ifo])
-                               / max(np.linalg.norm(new[ifo]), 1e-300))
+                               / max(np.linalg.norm(new[ifo]), np.linalg.norm(templates[c.name][ifo]),
+                                     1e-6 * np.linalg.norm(event.segments[ifo].data)))
                     for ifo in new}
             templates[c.name] = new
-            dec.templates[c.name] = new
         record = PassRecord(p, changes, time.perf_counter() - t_start)
         dec.history.append(record)
         if callback is not None:

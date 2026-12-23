@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pytest
 
@@ -37,10 +39,6 @@ class Tone(Component):
     def template(self, state, segment):
         t = segment.times
         return state[0] * np.sin(2 * np.pi * F0 * t) + state[1] * np.cos(2 * np.pi * F0 * t)
-
-
-class Tone2(Tone):
-    name = "tone2"
 
 
 class Bad(Component):
@@ -99,7 +97,8 @@ def test_save_load_roundtrip(tmp_path):
     dec = refine(make_event(), [Trend(), Tone()], max_passes=5)
     p = tmp_path / "dec.pkl"
     dec.save(p)
-    with warnings_off():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
         back = Decomposition.load(p)
     assert np.array_equal(back.residual("H1"), dec.residual("H1"))
     Tone.version = "2"
@@ -110,17 +109,6 @@ def test_save_load_roundtrip(tmp_path):
         Tone.version = "1"
 
 
-class warnings_off:
-    def __enter__(self):
-        import warnings
-        self._c = warnings.catch_warnings()
-        self._c.__enter__()
-        warnings.simplefilter("error")
-
-    def __exit__(self, *a):
-        self._c.__exit__(*a)
-
-
 @pytest.mark.parametrize("make", [lambda n: np.zeros(n + 1), lambda n: np.zeros((n, 1)),
                                   lambda n: np.zeros(n, dtype=complex)])
 def test_other_bad_shapes_raise(make):
@@ -129,3 +117,31 @@ def test_other_bad_shapes_raise(make):
             return make(segment.n)
     with pytest.raises(ValueError, match="bad/H1"):
         refine(make_event(), [Odd()])
+
+
+class Tiny(Component):
+    name = "tiny"
+    version = "1"
+    kind = "noise"
+
+    def fit(self, segment, previous=None):
+        return (previous or 0) + 1
+
+    def template(self, state, segment):
+        return 1e-12 * np.random.default_rng(state).normal(size=segment.n)
+
+
+def test_duplicate_names_raise():
+    with pytest.raises(ValueError, match="tone"):
+        refine(make_event(), [Tone(), Tone()])
+
+
+def test_negligible_component_does_not_block_convergence():
+    dec = refine(make_event(), [Trend(), Tone(), Tiny()], max_passes=50)
+    assert dec.converged is True
+
+
+def test_defaults_converge_and_first_pass_changes_are_one():
+    dec = refine(make_event(), [Trend(), Tone()])
+    assert dec.converged is True
+    assert all(v == 1.0 for per in dec.history[0].changes.values() for v in per.values())
