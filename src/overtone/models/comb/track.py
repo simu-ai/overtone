@@ -164,6 +164,26 @@ def fit(y, use, fs, w, duration, s):
             c += np.sum(tr_["tau_p"] ** 2) / s["tau_sd"] ** 2
         return c
 
+    def delay_system(tr_, a):
+        """Linearised delay problem: Jacobian X (used samples x delay knots), prior precision P, knots, residual."""
+        tau, G = evaluate(tr_, tu)
+        h, dh = _h(w, a, tu, tau, deriv=True)
+        r = yu - np.real(G * h)
+        J = np.real(G * dh)
+        blocks, prior, th = [], [], []
+        if nb:
+            j0, j1, w0, w1 = _hat_periodic(np.mod(f_mod * tu, 1.0), nb)
+            blocks.append(sp.csr_matrix((np.r_[w0 * J, w1 * J], (rows, np.r_[j0, j1])), shape=(len(u), nb)))
+            # weak ridge; the mean periodic delay is pinned to 0 (a constant delay is the teeth's phase)
+            prior.append(sp.csr_matrix(np.eye(nb) / s["tau_sd"] ** 2 + 1e4 / sigma2 * np.ones((nb, nb))))
+            th.append(tr_["tau_p"])
+        if nk:
+            j0, j1, w0, w1 = _hat_linear(tu, ds, nk)
+            blocks.append(sp.csr_matrix((np.r_[w0 * J, w1 * J], (rows, np.r_[j0, j1])), shape=(len(u), nk)))
+            prior.append(Rs)
+            th.append(tr_["tau_s"])
+        return sp.hstack(blocks).tocsc(), sp.block_diag(prior).tocsc(), np.concatenate(th), r
+
     a = _demod(yu, tu, w, np.zeros(len(tu)), np.ones(len(tu)))
     c_fixed = cost(tr, a)
     if nb:
@@ -195,25 +215,7 @@ def fit(y, use, fs, w, duration, s):
             p = spl.spsolve((X.T @ X + 1e-9 * sp.eye(2 * nb)).tocsc(), X.T @ yu)
             tr["g_p"] = p[:nb] + 1j * p[nb:]
         # Gauss-Newton step on (tau_p, tau_s)
-        tau, G = evaluate(tr, tu)
-        h, dh = _h(w, a, tu, tau, deriv=True)
-        r = yu - np.real(G * h)
-        J = np.real(G * dh)
-        blocks, prior, th = [], [], []
-        if nb:
-            j0, j1, w0, w1 = _hat_periodic(np.mod(f_mod * tu, 1.0), nb)
-            blocks.append(sp.csr_matrix((np.r_[w0 * J, w1 * J], (rows, np.r_[j0, j1])), shape=(len(u), nb)))
-            # weak ridge; the mean periodic delay is pinned to 0 (a constant delay is the teeth's phase)
-            prior.append(sp.csr_matrix(np.eye(nb) / s["tau_sd"] ** 2 + 1e4 / sigma2 * np.ones((nb, nb))))
-            th.append(tr["tau_p"])
-        if nk:
-            j0, j1, w0, w1 = _hat_linear(tu, ds, nk)
-            blocks.append(sp.csr_matrix((np.r_[w0 * J, w1 * J], (rows, np.r_[j0, j1])), shape=(len(u), nk)))
-            prior.append(Rs)
-            th.append(tr["tau_s"])
-        X = sp.hstack(blocks).tocsc()
-        P = sp.block_diag(prior).tocsc()
-        th = np.concatenate(th)
+        X, P, th, r = delay_system(tr, a)
         d = spl.spsolve(((X.T @ X) / sigma2 + P).tocsc(), X.T @ r / sigma2 - P @ th)
         c0 = cost(tr, a)
         for step in (1.0, 0.5, 0.25, 0.125, 0.0):
@@ -230,5 +232,22 @@ def fit(y, use, fs, w, duration, s):
         tr["g_p"] = tr["g_p"] / sc
         G = G / sc
     a = _demod(yu, tu, w, tau, G)
-    tr.update(cost_fixed=float(c_fixed), cost_tracked=float(cost(tr, a)), sigma2=sigma2, hist=hist)
+    # leakage guard in the tracked frame: each tooth must be a local peak of the demodulated spectrum (half a bin of
+    # the hour, pi/T rad/s, on either side), as the fixed fold requires of fixed teeth. A wandering tooth decoheres
+    # on the fixed fold and can fail the fixed-frame test although it is a clean peak once its delay is followed
+    a_lo = _demod(yu, tu, w - np.pi / duration, tau, G)
+    a_hi = _demod(yu, tu, w + np.pi / duration, tau, G)
+    peak = np.abs(a) ** 2 >= np.maximum(np.abs(a_lo) ** 2, np.abs(a_hi) ** 2)
+    # effective number of track parameters: the delays' trace of the (prior-regularised) hat matrix, plus the
+    # periodic complex gains (less one complex gauge, the gain/amplitude scale). Under no wander the drop in cost
+    # from fixed to tracked is about this many (chi^2 with dof degrees of freedom)
+    dof = 0.0
+    if nb or nk:
+        X, P, _, _ = delay_system(tr, a)
+        F = ((X.T @ X) / sigma2).toarray()
+        dof = float(np.trace(np.linalg.solve(F + P.toarray(), F)))
+    if nb and s["gain"]:
+        dof += 2 * nb - 2
+    tr.update(cost_fixed=float(c_fixed), cost_tracked=float(cost(tr, a)), sigma2=sigma2, hist=hist,
+              peak=peak, dof=dof, penalty=dof + 3 * np.sqrt(2 * max(dof, 1.0)))
     return a, tr

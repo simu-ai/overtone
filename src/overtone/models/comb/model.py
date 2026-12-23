@@ -23,6 +23,7 @@ only a present tracked comb is refitted with the track.
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -53,6 +54,9 @@ class CombFit:
     stack_z: float = 0.0      # sum(snr2 - 1) over allowed teeth, robust z against the shifted copies
     threshold: float = 0.0    # that threshold on snr2
     track: dict | None = None # phase tracking (track.py): f_mod, tau_p, g_p, knot, tau_s and diagnostics; None: fixed
+    track_path: str = ""      # "" (no track_phase), "fixed" (absent), "tracked", "rejected" (gain <= penalty), "no-psd"
+    track_dcost: float = 0.0  # cost_fixed - cost_tracked of the tracked fit (whitened chi^2 + priors)
+    track_penalty: float = 0.0  # what it had to exceed: effective track dof + 3 sqrt(2 dof)
 
 
 @dataclass
@@ -370,7 +374,7 @@ class CombComponent(Component):
             # power belongs to a line off the tooth (leakage), not to the comb
             peak = np.abs(a) ** 2 >= np.maximum(np.abs(a_lo) ** 2, np.abs(a_hi) ** 2)
             keep &= peak
-            trk = None
+            trk, path, dcost, penalty = None, ("fixed" if extra["track"] else ""), 0.0, 0.0
             if extra["track"] and is_present:
                 # modulated timing (presence was tested on the fixed fold above): refit all allowed teeth with a
                 # tracked delay and gain, on data whitened in the comb's band so that the common delay weights the
@@ -381,16 +385,31 @@ class CombComponent(Component):
                 xz, fz, q = tr_faded._decimated(hi + 3.0)
                 use_z = use if q == 1 else use.reshape(-1, q).all(1)
                 kk = np.nonzero(ok)[0]
-                zw, uw, fw, Wk = _track.whiten(xz, use_z, fz, lo, hi, f[kk])
-                a_t, trk = _track.fit(zw, uw, fw, 2 * np.pi * f[kk], T, extra["track"])
-                a = np.zeros(K, complex)
-                a[kk] = a_t / Wk                        # back to strain
-                snr2 = np.abs(a) ** 2 / noise           # against the fold's local noise (mean |G|^2 = 1)
-                keep = ok & (snr2 > floor) & peak
+                try:
+                    zw, uw, fw, Wk = _track.whiten(xz, use_z, fz, lo, hi, f[kk])
+                except ValueError as e:                 # too little clean data for the noise spectrum
+                    warnings.warn(f"comb {name}: {e}; keeping the fixed fold", RuntimeWarning, stacklevel=2)
+                    path = "no-psd"
+                else:
+                    a_t, fitted = _track.fit(zw, uw, fw, 2 * np.pi * f[kk], T, extra["track"])
+                    dcost, penalty = fitted["cost_fixed"] - fitted["cost_tracked"], fitted["penalty"]
+                    # accept the track only if it lowers the misfit by more than its effective number of
+                    # parameters would by chance (null mean + 3 sd); otherwise the fixed fold stands
+                    if dcost > penalty:
+                        trk, path = fitted, "tracked"
+                        a = np.zeros(K, complex)
+                        a[kk] = a_t / Wk                        # back to strain
+                        snr2 = np.abs(a) ** 2 / noise           # against the fold's local noise (mean |G|^2 = 1)
+                        # leakage guard in the tracked frame (a wandering tooth decoheres on the fixed fold)
+                        peak = np.zeros(K, bool)
+                        peak[kk] = fitted["peak"]
+                        keep = ok & (snr2 > floor) & peak
+                    else:
+                        path = "rejected"
             shrink = 1 - 1 / snr2[keep]               # positive-part James-Stein weight
             k = np.nonzero(keep)[0]
             state.combs.append(CombFit(name, sp, off, k, a[keep] * shrink, snr2[keep], is_present, n_ok, n_sig,
-                                       n_null, stack_z, thr, trk))
+                                       n_null, stack_z, thr, trk, path, dcost, penalty))
             taken = np.sort(np.r_[taken, f[keep]])
         return state
 
@@ -413,9 +432,9 @@ class CombComponent(Component):
             chunk = 1 << 20
             for s in range(0, segment.n, chunk):
                 tt = t[s:s + chunk]
-                G = None
+                Gt = None
                 if c.track is not None:
-                    tau, G = _track.evaluate(c.track, tt)
+                    tau, Gt = _track.evaluate(c.track, tt)
                     tt = tt - tau
                 q = np.mod(tt / P, 1.0) * L
                 j = np.minimum(q.astype(np.int64), L - 1)
@@ -423,8 +442,8 @@ class CombComponent(Component):
                 v = g[j] * (1 - r) + g[j + 1] * r
                 if c.offset:
                     v = v * np.exp(2j * np.pi * c.offset * tt)
-                if G is not None:
-                    v = v * G
+                if Gt is not None:
+                    v = v * Gt
                 out[s:s + chunk] += np.real(v)
         return out
 

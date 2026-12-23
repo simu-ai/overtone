@@ -11,7 +11,9 @@ Derived scales used by the thresholds (N = 2^20 samples, 26 teeth):
 - Cramer-Rao for one delay knot: Fisher ~ w_rms^2 |truth|^2 * (share of the data per knot), w_rms ~ 2 pi 37 Hz,
   share 1/64 (slow knots) -> sd ~ 0.2 ms per knot; the rms delay error threshold is 1 ms (~3x the combined
   periodic + slow error);
-- a fixed comb loses 1 - |<exp(-i w_k tau(t))>_t|^2 of each tooth's power: computed from the truth below.
+- a fixed comb loses 1 - |<exp(-i w_k tau(t))>_t|^2 of each tooth's power: computed from the truth below;
+- with no wander, the drop in cost from fixed to tracked is ~chi^2(dof) with dof ~ 145 effective track parameters;
+  the track is accepted only above dof + 3 sqrt(2 dof) (measured null drops 73-95, penalty 184).
 """
 import dataclasses
 
@@ -34,10 +36,10 @@ def _tau(t):
     return dip + 0.002 * np.sin(2 * np.pi * t / 200.0)
 
 
-def _synthetic(seed=0, masks=(), burst=False):
+def _synthetic(seed=0, masks=(), burst=False, tau=None):
     rng = np.random.default_rng(seed)
     t = np.arange(FS * T) / FS
-    tt = t - _tau(t)
+    tt = t - (_tau if tau is None else tau)(t)
     truth = sum(AMP * np.cos(2 * np.pi * k * SP * tt + 0.3 * k) for k in K)
     x = rng.standard_normal(t.size) + truth
     if burst:
@@ -94,6 +96,7 @@ def test_tracking_recovers_the_delay_and_the_waveform(clean):
     assert e1 < 0.02
     c = s1.combs[0]
     assert c.present and c.track is not None and c.track["cost_tracked"] < c.track["cost_fixed"]
+    assert c.track_path == "tracked" and c.track_dcost > c.track_penalty > 0
     assert set(c.k) == set(K)
     t = np.arange(0, T, 0.25)
     tau, _ = _track.evaluate(c.track, t)
@@ -104,7 +107,59 @@ def test_tracking_recovers_the_delay_and_the_waveform(clean):
 def test_absent_tracked_comb_has_no_teeth_and_no_track(clean):
     seg, _ = clean
     c = COMPONENT(_settings()).fit(seg).combs[1]
-    assert not c.present and len(c.k) == 0 and c.track is None
+    assert not c.present and len(c.k) == 0 and c.track is None and c.track_path == "fixed"
+
+
+def _j0_wander(t, k0=30, period=128.0):
+    # slow sinusoidal delay whose phase swing at tooth k0 is the first zero of J0 (2.405 rad): on the fixed fold
+    # tooth k0 averages to ~0 and its power sits in sidebands +-1/period away, so it is not a local peak there
+    from scipy.special import jn_zeros
+    ph = np.mod(t * FMOD, 1.0)
+    A = jn_zeros(0, 1)[0] / (2 * np.pi * k0 * SP)                          # 7.5 ms
+    return -0.008 * np.exp(-0.5 * ((ph - 0.6) / 0.06) ** 2) + A * np.sin(2 * np.pi * t / period)
+
+
+def test_wandering_tooth_that_decoheres_on_the_fixed_fold_is_kept():
+    # the leakage guard is applied in the tracked frame: the fixed fold drops tooth 30 (and its neighbours, whose
+    # phase swings are similar) as not a local peak; the tracked comb keeps every tooth
+    seg, truth = _synthetic(tau=_j0_wander)
+    fixed, tracked = COMPONENT(_settings(track=False)), COMPONENT(_settings())
+    s0, s1 = fixed.fit(seg), tracked.fit(seg)
+    assert 30 not in set(s0.combs[0].k)
+    c = s1.combs[0]
+    assert c.track_path == "tracked" and set(c.k) == set(K) and bool(np.all(c.track["peak"]))
+    assert _err(tracked.template(s1, seg), truth) < 0.02
+
+
+def test_tracked_leakage_guard_drops_a_tooth_next_to_an_off_tooth_line(clean):
+    # tooth 20 replaced by a 4x stronger fixed line 0.6 bins (1/T) above it: the line is not the comb's, and the
+    # tracked-frame guard (demodulated power half a bin away is larger) drops the tooth
+    seg, _ = clean
+    t, k1 = seg.times, 20
+    x = (seg.data - AMP * np.cos(2 * np.pi * k1 * SP * (t - _tau(t)) + 0.3 * k1)
+         + 4 * AMP * np.cos(2 * np.pi * (k1 * SP + 0.6 / T) * t))
+    c = COMPONENT(_settings()).fit(Segment(x, FS, 1e9, "H1", "synthetic")).combs[0]
+    assert c.track_path == "tracked" and set(K) - set(c.k) == {k1}
+
+
+def test_comb_without_wander_keeps_the_fixed_fold():
+    # no delay wander: the tracked fit does not beat its penalty, the fixed fold stands (identical template)
+    seg, _ = _synthetic(tau=lambda t: 0.0 * t)
+    fixed, tracked = COMPONENT(_settings(track=False)), COMPONENT(_settings())
+    s0, s1 = fixed.fit(seg), tracked.fit(seg)
+    c = s1.combs[0]
+    assert c.track_path == "rejected" and c.track is None and 0 < c.track_dcost < c.track_penalty
+    np.testing.assert_array_equal(tracked.template(s1, seg), fixed.template(s0, seg))
+
+
+def test_too_little_clean_data_for_the_noise_spectrum_falls_back_to_the_fixed_fold(clean):
+    # a 1 s protected window every 12 s: no clean 16 s stretch for the in-band noise spectrum
+    seg, _ = clean
+    masks = tuple(Interval(1e9 + s, 1e9 + s + 1) for s in range(6, T - 6, 12))
+    seg = Segment(seg.data, FS, 1e9, "H1", "synthetic", masks=masks)
+    with pytest.warns(RuntimeWarning, match="keeping the fixed fold"):
+        c = COMPONENT(_settings()).fit(seg).combs[0]
+    assert c.present and c.track_path == "no-psd" and c.track is None and len(c.k) > 0
 
 
 def test_tracked_comb_is_predicted_inside_a_protected_window():
