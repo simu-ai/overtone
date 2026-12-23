@@ -32,7 +32,7 @@ from scipy.interpolate import BSpline, CubicHermiteSpline
 from scipy import fft as sp_fft
 from scipy.linalg import expm
 
-from .mains import F_NOM
+from .witness import F_NOM
 
 TWO_PI = 2 * np.pi
 

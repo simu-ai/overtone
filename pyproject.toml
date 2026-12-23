@@ -19,6 +19,7 @@ dev = [
     "ipykernel>=7.4.0",
     "jupyterlab>=4.7.0",
     "nbconvert>=7.18.0",
+    "pytest>=9.2.0",
 ]
 
 [build-system]
@@ -27,3 +28,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/overtone"]
+exclude = ["**/research/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src/overtone/models"]
+addopts = "--import-mode=importlib"
