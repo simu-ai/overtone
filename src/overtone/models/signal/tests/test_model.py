@@ -138,3 +138,18 @@ def test_joint_peak_outside_second_series_raises():
             "L1": TimeSeries(z_other, delta_t=1 / FS, epoch=10.0)}
     with pytest.raises(ValueError, match="outside the L1"):
         SignalComponent()._joint_peak(snrs)
+
+
+def test_masses_roundtrip():
+    from overtone.models.signal.model import _masses
+    m1, m2 = _masses(30.0, 0.5)
+    assert m2 == pytest.approx(0.5 * m1)
+    assert (m1 * m2) ** 0.6 / (m1 + m2) ** 0.2 == pytest.approx(30.0)
+
+
+def test_auto_mass_grid_finds_injection(event):
+    # 36+36 injected (chirp mass 31.3): the chirp-mass / mass-ratio search lands within 3 % of it
+    comp = SignalComponent({"mass_grid": "auto"})
+    s = comp.fit_event(event[0])["H1"]
+    mc = (s.m1 * s.m2) ** 0.6 / (s.m1 + s.m2) ** 0.2
+    assert mc == pytest.approx(36 * 2 ** -0.2, rel=0.03)

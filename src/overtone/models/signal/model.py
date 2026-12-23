@@ -58,6 +58,17 @@ def _floored(psd: FrequencySeries) -> FrequencySeries:
     return FrequencySeries(np.maximum(p, PSD_FLOOR * floor), delta_f=psd.delta_f, epoch=psd.start_time)
 
 
+AUTO_MC = (4.0, 150.0, 1.04)                 # detector-frame chirp mass: geometric grid (start, stop, factor)
+AUTO_Q = (1.0, 0.8, 0.6, 0.45, 0.3, 0.2)      # coarse mass ratios m2/m1
+AUTO_FINE = (0.03, 0.005, 0.05)               # fine stage: +-3 % in chirp mass in 0.5 % steps; q in 0.05 steps
+
+
+def _masses(mc: float, q: float) -> tuple[float, float]:
+    """(m1, m2) from chirp mass and mass ratio q = m2/m1 <= 1."""
+    m1 = mc * (1 + q) ** 0.2 / q ** 0.6
+    return float(m1), float(q * m1)
+
+
 def _protected_start(seg: Segment, gps: float) -> float:
     starts = [m.start for m in seg.masks if m.purpose == "protected"]
     return min(starts) if starts else gps
@@ -86,7 +97,9 @@ class SignalComponent(Component):
             "f_lower": 20.0,                            # Hz
             "window": (-32.0, 32.0),                    # s around event.gps
             "psd_span": 512.0,                          # s
-            "mass_grid": ((30, 46, 1.0), (24, 42, 1.0)),  # (start, stop, step) for m1 and m2, Msun
+            # (start, stop, step) for m1 and m2, Msun (a GW150914 prior); or "auto": a two-stage search in detector-frame
+            # chirp mass and mass ratio (AUTO_MC, AUTO_Q), then a fine grid around the best (any stellar-mass binary)
+            "mass_grid": ((30, 46, 1.0), (24, 42, 1.0)),
             "max_delay": 0.010,                         # s, largest inter-detector arrival-time difference
         }
 
@@ -175,6 +188,34 @@ class SignalComponent(Component):
             peaks[ifo] = j
         return float(total[k]), peaks
 
+    def _search(self, data, psds):
+        """Best (m1, m2) by the network statistic over the mass grid (see ``mass_grid``)."""
+        def stat_of(grid):
+            out = {}
+            for mm in grid:
+                try:
+                    out[mm] = self._joint_peak({i: z for i, (z, _) in self._snr(*mm, data, psds).items()})[0]
+                except (RuntimeError, ValueError):      # waveform not defined there (e.g. too heavy for f_lower)
+                    continue
+            if not out:
+                raise ValueError("signal: no template of the mass grid could be generated")
+            return out
+
+        if self.settings["mass_grid"] != "auto":
+            stat = stat_of(self._grid())
+            return max(stat, key=stat.get)
+        a, b, r = AUTO_MC
+        mcs = a * r ** np.arange(int(np.log(b / a) / np.log(r)) + 1)
+        coarse = {(mc, q): _masses(mc, q) for mc in mcs for q in AUTO_Q}
+        stat = stat_of(list(coarse.values()))
+        best = max(stat, key=stat.get)
+        mc0 = next(k for k, v in coarse.items() if v == best)[0]
+        half, step, dq = AUTO_FINE
+        fine = [_masses(mc0 * (1 + e), q) for e in np.arange(-half, half + step / 2, step)
+                for q in np.arange(1.0, 0.149, -dq)]
+        stat.update(stat_of(fine))
+        return max(stat, key=stat.get)
+
     def _grid(self):
         (a0, a1, da), (b0, b1, db) = self.settings["mass_grid"]
         return [(float(m1), float(m2)) for m1, m2 in itertools.product(np.arange(a0, a1, da),
@@ -194,9 +235,7 @@ class SignalComponent(Component):
         else:
             psds = {ifo: self._psd(seg, event.gps, data[ifo].delta_f, len(data[ifo]) // 2 + 1)
                     for ifo, seg in event.segments.items()}
-            stat = {mm: self._joint_peak({i: z for i, (z, _) in self._snr(*mm, data, psds).items()})[0]
-                    for mm in self._grid()}
-            m1, m2 = max(stat, key=stat.get)
+            m1, m2 = self._search(data, psds)
 
         snrs = self._snr(m1, m2, data, psds)
         _, peaks = self._joint_peak({ifo: z for ifo, (z, _) in snrs.items()})

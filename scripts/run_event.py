@@ -1,0 +1,70 @@
+"""Run the smart-filters pipeline on one event and save the run and a JSON summary.
+
+    uv run python scripts/run_event.py GW151226 [--workers 8] [--summary-only]
+
+Writes data/runs/<EVENT>_smart_filters.pkl, <EVENT>_summary.json and <EVENT>_residual_whitened.npz (the
+full-band whitened residual +-32 s around the merger, the stacking input). A new event needs one entry in
+overtone.data.EVENTS / _H1_FILES (GPS and the GWOSC 4 kHz file url) and, for the mass comparison, in
+overtone.pipeline.PUBLISHED.
+"""
+import argparse
+import json
+import time
+import warnings
+
+warnings.filterwarnings("ignore", message="Wswiglal-redir-stdio")
+
+import numpy as np
+
+from overtone.core import Decomposition
+from overtone.data import DATA_DIR
+from overtone.pipeline import fullband_stats, run, save_whitened, summarise, whitened_residual
+
+
+def _jsonable(x):
+    if isinstance(x, dict):
+        return {str(k): _jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_jsonable(v) for v in x]
+    if isinstance(x, (np.floating, float)):
+        return None if not np.isfinite(x) else float(x)
+    if isinstance(x, (np.integer,)):
+        return int(x)
+    if isinstance(x, np.bool_):
+        return bool(x)
+    return x
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("event")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--tag", default="", help="suffix for the output files (e.g. a variant run)")
+    ap.add_argument("--summary-only", action="store_true", help="re-summarise a saved run, no refit")
+    a = ap.parse_args()
+    out = DATA_DIR / "runs"
+    out.mkdir(parents=True, exist_ok=True)
+    stem = f"{a.event}{a.tag}"
+    pkl, js = out / f"{stem}_smart_filters.pkl", out / f"{stem}_summary.json"
+    if a.summary_only:
+        dec = Decomposition.load(pkl)
+        info = json.loads(js.read_text()) if js.exists() else {}
+        info = {k: info[k] for k in ("gps", "t0", "duration", "cropped", "load_seconds", "fit_seconds", "passes",
+                                     "converged", "component_seconds", "warnings") if k in info}
+    else:
+        dec, info = run(a.event, workers=a.workers)
+        print(f"{a.event}: fit {info['fit_seconds']:.0f} s, {info['passes']} passes, converged {info['converged']}")
+        dec.save(pkl)
+    t = time.perf_counter()
+    summary = summarise(dec, info)
+    wr = whitened_residual(dec)
+    summary["fullband"] = fullband_stats(dec, wr)
+    save_whitened(dec, out / f"{stem}_residual_whitened.npz", wr)
+    summary["summary_seconds"] = time.perf_counter() - t
+    js.write_text(json.dumps(_jsonable(summary), indent=1))
+    print(f"wrote {pkl.name}, {js.name}; network SNR {summary['network_snr']:.1f}, "
+          f"masses {summary['m1_det']:.1f} + {summary['m2_det']:.1f} (detector frame)")
+
+
+if __name__ == "__main__":
+    main()

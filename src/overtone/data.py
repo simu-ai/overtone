@@ -8,37 +8,106 @@ from gwpy.timeseries import TimeSeries
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 #: merger GPS times (GWTC), hardcoded so nothing depends on the GWOSC event API
-EVENTS = {"GW150914": 1126259462.4}
-
-#: GWOSC bulk files (4096 s, 4 kHz) and where to get them
-FILES = {
-    "GW150914": {
-        "H1": "https://gwosc.org/archive/data/O1/1126170624/H-H1_LOSC_4_V1-1126256640-4096.hdf5",
-        "L1": "https://gwosc.org/archive/data/O1/1126170624/L-L1_LOSC_4_V1-1126256640-4096.hdf5",
-    },
+EVENTS = {
+    "GW150914": 1126259462.4,
+    "GW151226": 1135136350.6,
+    "GW170104": 1167559936.6,
+    "GW170814": 1186741861.5,
+    "GW190412": 1239082262.1,
+    "GW190521": 1242442967.4,
 }
 
+#: GWOSC 4096 s, 4 kHz files per event (H1 and L1 urls are the same with H-H1 -> L-L1)
+_H1_FILES = {
+    "GW150914": "https://gwosc.org/archive/data/O1/1126170624/H-H1_LOSC_4_V1-1126256640-4096.hdf5",
+    "GW151226": "https://gwosc.org/eventapi/json/GWTC-1-confident/GW151226/v2/H-H1_GWOSC_4KHZ_R1-1135134303-4096.hdf5",
+    "GW170104": "https://gwosc.org/archive/data/O2_4KHZ_R1/1167065088/H-H1_GWOSC_O2_4KHZ_R1-1167556608-4096.hdf5",
+    "GW170814": "https://gwosc.org/archive/data/O2_4KHZ_R1/1185939456/H-H1_GWOSC_O2_4KHZ_R1-1186738176-4096.hdf5",
+    "GW190412": "https://gwosc.org/archive/data/O3a_4KHZ_R1/1238368256/H-H1_GWOSC_O3a_4KHZ_R1-1239080960-4096.hdf5",
+    "GW190521": "https://gwosc.org/eventapi/json/GWTC-2.1-confident/GW190521/v4/H-H1_GWOSC_4KHZ_R1-1242440920-4096.hdf5",
+}
+FILES = {e: {"H1": u, "L1": u.replace("/H-H1_", "/L-L1_")} for e, u in _H1_FILES.items()}
 
-def load_strain(event: str, ifo: str, start: float, end: float) -> TimeSeries:
-    """Strain for ``ifo`` between GPS ``start`` and ``end``, downloading the bulk file on first use."""
+#: the analysis span starts this long after the file start (GW150914: 1126256896 = file start + 256 s) and runs
+#: to the end of the 4096 s file, 3840 s in all
+SPAN_OFFSET = 256.0
+SPAN = 3840.0
+MIN_SPAN = 1024.0       # shortest clean span accepted when the file has NaN gaps
+
+
+def register_event(name: str, gps: float, h1_url: str, l1_url: str | None = None) -> None:
+    """Add an event at run time (one call per event; the GWOSC ``gwosc.locate.get_event_urls`` gives the urls)."""
+    EVENTS[name] = float(gps)
+    FILES[name] = {"H1": h1_url, "L1": l1_url or h1_url.replace("/H-H1_", "/L-L1_")}
+
+
+def file_start(event: str) -> float:
+    """GPS start of the event's GWOSC file (from its name: ``...-<gps>-<duration>.hdf5``)."""
+    return float(FILES[event]["H1"].rsplit("-", 2)[1])
+
+
+def _path(event: str, ifo: str) -> Path:
     url = FILES[event][ifo]
     path = DATA_DIR / url.rsplit("/", 1)[1]
     if not path.exists():
         DATA_DIR.mkdir(exist_ok=True)
         print(f"downloading {path.name} ...")
-        urllib.request.urlretrieve(url, path)
-    return TimeSeries.read(path, format="hdf5.gwosc").crop(start, end)
+        tmp = path.with_suffix(".part")
+        urllib.request.urlretrieve(url, tmp)
+        tmp.rename(path)
+    return path
 
 
-def load_event(name: str = "GW150914", t0: float = 1126256896, duration: float = 3840,
-               protect: tuple[float, float] = (-4.0, 1.0)):
+def load_strain(event: str, ifo: str, start: float, end: float) -> TimeSeries:
+    """Strain for ``ifo`` between GPS ``start`` and ``end``, downloading the bulk file on first use."""
+    return TimeSeries.read(_path(event, ifo), format="hdf5.gwosc").crop(start, end)
+
+
+def clean_span(name: str, t0: float, duration: float, min_span: float = MIN_SPAN) -> tuple[float, float]:
+    """Longest span inside ``[t0, t0 + duration]`` with no NaN in either detector that contains the merger.
+
+    Returns ``(t0, duration)`` on whole seconds; raises ``ValueError`` if it is shorter than ``min_span``."""
+    gps = EVENTS[name]
+    bad = None
+    for ifo in ("H1", "L1"):
+        ts = load_strain(name, ifo, t0, t0 + duration)
+        fs = float(ts.sample_rate.value)
+        x = np.asarray(ts.value)
+        n = int(len(x) // fs)
+        b = np.isnan(x[:int(n * fs)]).reshape(n, -1).any(axis=1)     # per whole second
+        bad = b if bad is None else bad[:n] | b[:len(bad)]
+    i_m = int((gps - t0) // 1)
+    if bad[i_m]:
+        raise ValueError(f"{name}: NaN at the merger")
+    lo = i_m
+    while lo > 0 and not bad[lo - 1]:
+        lo -= 1
+    hi = i_m
+    while hi < len(bad) - 1 and not bad[hi + 1]:
+        hi += 1
+    span = hi + 1 - lo
+    if span < min_span:
+        raise ValueError(f"{name}: longest clean span around the merger is {span} s < {min_span:g} s")
+    return float(t0 + lo), float(span)
+
+
+def load_event(name: str = "GW150914", t0: float | None = None, duration: float | None = None,
+               protect: tuple[float, float] = (-4.0, 1.0), crop_nans: bool = False):
     """H1 and L1 :class:`~overtone.core.Event` with the merger window ``gps + protect`` marked protected.
 
-    Raises ``ValueError`` (naming the detector) if the strain contains NaN samples.
+    ``t0`` / ``duration`` default to the event file's start + SPAN_OFFSET and SPAN (GW150914: GPS 1126256896,
+    3840 s). Raises ``ValueError`` (naming the detector) if the strain contains NaN samples, unless
+    ``crop_nans``: then the span is cropped to the longest NaN-free span containing the merger (:func:`clean_span`).
     """
     from overtone.core.segment import Event, Interval, Segment
 
     gps = EVENTS[name]
+    if t0 is None:
+        t0 = file_start(name) + SPAN_OFFSET
+    if duration is None:
+        duration = SPAN
+    if crop_nans:
+        t0, duration = clean_span(name, t0, duration)
     mask = Interval(gps + protect[0], gps + protect[1], "protected")
     segments = {}
     for ifo in ("H1", "L1"):
