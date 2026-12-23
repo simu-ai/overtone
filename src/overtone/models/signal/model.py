@@ -154,8 +154,11 @@ class SignalComponent(Component):
         peaks = {ifos[0]: k}
         for ifo, (p, off) in on_ref.items():
             lo = max(0, k - half)
-            j = lo + int(np.argmax(p[lo:k + half + 1]))
-            peaks[ifo] = j - off
+            j = lo + int(np.argmax(p[lo:k + half + 1])) - off
+            if not 0 <= j < len(snrs[ifo]):
+                raise ValueError(f"signal: the joint peak falls outside the {ifo} SNR series "
+                                 f"(its start differs from {ifos[0]} by {off * dt:.3f} s)")
+            peaks[ifo] = j
         return float(total[k]), peaks
 
     def _grid(self):

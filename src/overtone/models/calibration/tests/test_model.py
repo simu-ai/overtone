@@ -34,7 +34,7 @@ def test_recovers_frequency_and_amplitude(seed):
     # so the tolerance is 4 sigma; the measured scatter over 12 seeds is 5.3e-4 Hz, matching the bound.
     crb = np.sqrt(24) * 1.0 * FS / (2 * np.pi * 0.05 * seg.n ** 1.5)
     assert abs(f - 36.7013) < 4 * crb
-    # amplitude error per quadrature is sigma sqrt(2/N) (~5.6% of A here, so 5% is under 1 sigma): allow 4 sigma. The phase is referenced to t=0, the
+    # amplitude error per quadrature is sigma sqrt(2/N) (~5.6% of A here, so 5% is under 1 sigma): allow 3 sigma. The phase is referenced to t=0, the
     # edge of the segment, where it is correlated with the frequency error and has ~2x the variance of the centre.
     sig_a = np.sqrt(2 / seg.n)
     assert abs(abs(a) - 0.05) < 3 * sig_a

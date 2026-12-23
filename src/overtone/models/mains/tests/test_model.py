@@ -26,8 +26,9 @@ def _synthetic(seed=1, burst=None, masks=(), ifo="H1"):
         x += a * np.cos(n * (2 * np.pi * 60 * t + phi) + th)
     if burst is not None:
         w = (t >= burst[0]) & (t < burst[1])
-        # Hann-shaped: a hard-edged burst rings through the sharp 2 Hz baseband filter far outside its window
-        x[w] += 30 * np.hanning(w.sum()) * np.cos(2 * np.pi * 60.5 * t[w])
+        # hard-edged on purpose: unless the protected samples are zeroed before filtering, it rings through
+        # the sharp 2 Hz baseband filter far outside its window
+        x[w] += 300 * np.cos(2 * np.pi * 60.5 * t[w])
     return Segment(x, FS, 1e9, ifo, "synthetic", masks=masks), t
 
 
@@ -46,7 +47,7 @@ def test_exclude_respected():
     burst, _ = _synthetic(burst=(30, 34), masks=mask)
     comp = COMPONENT()
     c0, c1 = comp.fit(clean).coeffs, comp.fit(burst).coeffs
-    assert np.max(np.abs(c1 - c0) / np.abs(c0)) < 0.02
+    np.testing.assert_allclose(c1, c0, rtol=1e-9, atol=0)
 
 
 def test_footprint():

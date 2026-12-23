@@ -20,9 +20,12 @@ Settings: `frequencies` (per detector), `search_halfwidth` (0.02 Hz), `band_half
 State: `CalibrationState.lines`, a list of `(f, A)`.
 
 ## Fitting method
-Per line: band-limit the data to f0 +- `band_halfwidth` (centred on f0, so the gain is ~1 near the line);
-maximise `|sum x_k exp(-2 pi i f t_k)|` over a 401-point grid of +-`search_halfwidth` with parabolic
-refinement; least-squares the complex amplitude. Only unprotected samples are used.
+Protected samples are zero-filled first. Per line: take the complex baseband `z` of f0 +- `band_halfwidth`
+(centred on f0, so the gain is ~1 near the line), decimate it to `4 * band_halfwidth` Hz, and maximise
+`|sum z_k exp(-2 pi i (f - f0) t_k)|` over the unprotected decimated samples on a 401-point grid of
++-`search_halfwidth`, with parabolic refinement (about 1 s per line on an hour of 4 kHz data; the full-rate
+sum took about 70 s per line and found the same peak). The complex amplitude is then least-squared at the
+full rate on the band-passed data, using unprotected samples away from the tapered segment ends.
 
 ## Evidence
 Synthetic recovery tests only. Open question for research: is the amplitude really steady over an hour?

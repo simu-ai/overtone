@@ -23,11 +23,16 @@ Settings (per detector where noted): `sigma`, `ell`, `slow` (per detector); `ban
 `KeyError`. The fitted state is a `MainsTrack` (phase, frequency, couplings, log-likelihood).
 
 ## Fitting method
-`fit` band-limits the strain to `band`, then runs the witness-free extended Kalman filter and RTS smoother
-alternated with least-squares coupling refits (`track_mains`). Protected samples are excluded: decimated
-samples whose 1/bandwidth window touches one are neither filtered nor used for the couplings. The template is
-still evaluated across the protected window. `calibrate` maximises the summed log-likelihood over
-`log(sigma, ell, slow)` with Nelder-Mead (2 refit iterations), one detector at a time.
+`fit` first zero-fills the protected samples, then band-limits the strain to `band` and runs the
+witness-free extended Kalman filter and RTS smoother alternated with least-squares coupling refits
+(`track_mains`). Zero-filling is needed because the sharp 2 Hz band-pass spreads whatever sits in the protected
+window over many seconds (1/t tails); on top of that, decimated samples whose 1/bandwidth window touches the
+protected window are neither filtered nor used for the couplings. The couplings fitted on the band-limited data
+are not those of the raw strain (the band-limiting mask is far from flat over 50-190 Hz), so with the phase
+held fixed they are refitted on the raw strain, again with the protected window zero-filled and the same
+samples excluded. The template is still evaluated across the protected window. `calibrate` maximises the
+summed log-likelihood over `log(sigma, ell, slow)` with Nelder-Mead (2 refit iterations, protected window
+zero-filled as in `fit`), one detector at a time.
 
 ## Evidence
 - Witness-free phase versus magnetometer: 0.0065 rad (H1), 0.027 rad (L1).

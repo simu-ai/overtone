@@ -2,14 +2,14 @@
 
 Model
 -----
-All mains harmonics share one grid phase φ(t) (notebook 4: 120/180 Hz are phase-locked to 60 Hz).
+All mains harmonics share one grid phase φ(t) (notebook 4, commit 54e547a: 120/180 Hz are phase-locked to 60 Hz).
 Harmonic n appears in the data as
 
     x(t) ⊃ Re[ a_n(t) · exp(i n φ(t)) · exp(2πi n F_NOM t) ],
 
 with a complex coupling a_n(t) (constant, or a low-order Legendre polynomial in time).
 
-The grid-frequency deviation δf = (dφ/dt)/2π follows the Matérn-3/2 process measured in notebook 4
+The grid-frequency deviation δf = (dφ/dt)/2π follows the Matérn-3/2 process measured in notebook 4 (commit 54e547a)
 (stationary rms σ, length scale ℓ). Optionally there is an extra white frequency jitter, entered as a
 phase diffusion rate in rad²/s. The state is s = [φ (rad), δf (Hz), δf' (Hz/s)], with linear dynamics
 
@@ -263,7 +263,7 @@ def track_mains(x, fs, harmonics=(1, 2, 3), sigma=13e-3, ell=21.0, phase_diffusi
                 bandwidth=2.0, coupling_order=0, knot_spacing=None, iterations=4, taper=2.0, trim=None, noise_offsets=(-1.5, 1.5), exclude=None):
     """Track the mains phase in x (any channel containing the lines) and return a MainsTrack.
 
-    σ (Hz) and ℓ (s): Matérn-3/2 prior of the grid frequency (notebook 4: σ ≈ 13 mHz, ℓ ≈ 21 s).
+    σ (Hz) and ℓ (s): Matérn-3/2 prior of the grid frequency (notebook 4, commit 54e547a: σ ≈ 13 mHz, ℓ ≈ 21 s).
     slow = (σ_s, τ_s): optional extra slow OU wander of the frequency (for stretches of an hour).
     bandwidth: width of each harmonic band and output sample rate (Hz). coupling_order: Legendre order
     of the couplings a_n(t) (0 = constant, enough for a minute), or ``knot_spacing`` (s) for cubic-spline

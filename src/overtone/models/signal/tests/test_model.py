@@ -5,7 +5,7 @@ warnings.filterwarnings("ignore", message="Wswiglal-redir-stdio")
 import numpy as np
 import pytest
 from pycbc.filter import sigma
-from pycbc.types import FrequencySeries
+from pycbc.types import FrequencySeries, TimeSeries
 from pycbc.waveform import get_td_waveform
 
 from overtone.core import Event, Interval, Segment
@@ -126,3 +126,15 @@ def _with_masses(st, m1, m2):
 def _shifted(st, dt):
     from dataclasses import replace
     return replace(st, w_start=st.w_start + dt)
+
+
+def test_joint_peak_outside_second_series_raises():
+    # the second detector's SNR series starts 10 s after the reference: the reference peak (at 1 s) has no
+    # counterpart within max_delay, so no valid index exists for it
+    z_ref = np.zeros(4 * FS, complex)
+    z_ref[FS] = 10.0
+    z_other = np.ones(4 * FS, complex)
+    snrs = {"H1": TimeSeries(z_ref, delta_t=1 / FS, epoch=0.0),
+            "L1": TimeSeries(z_other, delta_t=1 / FS, epoch=10.0)}
+    with pytest.raises(ValueError, match="outside the L1"):
+        SignalComponent()._joint_peak(snrs)
