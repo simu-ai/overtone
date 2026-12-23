@@ -197,14 +197,34 @@ def _assert_states_identical(s0: CombState, s1: CombState):
             np.testing.assert_array_equal(getattr(a, f.name), getattr(b, f.name), err_msg=f"{a.name}.{f.name}")
 
 
+def _on_grid_case(seed, mask, burst):
+    # combs on the 1/T grid (2 Hz + 0.25 Hz and 16 Hz + 8 Hz at T = 256 s): the FFT path and the leakage guard
+    rng = np.random.default_rng(seed)
+    t = np.arange(FS * T) / FS
+    x = rng.standard_normal(t.size)
+    for k in range(10, 150, 3):
+        x += 0.03 * np.cos(2 * np.pi * (2 * k + 0.25) * t + k)
+    if burst:
+        w = (t >= 100) & (t < 104)                                           # exactly the protected window
+        x[w] += 1e3 * rng.standard_normal(w.sum())                            # hard edges
+    return Segment(x, FS, 1e9, "H1", "synthetic", masks=mask)
+
+
 @pytest.mark.parametrize("seed", [0, 1, 2])
-def test_protected_window_does_not_change_the_fit(seed):
+@pytest.mark.parametrize("path", ["off-grid", "on-grid"])
+def test_protected_window_does_not_change_the_fit(seed, path):
     # A hard-edged burst filling exactly the protected window (x1000 the noise): every array of the state, and
-    # the template, must be identical to the bit.
+    # the template, must be identical to the bit. "off-grid": chirp-z path (1.7 Hz spacing); "on-grid": teeth
+    # read off the FFT of the hour, with the half-bin leakage guard.
     mask = (Interval(1e9 + 100, 1e9 + 104),)
-    comp = COMPONENT(_settings())
-    clean, _ = _synthetic(seed=seed, masks=mask)
-    dirty, _ = _synthetic(seed=seed, masks=mask, burst=True)
+    if path == "off-grid":
+        comp = COMPONENT(_settings())
+        clean, dirty = _synthetic(seed=seed, masks=mask)[0], _synthetic(seed=seed, masks=mask, burst=True)[0]
+    else:
+        comp = COMPONENT({"combs": {"H1": (dict(name="g", spacing=2.0, offset=0.25, fmax=400.0),
+                                           dict(name="g8", spacing=16.0, offset=8.0, fmax=2000.0))},
+                          "exclude": {"H1": ()}})
+        clean, dirty = _on_grid_case(seed, mask, False), _on_grid_case(seed, mask, True)
     s0, s1 = comp.fit(clean), comp.fit(dirty)
     assert s0.combs[0].present                      # the comb path is exercised
     _assert_states_identical(s0, s1)

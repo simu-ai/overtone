@@ -105,7 +105,8 @@ shrunk complex amplitudes, SNR^2 before shrinkage, and the presence diagnostics 
      one tooth (SNR^2 50 on a 6-tooth comb) made the comb present in 39 of 40 simulations; with them, 0 of 40.
 
    A sideband needs its main comb. An absent comb keeps no teeth and contributes nothing. On Gaussian noise,
-   0 of 120 combs were declared present.
+   0 of 120 combs were declared present (measured with the earlier, looser stack test, without the drop and
+   the clip: an upper bound on the current false-presence rate).
 6. Each tooth of a present comb is multiplied by the positive-part James-Stein weight 1 - noise/|a|^2. Teeth with
    SNR^2 < 1 are dropped.
 7. Leakage guard: a kept tooth must be a local peak of the hour's spectrum. If the DFT half a bin (1/2T) away on
@@ -121,7 +122,8 @@ docs/research/2026-12-24-combs.md:
 - in-window prediction with one extra 5 s protected window per fit (16 windows per detector): 98 % (H1) and
   99 % (L1) of the full-data fit's gain is predicted;
 - sigma(36+36) +0.069 % (H1) and +0.38 % (L1); burst test: states identical to the bit;
-- presence test: 0 of 120 false presences on Gaussian noise; 0 of 29 control combs present on three O1 hours;
+- presence test: 0 of 120 false presences on Gaussian noise (with the earlier, looser stack test: an upper
+  bound); 0 of 29 control combs present on three O1 hours;
 - fit 44 s (H1) / 29 s (L1) on the hour; template 0.7 / 2.6 s.
 
 In the framework (`Notebooks/smart_filters.ipynb`, order response, mains, calibration, comb, signal; converged
@@ -141,6 +143,11 @@ lattice selection, footprint, the default catalogue, a save/load round trip thro
 protected-window test: a hard-edged
 x1000 burst filling the window leaves every array of the state and the template identical to the bit
 (seeds 0, 1, 2).
+
+Open items:
+- The leakage guard also drops weak real teeth: in a synthetic SNR^2 ~ 3 regime it keeps 38 % of the true teeth
+  against 57 % without it, and the template MSE is ~12 % worse. That is conservative (it removes less), but the
+  cross-validation gains above predate the guard and were not re-measured with it.
 
 ## References
 - GWOSC O1 instrumental line lists (8 Hz OMC-dither comb, 22.7/25.6 Hz combination lines, 0.99997 Hz and
