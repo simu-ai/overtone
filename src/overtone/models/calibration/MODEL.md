@@ -99,6 +99,13 @@ with and without the gain (tested).
 - c is fitted per segment. The research treats couplings as shared physical constants, but they are not yet
   pooled across runs.
 - x_ctrl lines are weak and couple with a large c, so their gate decision may vary between segments.
+- Open research question: the weak lines H1 37.3 and L1 33.7 Hz pass the gate with a large negative coupling
+  (|c| ~ 45 and 84). On GW150914 this is reproducible, not leakage from neighbouring lines (same c with their
+  modulated templates subtracted or a narrower band) and not chance (off-line false-pass 1-3 %; each half-hour
+  passes alone with a consistent c; c known to ~30 %). It is not a simple gain coupling (|c| ~ 1): |c| rms(g)
+  is 14 % (H1) and 29 % (L1) against 0.3-0.5 % for the strong lines. Hypotheses: a near-cancelled line whose
+  observed amplitude is a small difference of larger terms (large relative sensitivity), or another shared
+  driver. The absolute effect is negligible (~1e-23 strain). The gate's decision is kept (no |c| bound).
 
 ## References
 - docs/research/2026-12-24-gain-track.md
