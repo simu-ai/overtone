@@ -40,7 +40,7 @@ src/overtone/
                         each model: MODEL.md (model card and stage), model.py, research/, tests/
   diagnostics/          residual suite: whiteness, Gaussianity, time-frequency excess, cross-detector
                         coherence, line finder; report() and footprint_check() for a decomposition
-  dsp.py                shared DSP helpers (baseband, bandlimit, line_excess)
+  dsp.py                shared DSP helpers (baseband, bandlimit, fade_gaps, line_excess)
   data.py               GWOSC loading (load_strain, load_event) and the GW170814 auxiliary release
 Notebooks/
   01_example_gw_event.ipynb   GW150914 strain and spectrograms (environment smoke test; needs network)

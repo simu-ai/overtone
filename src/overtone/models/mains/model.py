@@ -8,14 +8,14 @@ from scipy.optimize import minimize
 
 from overtone.core.component import Component, Footprint
 from overtone.core.segment import Segment
+from overtone.dsp import bandlimit, fade_gaps
 
 from .tracker import MainsTrack, refit_coupling, track_mains
-from .witness import bandlimit
 
 
 class MainsComponent(Component):
     name = "mains"
-    version = "1.0"
+    version = "1.1"
     kind = "noise"
 
     @classmethod
@@ -29,6 +29,7 @@ class MainsComponent(Component):
             "bandwidth": 2.0,
             "knot_spacing": 64.0,
             "harmonics": (1, 2, 3),
+            "fade": 0.5,     # s, raised-cosine fade of the usable samples next to the protected window
         }
 
     def _ifo_settings(self, ifo: str) -> dict:
@@ -44,6 +45,15 @@ class MainsComponent(Component):
     def footprint(self, ifo: str) -> Footprint:
         return Footprint(bands=tuple((60.0 * n - 1.0, 60.0 * n + 1.0) for n in self.settings["harmonics"]))
 
+    def _prepare(self, segment: Segment) -> tuple[np.ndarray, np.ndarray]:
+        """The data the fit may see, and where it may be used. Protected samples are zeroed BEFORE any
+        filtering: the sharp 2 Hz bands spread whatever sits in the protected window over many seconds
+        (1/t tails). The usable samples next to it are faded to zero over ``fade`` s, because a hard edge
+        on the (large, low-frequency) strain leaks into the line bands just the same; the faded samples
+        are excluded from the fit too."""
+        x, w = fade_gaps(segment.data, segment.fit_mask(), segment.fs, self.settings["fade"])
+        return x, w == 1.0
+
     def _track(self, data: np.ndarray, fs: float, s: dict, exclude=None, iterations=4) -> MainsTrack:
         x = bandlimit(data, fs, *s["band"])
         return track_mains(x, fs, harmonics=tuple(s["harmonics"]), sigma=s["sigma"], ell=s["ell"],
@@ -52,15 +62,11 @@ class MainsComponent(Component):
 
     def fit(self, segment: Segment, previous=None) -> MainsTrack:
         """Track the mains phase from scratch (``previous`` is ignored); protected samples are excluded."""
-        ok = segment.fit_mask()
-        # Zero the protected samples before any filtering: the sharp 2 Hz band-pass spreads whatever sits in
-        # the protected window over many seconds (1/t tails), so dropping only the decimated samples near it
-        # (``exclude``) is not enough to keep a loud transient there out of the fit.
-        x = np.where(ok, segment.data, 0.0)
-        track = self._track(x, segment.fs, self._ifo_settings(segment.ifo), exclude=~ok)
+        x, use = self._prepare(segment)
+        track = self._track(x, segment.fs, self._ifo_settings(segment.ifo), exclude=~use)
         # The band-limiting mask is far from flat over 50-190 Hz, so the couplings fitted on the filtered
-        # data are not those of the raw strain. Refit them on the raw (zero-filled) data with the phase held
-        # fixed, so that the template can be subtracted from the strain itself.
+        # data are not those of the raw strain. Refit them on the raw (faded) data with the phase held fixed,
+        # so that the template can be subtracted from the strain itself.
         coeffs = np.array([refit_coupling(track, x, segment.fs, n)[0] for n in track.harmonics])
         return replace(track, coeffs=coeffs)
 
@@ -75,11 +81,7 @@ class MainsComponent(Component):
             raise ValueError(f"mains.calibrate needs segments of a single detector, got {sorted(ifos)}")
         ifo = ifos.pop()
         s0 = self._ifo_settings(ifo)
-        # protected samples zero-filled before filtering, as in fit()
-        prepared = []
-        for seg in segments:
-            ok = seg.fit_mask()
-            prepared.append((seg, np.where(ok, seg.data, 0.0), ok))
+        prepared = [self._prepare(seg) + (seg.fs,) for seg in segments]   # as in fit()
 
         def unpack(p):
             sg, el, ss, ts = np.exp(p)
@@ -87,7 +89,7 @@ class MainsComponent(Component):
 
         def cost(p):
             s = unpack(p)
-            return -sum(self._track(x, seg.fs, s, exclude=~ok, iterations=2).loglik for seg, x, ok in prepared)
+            return -sum(self._track(x, fs, s, exclude=~use, iterations=2).loglik for x, use, fs in prepared)
 
         p0 = np.log([s0["sigma"], s0["ell"], *s0["slow"]])
         res = minimize(cost, p0, method="Nelder-Mead", options={"maxiter": maxiter})

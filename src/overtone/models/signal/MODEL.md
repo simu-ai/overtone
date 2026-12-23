@@ -45,7 +45,7 @@ high-passed at 15 Hz and matched-filtered as in notebook 2 (commit 54e547a).
 - With a short PSD stretch (the ~60 s synthetic fallback) the recovered |SNR| runs a few percent high, because
   1/PSD from few Welch averages is biased high. The 512 s span used on real data makes this negligible.
 - GW150914, full 3840 s event: 36+36 Msun, |SNR| 19.95 (H1) and 13.56 (L1), L1 7.1 ms ahead of H1,
-  matching notebook 2 of commit 54e547a (19.6 / 13.9). First pass 41 s; later passes 0.4 s.
+  matching notebook 2 of commit 54e547a (19.6 / 13.9). First pass about 47 s; later passes 0.4 s.
 
 ## Future work
 Extra signal pieces (ringdown overtones, deviations) on top of the fixed template.

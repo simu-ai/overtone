@@ -1,7 +1,8 @@
-"""Shared DSP helpers: complex baseband, zero-phase band-pass, and line-excess diagnostic."""
+"""Shared DSP helpers: complex baseband, zero-phase band-pass, gap fading, and line-excess diagnostic."""
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 from scipy.signal import welch
 from scipy.signal.windows import tukey
 
@@ -19,6 +20,23 @@ def bandlimit(x, fs, lo, hi):
     """Real band-pass lo–hi Hz (smooth FFT mask, zero phase)."""
     fc = (lo + hi) / 2
     return np.real(baseband(x, fs, fc, hi - lo) * np.exp(2j * np.pi * fc * np.arange(len(x)) / fs))
+
+
+def fade_gaps(x, ok, fs, seconds):
+    """Zero the samples where ``ok`` is False and fade the usable samples next to each gap in and out with a
+    raised-cosine ramp of ``seconds``. Returns ``(y, w)``: the faded data and the weight (1 = untouched).
+
+    A hard zero-fill leaves a step wherever the data are large (on strain: the low-frequency noise), and a
+    sharp band-pass spreads that step over many seconds. The ramp removes the step; it only uses samples
+    where ``ok`` is True, so ``y`` does not depend on the gap's content at all.
+    """
+    ok = np.asarray(ok, bool)
+    if ok.all():
+        return np.asarray(x, float).copy(), np.ones(len(ok))
+    m = max(1, int(round(seconds * fs)))
+    d = distance_transform_edt(ok)                   # samples to the nearest gap sample (0 inside a gap)
+    w = np.where(d >= m, 1.0, 0.5 * (1 - np.cos(np.pi * np.minimum(d, m) / m)))
+    return x * w, w
 
 
 def line_excess(x, fs, f0, half=0.15, fftlength=16.0):

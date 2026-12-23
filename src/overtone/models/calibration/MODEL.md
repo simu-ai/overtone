@@ -23,7 +23,7 @@ State: `CalibrationState.lines`, a list of `(f, A)`.
 Protected samples are zero-filled first. Per line: take the complex baseband `z` of f0 +- `band_halfwidth`
 (centred on f0, so the gain is ~1 near the line), decimate it to `4 * band_halfwidth` Hz, and maximise
 `|sum z_k exp(-2 pi i (f - f0) t_k)|` over the unprotected decimated samples on a 401-point grid of
-+-`search_halfwidth`, with parabolic refinement (about 1 s per line on an hour of 4 kHz data; the full-rate
++-`search_halfwidth`, with parabolic refinement (about 1.5 s per line on an hour of 4 kHz data; the full-rate
 sum took about 70 s per line and found the same peak). The complex amplitude is then least-squared at the
 full rate on the band-passed data, using unprotected samples away from the tapered segment ends.
 

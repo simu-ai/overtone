@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -80,3 +82,17 @@ def test_calibrate_returns_settings():
     other, _ = _synthetic(ifo="L1")
     with pytest.raises(ValueError):
         comp.calibrate([seg, other], maxiter=1)
+
+
+@pytest.mark.parametrize("fade, close", [(0.5, True), (0.0, False)])
+def test_protected_edge_does_not_leak(fade, close):
+    # A large low-frequency component (like the seismic part of real strain) turns a hard zero-fill edge into
+    # a step whose band-passed tails swamp the lines; the fade next to the protected window removes it.
+    # Harmonic 2 (amplitude 0.2, at the noise level) is left out: losing 5 s of data alone moves it by ~15%.
+    seg, t = _synthetic()
+    seg = seg.with_data(seg.data + 1e5 * np.sin(2 * np.pi * 0.7 * t + 0.3))
+    masked = replace(seg, masks=(Interval(1e9 + 30, 1e9 + 34),))
+    comp = MainsComponent({"fade": fade})
+    c0, c1 = comp.fit(seg).coeffs[[0, 2]], comp.fit(masked).coeffs[[0, 2]]
+    err = np.max(np.abs(c1 - c0) / np.abs(c0))
+    assert bool(err < 0.05) is close
