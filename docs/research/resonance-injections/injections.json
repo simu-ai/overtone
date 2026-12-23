@@ -1,0 +1,1027 @@
+{
+ "sine_gaussians": [
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "centre",
+   "f": 40.9372,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.22290750131695208
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "centre",
+   "f": 40.9372,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.2219980358316493
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "centre",
+   "f": 40.9372,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.6082241447435498
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "centre",
+   "f": 40.9372,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.6092682497351332
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "centre",
+   "f": 40.9372,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.8645551213129283
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "centre",
+   "f": 40.9372,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.8634130292876984
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-FWHM",
+   "f": 40.934149999999995,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.22289996174493648
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-FWHM",
+   "f": 40.934149999999995,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.2219959969272818
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-FWHM",
+   "f": 40.934149999999995,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.6058767539150721
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-FWHM",
+   "f": 40.934149999999995,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.6076356989699009
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-FWHM",
+   "f": 40.934149999999995,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.8597955271840301
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-FWHM",
+   "f": 40.934149999999995,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.8589539780559543
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+FWHM",
+   "f": 40.94025,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.22290970361584225
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+FWHM",
+   "f": 40.94025,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.22198149916364573
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+FWHM",
+   "f": 40.94025,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.6093617471586057
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+FWHM",
+   "f": 40.94025,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.6104764074150721
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+FWHM",
+   "f": 40.94025,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.8667565770236336
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+FWHM",
+   "f": 40.94025,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.8652283960084459
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 40.837199999999996,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.21328661742917163
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 40.837199999999996,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.21247874892529647
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 40.837199999999996,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.3959266534192093
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 40.837199999999996,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.3969793157746346
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 40.837199999999996,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.31362291897150735
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 40.837199999999996,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.32708648572483123
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 41.0372,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.21267525833665102
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 41.0372,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.2117557408249752
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 41.0372,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.43851421283404607
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 41.0372,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.4382032462614083
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 41.0372,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.4459770222746174
+  },
+  {
+   "ifo": "H1",
+   "line": "40.94 Hz (Lorentzian, FWHM 3.1 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 41.0372,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.4737448464309078
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "centre",
+   "f": 28.2134,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.06223935574566977
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "centre",
+   "f": 28.2134,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.06164813655121531
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "centre",
+   "f": 28.2134,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.22737970374256292
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "centre",
+   "f": 28.2134,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.22824154804584332
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "centre",
+   "f": 28.2134,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.5693218861264924
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "centre",
+   "f": 28.2134,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.5743468043629717
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-FWHM",
+   "f": 28.21169,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.062239595057559716
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-FWHM",
+   "f": 28.21169,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.06164892189606361
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-FWHM",
+   "f": 28.21169,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.22739781914453186
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-FWHM",
+   "f": 28.21169,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.22823364013209751
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-FWHM",
+   "f": 28.21169,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.5684523746084664
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-FWHM",
+   "f": 28.21169,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.5730873153563242
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+FWHM",
+   "f": 28.21511,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.062237359518738516
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+FWHM",
+   "f": 28.21511,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.061645595585277414
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+FWHM",
+   "f": 28.21511,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.2275137129630254
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+FWHM",
+   "f": 28.21511,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.22812477311453527
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+FWHM",
+   "f": 28.21511,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.5682145761395139
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+FWHM",
+   "f": 28.21511,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.5736274111541926
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 28.1134,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.058962704388521976
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 28.1134,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.05874019450005028
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 28.1134,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.11957240874183278
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 28.1134,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.11992043446127094
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 28.1134,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.042091175270348315
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 28.1134,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.04224437576533782
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 28.3134,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.059224752907810076
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 28.3134,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.05864386796927332
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 28.3134,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.1200924349521754
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 28.3134,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.12025814078031181
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 28.3134,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.0441491806851738
+  },
+  {
+   "ifo": "H1",
+   "line": "28.21 Hz (Lorentzian, FWHM 1.7 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 28.3134,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.042932641562698985
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "centre",
+   "f": 27.8954,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.025954216947795955
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "centre",
+   "f": 27.8954,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.02597877969388928
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "centre",
+   "f": 27.8954,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.10148427691046245
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "centre",
+   "f": 27.8954,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.10003645292417979
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "centre",
+   "f": 27.8954,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.33466393063535527
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "centre",
+   "f": 27.8954,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.32347120699926735
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-FWHM",
+   "f": 27.89396,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.025954098134184637
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-FWHM",
+   "f": 27.89396,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.02597860745274269
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-FWHM",
+   "f": 27.89396,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.10150000205844377
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-FWHM",
+   "f": 27.89396,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.1000169068395144
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-FWHM",
+   "f": 27.89396,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.33403142530704444
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-FWHM",
+   "f": 27.89396,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.32270866078156396
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+FWHM",
+   "f": 27.896839999999997,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.025953809180062373
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+FWHM",
+   "f": 27.896839999999997,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.025978427025272272
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+FWHM",
+   "f": 27.896839999999997,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.1014629399358331
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+FWHM",
+   "f": 27.896839999999997,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.10004346821523713
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+FWHM",
+   "f": 27.896839999999997,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.3340349453618046
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+FWHM",
+   "f": 27.896839999999997,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.32301443916528877
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 27.795399999999997,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.024712137308801545
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 27.795399999999997,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.02476960913874553
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 27.795399999999997,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.048639879568147776
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 27.795399999999997,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.04829512491686299
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 27.795399999999997,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.006818516187949652
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "-0.1 Hz",
+   "f": 27.795399999999997,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.006853174378725968
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 27.9954,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.024718121165705657
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 27.9954,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.024738357353558622
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 27.9954,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.048158289799949155
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 27.9954,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.048816096260349044
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 27.9954,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.006899376445098803
+  },
+  {
+   "ifo": "L1",
+   "line": "27.90 Hz (Lorentzian, FWHM 1.4 mHz)",
+   "offset": "+0.1 Hz",
+   "f": 27.9954,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.0074785034691213365
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "centre",
+   "f": 1004.5368,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.01659183406302373
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "centre",
+   "f": 1004.5368,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.01661154539793408
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "centre",
+   "f": 1004.5368,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.06587783633173891
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "centre",
+   "f": 1004.5368,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.06622409268479028
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "centre",
+   "f": 1004.5368,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.23298683127884354
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "centre",
+   "f": 1004.5368,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.23537467403857112
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "-0.1 Hz",
+   "f": 1004.4368,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.015817657342609967
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "-0.1 Hz",
+   "f": 1004.4368,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.01580718459472393
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "-0.1 Hz",
+   "f": 1004.4368,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.03126963548525384
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "-0.1 Hz",
+   "f": 1004.4368,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.0313382336720562
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "-0.1 Hz",
+   "f": 1004.4368,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.0030038358245129196
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "-0.1 Hz",
+   "f": 1004.4368,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.002656262114126691
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "+0.1 Hz",
+   "f": 1004.6368,
+   "tau": 0.5,
+   "t0": 1200.0,
+   "absorbed": 0.015774556739078353
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "+0.1 Hz",
+   "f": 1004.6368,
+   "tau": 0.5,
+   "t0": 2400.0,
+   "absorbed": 0.015847951713352727
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "+0.1 Hz",
+   "f": 1004.6368,
+   "tau": 2.0,
+   "t0": 1200.0,
+   "absorbed": 0.030793427129234628
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "+0.1 Hz",
+   "f": 1004.6368,
+   "tau": 2.0,
+   "t0": 2400.0,
+   "absorbed": 0.03066795702453091
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "+0.1 Hz",
+   "f": 1004.6368,
+   "tau": 8.0,
+   "t0": 1200.0,
+   "absorbed": 0.0028843788838945634
+  },
+  {
+   "ifo": "H1",
+   "line": "1004.54 Hz (violin carrier, census band)",
+   "offset": "+0.1 Hz",
+   "f": 1004.6368,
+   "tau": 8.0,
+   "t0": 2400.0,
+   "absorbed": 0.0019595274437569704
+  }
+ ],
+ "chirp": [
+  {
+   "ifo": "H1",
+   "case": "in window",
+   "absorbed_snr2": -3.265522807912419e-12,
+   "max_dtpl_outside": 1.6787807007723294e-29,
+   "bit_identical": false,
+   "snr2_in_bands": 0.006464794566964179
+  },
+  {
+   "ifo": "H1",
+   "case": "merger +10 s",
+   "absorbed_snr2": 0.0001317330410066563,
+   "max_dtpl_outside": 8.749615805946419e-23,
+   "bit_identical": false,
+   "snr2_in_bands": 0.006464794566964179
+  },
+  {
+   "ifo": "H1",
+   "case": "merger -60 s",
+   "absorbed_snr2": 0.0005344397594853322,
+   "max_dtpl_outside": 2.9454184780150295e-23,
+   "bit_identical": false,
+   "snr2_in_bands": 0.006464794566964179
+  },
+  {
+   "ifo": "L1",
+   "case": "in window",
+   "absorbed_snr2": 1.8020040055243777e-10,
+   "max_dtpl_outside": 5.636957795246753e-29,
+   "bit_identical": false,
+   "snr2_in_bands": 0.0014856580400619637
+  },
+  {
+   "ifo": "L1",
+   "case": "merger +10 s",
+   "absorbed_snr2": 1.0437205015459401e-05,
+   "max_dtpl_outside": 9.66225727789672e-25,
+   "bit_identical": false,
+   "snr2_in_bands": 0.0014856580400619637
+  },
+  {
+   "ifo": "L1",
+   "case": "merger -60 s",
+   "absorbed_snr2": 6.883793364609336e-05,
+   "max_dtpl_outside": 4.9803281555962446e-24,
+   "bit_identical": false,
+   "snr2_in_bands": 0.0014856580400619637
+  }
+ ],
+ "seconds": 696.4649838330006
+}

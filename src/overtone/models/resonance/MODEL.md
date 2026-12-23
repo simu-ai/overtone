@@ -166,27 +166,27 @@ round 2A only.
 ## Signal absorption (injections; `docs/research/resonance-injections/inject.py`)
 With the stochastic part subtracted, each band is a reduced-sensitivity band. The residual responds to anything
 there with amplitude 1 − G (`transfer`), and G follows the fitted line spectrum, *including its Lorentzian skirts*.
-For example, the 40.94 Hz line (36 Hz-eq, FWHM 3 mHz) is still 1.7 × the floor at ± 0.1 Hz, so G = 0.4 there. That is
+For example, the 40.94 Hz line (35 Hz-eq, FWHM 2.5 mHz) is still 1.7 × the floor at ± 0.1 Hz, so G = 0.4 there. That is
 right for the noise (the residual is flat), and it is also what happens to a signal.
 
 **Method.** Sine-Gaussians A exp(−((t − t0)/τ)²) cos(2π f (t − t0)) at SNR 10 against the local floor, injected
-outside the protected window (t0 = 1200 s and 2400 s; the two agree to ≤ 1.1 percentage points) into the GW150914
+outside the protected window (t0 = 1200 s and 2400 s; the two agree to ≤ 2.8 percentage points) into the GW150914
 partial residual. The component is refitted with that line's band only. The value is the fraction of the signal's
 amplitude the template takes, ⟨T(d + s) − T(d), s⟩ / ⟨s, s⟩, mean of the two t0.
 
 | line | offset | τ = 0.5 s | τ = 2 s | τ = 8 s |
 |---|---|---|---|---|
-| H1 40.94 Hz (3 modes, FWHM 3.1 / 0.6 / 12 mHz, 36 Hz-eq) | centre | 27 % | 67 % | 88 % |
-| | ± FWHM | 27 % | 67 % | 88 % |
-| | −0.1 Hz / +0.1 Hz | 26 % / 26 % | 46 % / 55 % | 40 % / 59 % |
-| H1 28.21 Hz (FWHM 1.5 mHz, 3.1 Hz-eq) | centre, ± FWHM | 6.3 % | 23 % | 57 % |
-| | ± 0.1 Hz | 6.0 % | 12 % | 4.2 % |
+| H1 40.94 Hz (4 modes, FWHM 2.5 / 0.6 / 10 / 10 mHz, 35 Hz-eq) | centre | 22 % | 61 % | 86 % |
+| | ± FWHM | 22 % | 61 % | 86–87 % |
+| | −0.1 Hz / +0.1 Hz | 21 % / 21 % | 40 % / 44 % | 32 % / 46 % |
+| H1 28.21 Hz (FWHM 1.5 mHz, 3.1 Hz-eq) | centre, ± FWHM | 6.2 % | 23 % | 57 % |
+| | ± 0.1 Hz | 5.9 % | 12 % | 4.2–4.4 % |
 | L1 27.90 Hz (FWHM 1.7 mHz, 0.45 Hz-eq) | centre, ± FWHM | 2.6 % | 10 % | 33 % |
-| | ± 0.1 Hz | 2.5 % | 4.9 % | 0.7 % |
-| H1 1004.54 Hz (census violin carrier, pedestal 0.01 mHz) | centre | 1.7 % | 6.7 % | 23 % |
-| | ± 0.1 Hz | 1.6 % | 3.2 % | 0.3 % |
+| | ± 0.1 Hz | 2.5 % | 4.8 % | 0.7 % |
+| H1 1004.54 Hz (census violin carrier, pedestal 0.01 mHz) | centre | 1.7 % | 6.6 % | 23 % |
+| | ± 0.1 Hz | 1.6 % | 3.1 % | 0.2–0.3 % |
 
-A short sine-Gaussian (τ = 0.5 s) has a bandwidth of ~0.6 Hz, so it is mostly outside the band, and loses 2–27 %. A
+A short sine-Gaussian (τ = 0.5 s) has a bandwidth of ~0.6 Hz, so it is mostly outside the band, and loses 2–22 %. A
 long one at a line loses most of its amplitude. A violin carrier (a fixed amplitude over the hour) takes ~23 % of a
 τ = 8 s signal on its frequency, through the pedestal and the carrier estimate.
 
@@ -195,12 +195,12 @@ detector). The value is the absorbed fraction of SNR², ⟨ΔT, h⟩_w / ⟨h, h
 
 | detector | merger in the window | merger + 10 s | merger − 60 s | chirp SNR² inside the bands |
 |---|---|---|---|---|
-| H1 | 0 (max template change 1e-29: the waveform's taper starts 11 s before the merger, outside the window) | 1.5·10⁻⁴ | 7.1·10⁻⁴ | 6.5·10⁻³ |
-| L1 | 0 (2e-29) | 1.8·10⁻⁵ | 6.9·10⁻⁵ | 1.5·10⁻³ |
+| H1 | 0 (max template change 2e-29: the waveform's taper starts 11 s before the merger, outside the window) | 1.3·10⁻⁴ | 5.3·10⁻⁴ | 6.5·10⁻³ |
+| L1 | 0 (6e-29) | 1.0·10⁻⁵ | 6.9·10⁻⁵ | 1.5·10⁻³ |
 
 The chirp cut hard to the window, alone and with a ×1000 burst, leaves the fit and the template bit-identical
 (`window_cut.py`: states and template `np.array_equal` in H1 and L1). A chirp crosses a 0.5 Hz band in milliseconds, so the bands can take at most
-their share of its SNR² (0.15–0.65 %), and they take 0.002–0.07 %. Broadband GW content stays protected. Narrowband
+their share of its SNR² (0.15–0.65 %), and they take 0.001–0.05 %. Broadband GW content stays protected. Narrowband
 signals within a few tenths of a Hz of a fitted line do not: use `enabled={ifo: False}` or kind "off" for a band in
 analyses that need them, and `transfer` to know where.
 
