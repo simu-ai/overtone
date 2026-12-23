@@ -48,6 +48,7 @@ class CalibrationComponent(Component):
         h, w = self.settings["search_halfwidth"], self.settings["band_halfwidth"]
         # zero the protected samples first so a loud transient there cannot ring into the usable samples
         data = np.where(ok, segment.data, 0.0)
+        edge = 0.05 * segment.duration
         lines = []
         for f0 in self._frequencies(segment.ifo):
             # The band is centred on the nominal f0 and bandlimit is a cos^2 mask peaking at its centre, so
@@ -64,7 +65,10 @@ class CalibrationComponent(Component):
                 if denom < 0:
                     f += 0.5 * (a - c) / denom * (grid[1] - grid[0])
             basis = np.c_[np.cos(2 * np.pi * f * t), -np.sin(2 * np.pi * f * t)]
-            sol, *_ = np.linalg.lstsq(basis, x, rcond=None)
+            # bandlimit tapers the segment ends (Tukey 0.1, i.e. 5% each side), which would bias the
+            # amplitude low: fit the amplitude only on the untapered interior (and unprotected samples).
+            k = (t >= edge) & (t <= segment.duration - edge)
+            sol, *_ = np.linalg.lstsq(basis[k], x[k], rcond=None)
             lines.append((float(f), complex(sol[0], sol[1])))
         return CalibrationState(lines)
 
