@@ -1,0 +1,131 @@
+import numpy as np
+import pytest
+
+from overtone.core import Component, Event, Segment, refine, Decomposition
+
+F0 = 0.3
+
+
+class Trend(Component):
+    name = "trend"
+    version = "1"
+    kind = "noise"
+
+    def fit(self, segment, previous=None):
+        m = segment.fit_mask()
+        t = segment.times
+        A = np.stack([np.ones_like(t), t], axis=1)
+        coef, *_ = np.linalg.lstsq(A[m], segment.data[m], rcond=None)
+        return coef
+
+    def template(self, state, segment):
+        return state[0] + state[1] * segment.times
+
+
+class Tone(Component):
+    name = "tone"
+    version = "1"
+    kind = "signal"
+
+    def fit(self, segment, previous=None):
+        m = segment.fit_mask()
+        t = segment.times
+        A = np.stack([np.sin(2 * np.pi * F0 * t), np.cos(2 * np.pi * F0 * t)], axis=1)
+        coef, *_ = np.linalg.lstsq(A[m], segment.data[m], rcond=None)
+        return coef
+
+    def template(self, state, segment):
+        t = segment.times
+        return state[0] * np.sin(2 * np.pi * F0 * t) + state[1] * np.cos(2 * np.pi * F0 * t)
+
+
+class Tone2(Tone):
+    name = "tone2"
+
+
+class Bad(Component):
+    name = "bad"
+    version = "1"
+    kind = "noise"
+
+    def fit(self, segment, previous=None):
+        return None
+
+    def template(self, state, segment):
+        return np.full(segment.n, np.nan)
+
+
+def make_event():
+    fs = 10.0
+    t = np.arange(int(20 * fs)) / fs
+    rng = np.random.default_rng(0)
+    x = 1.0 + 0.2 * t + 2 * np.sin(2 * np.pi * F0 * t + 0.5) + rng.normal(0, 0.01, t.size)
+    return Event("toy", 0.0, {"H1": Segment(x, fs, 0.0, "H1", "toy")})
+
+
+def slope(dec):
+    return dec.states["trend"]["H1"][1]
+
+
+def test_backfitting_converges_to_joint_fit():
+    dec = refine(make_event(), [Trend(), Tone()], max_passes=50, tol=1e-6)
+    assert dec.converged is True
+    assert np.sqrt(np.mean(dec.residual("H1") ** 2)) < 0.02
+    assert abs(slope(dec) - 0.2) < 1e-3
+    assert np.allclose(dec.known_noise("H1") + dec.signal("H1") + dec.residual("H1"),
+                       dec.event.segments["H1"].data)
+
+
+def test_single_pass_is_worse():
+    good = refine(make_event(), [Trend(), Tone()], max_passes=50, tol=1e-6)
+    one = refine(make_event(), [Trend(), Tone()], max_passes=1)
+    assert abs(slope(one) - 0.2) > 10 * abs(slope(good) - 0.2)
+
+
+def test_nonconvergence_reported():
+    calls = []
+    dec = refine(make_event(), [Trend(), Tone()], max_passes=3, tol=1e-12, callback=calls.append)
+    assert dec.converged is False
+    assert len(dec.history) == 3
+    assert len(calls) == 3
+
+
+def test_bad_template_raises():
+    with pytest.raises(ValueError, match="bad/H1"):
+        refine(make_event(), [Bad()])
+
+
+def test_save_load_roundtrip(tmp_path):
+    dec = refine(make_event(), [Trend(), Tone()], max_passes=5)
+    p = tmp_path / "dec.pkl"
+    dec.save(p)
+    with warnings_off():
+        back = Decomposition.load(p)
+    assert np.array_equal(back.residual("H1"), dec.residual("H1"))
+    Tone.version = "2"
+    try:
+        with pytest.warns(UserWarning, match="tone"):
+            Decomposition.load(p)
+    finally:
+        Tone.version = "1"
+
+
+class warnings_off:
+    def __enter__(self):
+        import warnings
+        self._c = warnings.catch_warnings()
+        self._c.__enter__()
+        warnings.simplefilter("error")
+
+    def __exit__(self, *a):
+        self._c.__exit__(*a)
+
+
+@pytest.mark.parametrize("make", [lambda n: np.zeros(n + 1), lambda n: np.zeros((n, 1)),
+                                  lambda n: np.zeros(n, dtype=complex)])
+def test_other_bad_shapes_raise(make):
+    class Odd(Bad):
+        def template(self, state, segment):
+            return make(segment.n)
+    with pytest.raises(ValueError, match="bad/H1"):
+        refine(make_event(), [Odd()])
