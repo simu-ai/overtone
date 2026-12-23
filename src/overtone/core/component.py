@@ -28,6 +28,11 @@ class Component(abc.ABC):
     name: ClassVar[str]
     version: ClassVar[str]
     kind: ClassVar[Literal["noise", "signal"]]
+    # Names of components whose fitted states this one needs; they must come earlier in the component list.
+    # May be overridden as a property (e.g. depending on settings).
+    requires: ClassVar[tuple[str, ...]] = ()
+    # Optional hint appended to the driver's error when a required component is missing or misordered.
+    requires_help: ClassVar[str] = ""
 
     def __init__(self, settings: dict | None = None):
         self.settings = {**self.default_settings(), **(settings or {})}
@@ -40,16 +45,23 @@ class Component(abc.ABC):
         raise NotImplementedError(f"{self.name} does not declare a footprint")
 
     @abc.abstractmethod
-    def fit(self, segment: Segment, previous=None) -> Any:
-        """Fit this component to ``segment``; ``previous`` is its state from the last pass (or None)."""
+    def fit(self, segment: Segment, previous=None, context=None) -> Any:
+        """Fit this component to ``segment``; ``previous`` is its state from the last pass (or None).
+
+        ``context`` is only passed when :attr:`requires` is non-empty: ``{required_name: state for this ifo}``.
+        """
 
     @abc.abstractmethod
     def template(self, state, segment: Segment) -> np.ndarray:
         """Real float64 array of length ``segment.n``."""
 
-    def fit_event(self, event: Event, previous: dict | None = None) -> dict[str, Any]:
+    def fit_event(self, event: Event, previous: dict | None = None, context: dict | None = None) -> dict[str, Any]:
+        """Fit every detector. ``context`` is ``{required_name: {ifo: state}}`` (None unless ``requires``)."""
         previous = previous or {}
-        return {ifo: self.fit(seg, previous.get(ifo)) for ifo, seg in event.segments.items()}
+        if context is None:
+            return {ifo: self.fit(seg, previous.get(ifo)) for ifo, seg in event.segments.items()}
+        return {ifo: self.fit(seg, previous.get(ifo), context={r: st[ifo] for r, st in context.items()})
+                for ifo, seg in event.segments.items()}
 
     def calibrate(self, segments: list[Segment]) -> dict:
         return self.settings

@@ -18,6 +18,11 @@ list. A contribution is one folder.
    - `fit(segment, previous=None)`: fit the model to the partial residual of one segment and return a
      fitted state. Never use protected samples: use `segment.fit_mask()`. The signal component overrides
      `fit_event` instead, to fit all detectors of an event jointly.
+   - Optionally, `requires = ("other_name",)` declares components whose fitted states you need; they must
+     come earlier in the component list, and the driver then calls `fit(segment, previous, context=...)` with
+     `context = {"other_name": state_for_this_detector}` (`fit_event` gets `{name: {ifo: state}}`). Set
+     `requires_help` to add a hint to the driver's error when a requirement is missing. Components with
+     empty `requires` never see `context`.
    - `template(state, segment)`: the real `float64` array (length `segment.n`) that this component
      contributes to the data. It is evaluated across the protected window too.
    - `footprint(ifo)`: the frequency bands (and times) the model touches.

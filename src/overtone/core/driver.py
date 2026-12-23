@@ -166,6 +166,15 @@ def refine(event: Event, components: list[Component], max_passes: int = 5, tol: 
     dups = sorted({n for n in names if names.count(n) > 1})
     if dups:
         raise ValueError(f"component names must be unique; duplicated: {', '.join(dups)}")
+    for i, c in enumerate(components):
+        for r in c.requires:
+            if r not in names:
+                problem = f"component {c.name!r} requires {r!r}, which is not in the component list"
+            elif names.index(r) > i:
+                problem = f"component {c.name!r} requires {r!r}, which must come earlier in the component list"
+            else:
+                continue
+            raise ValueError(f"{problem}. {c.requires_help}" if c.requires_help else problem)
     states: dict[str, dict[str, Any]] = {}
     templates = {c.name: {ifo: np.zeros(seg.n) for ifo, seg in event.segments.items()}
                  for c in components}
@@ -176,7 +185,11 @@ def refine(event: Event, components: list[Component], max_passes: int = 5, tol: 
         for c in components:
             partial = {ifo: seg.data - sum(templates[o.name][ifo] for o in components if o is not c)
                        for ifo, seg in event.segments.items()}
-            states[c.name] = c.fit_event(event.with_data(partial), previous=states.get(c.name))
+            if c.requires:
+                states[c.name] = c.fit_event(event.with_data(partial), previous=states.get(c.name),
+                                             context={r: states[r] for r in c.requires})
+            else:
+                states[c.name] = c.fit_event(event.with_data(partial), previous=states.get(c.name))
             new = {ifo: _validate(c.name, ifo, c.template(states[c.name][ifo], seg), seg.n)
                    for ifo, seg in event.segments.items()}
             if p == 0:

@@ -186,3 +186,65 @@ def test_defaults_converge_and_first_pass_changes_are_one():
     dec = refine(make_event(), [Trend(), Tone()])
     assert dec.converged is True
     assert all(v == 1.0 for per in dec.history[0].changes.values() for v in per.values())
+
+
+class Needs(Component):
+    name = "needs"
+    version = "1"
+    kind = "noise"
+    requires = ("tone",)
+    requires_help = "Hint: put tone first."
+
+    def __init__(self, settings=None):
+        super().__init__(settings)
+        self.received = []
+
+    def fit(self, segment, previous=None, context=None):
+        self.received.append(context)
+        return 0.0
+
+    def template(self, state, segment):
+        return np.zeros(segment.n)
+
+
+def test_requires_missing_raises():
+    with pytest.raises(ValueError, match="tone"):
+        refine(make_event(), [Needs()])
+
+
+def test_requires_order_raises():
+    with pytest.raises(ValueError, match=r"(?s)needs.*tone.*earlier"):
+        refine(make_event(), [Needs(), Tone()])
+
+
+def test_requires_help_appended():
+    with pytest.raises(ValueError, match="Hint: put tone first"):
+        refine(make_event(), [Needs()])
+
+
+def test_context_delivered():
+    needs = Needs()
+    seen_states = []
+    refine(make_event(), [Tone(), needs], max_passes=2, tol=0.0,
+           callback=None, diagnostics=lambda dec: seen_states.append(dict(dec.states["tone"])) or {})
+    assert len(needs.received) == 2
+    for ctx, tone_states in zip(needs.received, seen_states):
+        assert set(ctx) == {"tone"}
+        assert ctx["tone"] is tone_states["H1"]
+
+
+def test_no_requires_unchanged():
+    event = make_event()
+    comps = [Trend(), Tone()]
+    dec = refine(event, comps, max_passes=2, tol=0.0)
+    # hand-rolled backfitting with the plain fit(segment, previous) signature
+    seg = event.segments["H1"]
+    tmpl = {c.name: np.zeros(seg.n) for c in comps}
+    prev = {}
+    for _ in range(2):
+        for c in comps:
+            other = sum(tmpl[o.name] for o in comps if o is not c)
+            prev[c.name] = c.fit(seg.with_data(seg.data - other), prev.get(c.name))
+            tmpl[c.name] = c.template(prev[c.name], seg)
+    for c in comps:
+        np.testing.assert_array_equal(dec.templates[c.name]["H1"], tmpl[c.name])

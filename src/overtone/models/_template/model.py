@@ -11,6 +11,10 @@ class TemplateComponent(Component):
     name = "template"
     version = "0.1"
     kind = "noise"
+    # To use another component's fitted state (e.g. a gain wobble), declare it and accept ``context``:
+    #     requires = ("response",)
+    #     def fit(self, segment, previous=None, context=None): ...  # context == {"response": state_for_this_ifo}
+    # The driver then checks the required component comes earlier in the list and passes its latest state.
 
     def footprint(self, ifo: str) -> Footprint:
         return Footprint(bands=((0.0, 0.0),))
