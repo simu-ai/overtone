@@ -35,7 +35,7 @@ src/overtone/
   models/               one folder per model, named after the source (never numbered)
     _template/          copy this to start a new model
     response/           common detector-gain wobble g(t) from the violin lines (no template)
-    mains/              60/120/180 Hz power mains (Kalman phase tracker)
+    mains/              60 Hz power mains and harmonics (Kalman phase tracker, carrier envelope)
     calibration/        calibration lines, modulated by g(t) where a shared-cause gate passes
     comb/               combs (periodic disturbances): exact epoch fold per candidate comb, presence-tested
     signal/             joint H1+L1 compact-binary waveform

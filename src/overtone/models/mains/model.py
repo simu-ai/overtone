@@ -14,12 +14,19 @@ from overtone.core.component import Component, Footprint
 from overtone.core.segment import Segment
 from overtone.dsp import bandlimit, fade_gaps
 
+from .envelope import envelope_template, fit_envelope
 from .tracker import MainsTrack, coupling_basis, coupling_function, harmonic_bands, refit_coupling, track_mains
 from .witness import F_NOM
 
 # candidate coupling bases for the template-only harmonics: (Legendre order, knot spacing in s or None)
 EXTRA_BASES = ((0, None), (2, None), (0, 1920.0), (0, 960.0), (0, 512.0), (0, 256.0), (0, 128.0), (0, 64.0))
 NOISE_OFFSETS = (-4.5, -3.5, -2.5, 2.5, 3.5, 4.5)   # Hz, bands that measure the noise next to each harmonic
+
+
+# The tracker ignores the first/last taper + 1/bandwidth s, so a 2 s end taper on the band-limit is enough. The
+# default of overtone.dsp.bandlimit (tukey(n, 0.1): 192 s at each end of an hour) scaled the strain down to a few %
+# near the ends: the tracker lost the phase there and the first/last minute kept up to 114 Hz-eq of H1 60 Hz.
+BANDLIMIT_TAPER = 2.0   # s
 
 
 @dataclass
@@ -37,7 +44,7 @@ class HarmonicFit:
 
 class MainsComponent(Component):
     name = "mains"
-    version = "1.2"
+    version = "1.3"
     kind = "noise"
 
     @classmethod
@@ -56,6 +63,12 @@ class MainsComponent(Component):
             "extra_harmonics": tuple(range(4, 21)),
             "extra_alpha": 0.01,
             "cv_block": 16.0,    # s, block length of the 5-fold cross-validation that picks each basis
+            # stochastic carrier envelope of the tracked harmonics (envelope.py): "auto" = presence gate + maximum
+            # likelihood per harmonic and channel; None = off; or per detector {ifo: "auto" | None | {n: {"am":
+            # {...}, "pm": {...}}}} with fixed hyperparameters
+            "envelope": "auto",
+            "envelope_harmonics": (1, 2, 3),
+            "envelope_gate": {"min_dlnl": 50.0, "min_gain": 0.05, "z": 2.0},
         }
 
     def _ifo_settings(self, ifo: str) -> dict:
@@ -65,6 +78,8 @@ class MainsComponent(Component):
                 if ifo not in value:
                     raise KeyError(f"mains: no '{key}' setting for detector {ifo!r}")
                 value = value[ifo]
+            elif key == "envelope" and isinstance(value, dict) and value and all(isinstance(k, str) for k in value):
+                value = value.get(ifo)                       # per-detector form
             out[key] = value
         return out
 
@@ -84,13 +99,14 @@ class MainsComponent(Component):
         return x, w == 1.0
 
     def _track(self, data: np.ndarray, fs: float, s: dict, exclude=None, iterations=4) -> MainsTrack:
-        x = bandlimit(data, fs, *s["band"])
+        x = bandlimit(data, fs, *s["band"], taper=BANDLIMIT_TAPER)
         return track_mains(x, fs, harmonics=tuple(s["harmonics"]), sigma=s["sigma"], ell=s["ell"],
                            slow=s["slow"], bandwidth=s["bandwidth"], knot_spacing=s["knot_spacing"],
                            iterations=iterations, exclude=exclude)
 
     def fit(self, segment: Segment, previous=None) -> MainsTrack:
-        """Track the mains phase from scratch (``previous`` is ignored); protected samples are excluded."""
+        """Track the mains phase from scratch; protected samples are excluded. ``previous`` only supplies starting
+        values for the envelope hyperparameters."""
         x, use = self._prepare(segment)
         s = self._ifo_settings(segment.ifo)
         track = self._track(x, segment.fs, s, exclude=~use)
@@ -99,7 +115,29 @@ class MainsComponent(Component):
         # so that the template can be subtracted from the strain itself.
         coeffs = np.array([refit_coupling(track, x, segment.fs, n)[0] for n in track.harmonics])
         extra = self._fit_extra(track, x, segment.fs, s)
-        return replace(track, coeffs=coeffs, params={**track.params, "extra": extra})
+        envelope, gates = self._fit_envelope(track, x, segment.fs, s, coeffs, previous)
+        return replace(track, coeffs=coeffs, params={**track.params, "extra": extra, "envelope": envelope,
+                                                     "envelope_gate": gates})
+
+    def _fit_envelope(self, track, x, fs, s, coeffs, previous):
+        """Stochastic carrier envelope (amplitude/phase modulation) of the tracked harmonics. Reads only the samples
+        the tracker uses (``track.params['use']``); the protected window is predicted by the smoother."""
+        setting = s.get("envelope")
+        if setting == "auto":
+            cand = {n: "auto" for n in s.get("envelope_harmonics", ()) if n in track.harmonics}
+        elif isinstance(setting, dict):
+            cand = {n: p for n, p in setting.items() if n in track.harmonics}
+        else:
+            cand = {}
+        prev = previous.params.get("envelope", {}) if isinstance(previous, MainsTrack) else {}
+        envelope, gates = {}, {}
+        for n, p in cand.items():
+            e = fit_envelope(track, x, fs, n, coeffs[track.harmonics.index(n)], p,
+                             start=prev.get(n, {}).get("params"), gate=s.get("envelope_gate"))
+            gates[n] = e.pop("gate")
+            if e["params"]:
+                envelope[n] = e
+        return envelope, gates
 
     def _fit_extra(self, track: MainsTrack, x: np.ndarray, fs: float, s: dict) -> list[HarmonicFit]:
         """Couplings of the template-only harmonics, by least squares on the tracked phase n*phi.
@@ -167,9 +205,17 @@ class MainsComponent(Component):
                                    cv_gain=float(gains[j]), fixed_amp=float(np.abs(c[-1]))))
         return out
 
+    @staticmethod
+    def envelope_part(state: MainsTrack, segment: Segment) -> np.ndarray:
+        """The carrier-envelope term of the template alone (zero if no envelope was fitted, e.g. a v1.2 state)."""
+        out = np.zeros(segment.n)
+        for n, env in state.params.get("envelope", {}).items():
+            out += envelope_template(state, n, state.coeffs[state.harmonics.index(n)], env, segment.times)
+        return out
+
     def template(self, state: MainsTrack, segment: Segment) -> np.ndarray:
         times = segment.times
-        out = state.template(times)
+        out = state.template(times) + self.envelope_part(state, segment)
         extra = state.params.get("extra", [])
         chunk = 1 << 20
         for s0 in range(0, len(times) if extra else 0, chunk):
