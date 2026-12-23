@@ -1,0 +1,8 @@
+L1_1.9464 strong teeth: 15 [17.518 19.464 21.411 23.357 29.196 31.143 33.089 35.036 36.982 38.929
+ 40.875 42.821 44.768 46.714 48.661]
+ iter 0: dDelta = -2.601e-06 +- 1.8e-07 Hz; phase chi2/dof = 4.34 (dof 239)
+ iter 1: dDelta = -2.217e-07 +- 1.7e-07 Hz; phase chi2/dof = 4.66 (dof 239)
+ final Delta = 1.946428177 Hz (period 0.513761572 s), delta = 0.000000 Hz
+ per-tooth stability chi2/dof: [(np.float64(17.52), np.float64(1.23)), (np.float64(19.46), np.float64(1.22)), (np.float64(21.41), np.float64(2.32)), (np.float64(23.36), np.float64(5.77)), (np.float64(29.2), np.float64(3.25)), (np.float64(31.14), np.float64(2.4)), (np.float64(33.09), np.float64(3.5)), (np.float64(35.04), np.float64(3.36)), (np.float64(36.98), np.float64(4.31)), (np.float64(38.93), np.float64(3.98)), (np.float64(40.88), np.float64(9.04)), (np.float64(42.82), np.float64(3.52)), (np.float64(44.77), np.float64(7.36)), (np.float64(46.71), np.float64(9.76)), (np.float64(48.66), np.float64(9.53))]
+ teeth with p<0.01/n: 13 of 15 ; median chi2/dof 3.52
+ amplitude rms variation (weighted, strongest 5): [(np.float64(23.36), np.float64(0.251)), (np.float64(29.2), np.float64(0.329)), (np.float64(21.41), np.float64(0.323)), (np.float64(31.14), np.float64(0.311)), (np.float64(36.98), np.float64(0.478))]

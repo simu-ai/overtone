@@ -1,7 +1,7 @@
 """The prototype CombComponent on the real hour: runtime, teeth kept, sigma, line ratios, burst test, in-window
 prediction in artificial 5 s protected windows."""
 import numpy as np, pickle, sys, time
-sys.path.insert(0, "/private/tmp/claude-501/s/888114121113/scratchpad/lines")
+pass
 import overtone.models as om
 om.__path__.append("/Users/thijs/Projects/overtone/docs/research/combs/code")
 from overtone.models.comb.model import CombComponent
@@ -28,7 +28,8 @@ if __name__ == "__main__":
     t0 = time.time(); st = comp.fit(seg); t1 = time.time(); tm = comp.template(st, seg); t2 = time.time()
     print(f"{ifo}: fit {t1-t0:.1f} s, template {t2-t1:.1f} s")
     for c in st.combs:
-        print(f"   {c.name:16s} teeth kept {len(c.k):5d}  (snr2>9.2: {(c.snr2>9.2).sum()}, >30: {(c.snr2>30).sum()})")
+        print(f"   {c.name:16s} present={c.present!s:5s} teeth kept {len(c.k):5d}  sig {c.n_sig} (copies max {c.n_null}), "
+              f"stack z {c.stack_z:.1f}  (snr2>30: {(c.snr2>30).sum()})")
     np.save(SCR / f"proto_tmpl_{ifo}.npy", tm); pickle.dump(st, open(SCR / f"proto_state_{ifo}.pkl", "wb"))
     f, P0 = welch64(res); _, P1 = welch64(res - tm)
     s0, s1 = np.sqrt(sigma2(f, P0)), np.sqrt(sigma2(f, P1))

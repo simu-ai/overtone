@@ -1,0 +1,124 @@
+== L1_1.9464
+L1_1.9464 noise ready 102 s; teeth usable: 4406 catalogue: 16
+  cv16  cat             held-out gain    4038.9 +-  132.5;  minus 'sig':   -278.4 +- 116.1
+  cv16  sig             held-out gain    4317.3 +-  173.1;  minus 'sig':     +0.0 +-   0.0
+  cv16  all             held-out gain  -12865.4 +-  281.5;  minus 'sig': -17182.6 +- 222.0
+  cv16  shrink          held-out gain   -1810.1 +-  206.0;  minus 'sig':  -6127.4 +- 117.4
+  cv16  sigshrink       held-out gain    4434.6 +-  169.3;  minus 'sig':   +117.4 +-   4.7
+  cv16  shrink<=40Hz    held-out gain    5284.3 +-  145.9;  minus 'sig':   +967.1 +-  97.7
+  cv16  shrink<=60Hz    held-out gain    7203.4 +-  170.9;  minus 'sig':  +2886.1 +-  55.1
+  cv16  shrink<=100Hz   held-out gain    7081.2 +-  172.2;  minus 'sig':  +2763.9 +-  58.8
+  cv16  all<=60Hz       held-out gain    7149.7 +-  176.8;  minus 'sig':  +2832.4 +-  62.3
+  [454s]
+  win5  cat             held-out gain    1113.6 +-   74.5;  minus 'sig':  -1186.7 +-  67.7
+  win5  sig             held-out gain    2300.3 +-   99.4;  minus 'sig':     +0.0 +-   0.0
+  win5  all             held-out gain    -416.8 +-  154.1;  minus 'sig':  -2717.1 +- 117.6
+  win5  shrink          held-out gain    1736.9 +-  116.0;  minus 'sig':   -563.4 +-  62.8
+  win5  sigshrink       held-out gain    2281.7 +-   97.4;  minus 'sig':    -18.6 +-   2.6
+  win5  shrink<=40Hz    held-out gain    1637.0 +-   82.4;  minus 'sig':   -663.3 +-  57.4
+  win5  shrink<=60Hz    held-out gain    2335.9 +-   96.4;  minus 'sig':    +35.6 +-  35.4
+  win5  shrink<=100Hz   held-out gain    2310.6 +-   97.0;  minus 'sig':    +10.3 +-  37.0
+  win5  all<=60Hz       held-out gain    2346.0 +-   99.3;  minus 'sig':    +45.7 +-  38.5
+  [350s]
+== L1_1.9464_nosb
+L1_1.9464_nosb noise ready 21 s; teeth usable: 882 catalogue: 11
+  cv16  cat             held-out gain    3996.5 +-  128.2;  minus 'sig':   +291.5 +-  53.8
+  cv16  sig             held-out gain    3705.0 +-  139.1;  minus 'sig':     +0.0 +-   0.0
+  cv16  all             held-out gain     123.6 +-  169.7;  minus 'sig':  -3581.4 +-  97.3
+  cv16  shrink          held-out gain    2386.0 +-  145.6;  minus 'sig':  -1319.0 +-  49.3
+  cv16  sigshrink       held-out gain    3738.5 +-  137.0;  minus 'sig':    +33.5 +-   2.7
+  cv16  shrink<=40Hz    held-out gain    3703.4 +-  122.2;  minus 'sig':     -1.6 +-  64.7
+  cv16  shrink<=60Hz    held-out gain    4551.0 +-  135.5;  minus 'sig':   +845.9 +-  25.2
+  cv16  shrink<=100Hz   held-out gain    4536.8 +-  135.9;  minus 'sig':   +831.8 +-  26.8
+  cv16  all<=60Hz       held-out gain    4549.0 +-  137.7;  minus 'sig':   +843.9 +-  26.2
+  [79s]
+  win5  cat             held-out gain    1054.4 +-   72.2;  minus 'sig':   -369.7 +-  30.5
+  win5  sig             held-out gain    1424.1 +-   78.5;  minus 'sig':     +0.0 +-   0.0
+  win5  all             held-out gain     630.8 +-   94.0;  minus 'sig':   -793.4 +-  51.8
+  win5  shrink          held-out gain    1124.1 +-   81.9;  minus 'sig':   -300.0 +-  26.6
+  win5  sigshrink       held-out gain    1425.8 +-   77.4;  minus 'sig':     +1.7 +-   1.4
+  win5  shrink<=40Hz    held-out gain     985.5 +-   69.0;  minus 'sig':   -438.7 +-  36.6
+  win5  shrink<=60Hz    held-out gain    1253.1 +-   76.5;  minus 'sig':   -171.0 +-  14.7
+  win5  shrink<=100Hz   held-out gain    1244.0 +-   76.7;  minus 'sig':   -180.1 +-  15.5
+  win5  all<=60Hz       held-out gain    1250.6 +-   77.5;  minus 'sig':   -173.5 +-  15.1
+  [65s]
+== L1_1
+L1_1 noise ready 23 s; teeth usable: 1717 catalogue: 19
+  cv16  cat             held-out gain    5576.2 +-  150.3;  minus 'sig':  +3042.1 +-  77.4
+  cv16  sig             held-out gain    2534.1 +-  169.2;  minus 'sig':     +0.0 +-   0.0
+  cv16  all             held-out gain   -4135.2 +-  215.4;  minus 'sig':  -6669.4 +- 133.3
+  cv16  shrink          held-out gain     287.1 +-  179.9;  minus 'sig':  -2247.0 +-  66.8
+  cv16  sigshrink       held-out gain    2682.8 +-  167.0;  minus 'sig':   +148.7 +-   3.0
+  cv16  shrink<=40Hz    held-out gain    5274.2 +-  145.1;  minus 'sig':  +2740.0 +-  84.7
+  cv16  shrink<=60Hz    held-out gain    6551.7 +-  162.1;  minus 'sig':  +4017.6 +-  45.0
+  cv16  shrink<=100Hz   held-out gain    6520.7 +-  162.4;  minus 'sig':  +3986.6 +-  45.5
+  cv16  all<=60Hz       held-out gain    6539.9 +-  164.4;  minus 'sig':  +4005.7 +-  46.6
+  [98s]
+  win5  cat             held-out gain    1823.8 +-   84.0;  minus 'sig':   +245.8 +-  39.4
+  win5  sig             held-out gain    1578.0 +-   92.8;  minus 'sig':     +0.0 +-   0.0
+  win5  all             held-out gain      81.6 +-  116.6;  minus 'sig':  -1496.4 +-  70.6
+  win5  shrink          held-out gain    1058.1 +-   98.3;  minus 'sig':   -519.9 +-  35.3
+  win5  sigshrink       held-out gain    1599.7 +-   91.8;  minus 'sig':    +21.7 +-   1.5
+  win5  shrink<=40Hz    held-out gain    1694.9 +-   81.3;  minus 'sig':   +116.9 +-  43.6
+  win5  shrink<=60Hz    held-out gain    2145.5 +-   90.7;  minus 'sig':   +567.4 +-  16.8
+  win5  shrink<=100Hz   held-out gain    2135.2 +-   90.8;  minus 'sig':   +557.2 +-  17.0
+  win5  all<=60Hz       held-out gain    2139.1 +-   91.9;  minus 'sig':   +561.0 +-  17.9
+  [80s]
+== L1_0.1
+L1_0.1 noise ready 20 s; teeth usable: 17159 catalogue: 48
+  cv16  cat             held-out gain  104853.5 +-  648.8;  minus 'sig': +15507.4 +- 177.7
+  cv16  sig             held-out gain   89346.1 +-  672.1;  minus 'sig':     +0.0 +-   0.0
+  cv16  all             held-out gain   23594.0 +-  805.7;  minus 'sig': -65752.2 +- 444.5
+  cv16  shrink          held-out gain   66560.1 +-  711.2;  minus 'sig': -22786.0 +- 239.6
+  cv16  sigshrink       held-out gain   90219.2 +-  669.8;  minus 'sig':   +873.1 +-   7.1
+  cv16  lattice_shrink  held-out gain  106211.5 +-  674.5;  minus 'sig': +16865.3 +- 162.0
+  cv16  lattice_sig     held-out gain  106887.0 +-  664.4;  minus 'sig': +17540.8 +- 101.9
+  cv16  shrink<=200Hz   held-out gain   17968.8 +-  284.5;  minus 'sig': -71377.3 +- 618.2
+  cv16  lattice_shrink<=200Hz held-out gain   18617.3 +-  272.7;  minus 'sig': -70728.8 +- 615.1
+  cv16  shrink<=500Hz   held-out gain   14201.6 +-  374.9;  minus 'sig': -75144.6 +- 585.9
+  cv16  lattice_shrink<=500Hz held-out gain   27830.3 +-  350.0;  minus 'sig': -61515.8 +- 577.7
+  cv16  shrink<=1000Hz  held-out gain     559.2 +-  448.6;  minus 'sig': -88787.0 +- 560.7
+  cv16  lattice_shrink<=1000Hz held-out gain   36323.5 +-  406.2;  minus 'sig': -53022.6 +- 545.7
+  [111s]
+  win5  cat             held-out gain   33476.6 +-  363.3;  minus 'sig':  +4626.8 +- 105.2
+  win5  sig             held-out gain   28849.8 +-  377.9;  minus 'sig':     +0.0 +-   0.0
+  win5  all             held-out gain   16262.6 +-  445.1;  minus 'sig': -12587.2 +- 235.9
+  win5  shrink          held-out gain   25684.7 +-  397.9;  minus 'sig':  -3165.1 +- 129.3
+  win5  sigshrink       held-out gain   28951.3 +-  376.7;  minus 'sig':   +101.5 +-   3.8
+  win5  lattice_shrink  held-out gain   32691.3 +-  377.6;  minus 'sig':  +3841.5 +-  92.5
+  win5  lattice_sig     held-out gain   32768.3 +-  372.5;  minus 'sig':  +3918.6 +-  63.8
+  win5  shrink<=200Hz   held-out gain    5652.2 +-  158.7;  minus 'sig': -23197.6 +- 347.6
+  win5  lattice_shrink<=200Hz held-out gain    5836.4 +-  152.8;  minus 'sig': -23013.4 +- 346.1
+  win5  shrink<=500Hz   held-out gain    4224.4 +-  212.1;  minus 'sig': -24625.4 +- 327.7
+  win5  lattice_shrink<=500Hz held-out gain    7758.7 +-  196.2;  minus 'sig': -21091.1 +- 324.8
+  win5  shrink<=1000Hz  held-out gain    4389.9 +-  251.9;  minus 'sig': -24459.9 +- 313.3
+  win5  lattice_shrink<=1000Hz held-out gain   10511.6 +-  227.6;  minus 'sig': -18338.2 +- 306.8
+  [89s]
+== H1_16
+H1_16 noise ready 20 s; teeth usable: 107 catalogue: 35
+  cv16  cat             held-out gain   26576.6 +-  329.9;  minus 'sig':  -2587.9 +- 127.8
+  cv16  sig             held-out gain   29164.6 +-  344.6;  minus 'sig':     +0.0 +-   0.0
+  cv16  all             held-out gain   29539.5 +-  346.7;  minus 'sig':   +374.9 +-  37.5
+  cv16  shrink          held-out gain   29518.5 +-  343.5;  minus 'sig':   +354.0 +-  30.4
+  cv16  sigshrink       held-out gain   29174.3 +-  342.2;  minus 'sig':     +9.7 +-   5.3
+  [46s]
+  win5  cat             held-out gain    9100.3 +-  184.6;  minus 'sig':    -73.6 +-  72.4
+  win5  sig             held-out gain    9173.9 +-  193.3;  minus 'sig':     +0.0 +-   0.0
+  win5  all             held-out gain    9242.0 +-  194.1;  minus 'sig':    +68.1 +-  17.4
+  win5  shrink          held-out gain    9237.1 +-  192.5;  minus 'sig':    +63.2 +-  13.9
+  win5  sigshrink       held-out gain    9177.4 +-  192.0;  minus 'sig':     +3.5 +-   2.9
+  [38s]
+== H1_8odd
+H1_8odd noise ready 22 s; teeth usable: 107 catalogue: 0
+  cv16  cat             held-out gain       0.0 +-    0.0;  minus 'sig':     +7.9 +-  15.9
+  cv16  sig             held-out gain      -7.9 +-   15.9;  minus 'sig':     +0.0 +-   0.0
+  cv16  all             held-out gain     112.5 +-   51.5;  minus 'sig':   +120.4 +-  49.0
+  cv16  shrink          held-out gain     157.7 +-   34.9;  minus 'sig':   +165.6 +-  31.7
+  cv16  sigshrink       held-out gain      -2.7 +-   14.6;  minus 'sig':     +5.2 +-   1.3
+  [53s]
+  win5  cat             held-out gain       0.0 +-    0.0;  minus 'sig':     -4.9 +-   8.9
+  win5  sig             held-out gain       4.9 +-    8.9;  minus 'sig':     +0.0 +-   0.0
+  win5  all             held-out gain      25.1 +-   28.3;  minus 'sig':    +20.2 +-  26.9
+  win5  shrink          held-out gain      37.9 +-   19.7;  minus 'sig':    +33.0 +-  17.9
+  win5  sigshrink       held-out gain       6.0 +-    8.1;  minus 'sig':     +1.1 +-   0.7
+  [42s]

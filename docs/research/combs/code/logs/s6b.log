@@ -1,0 +1,10 @@
+  cv16  sig                held-out gain   89346.1 +-  672.1;  minus 'sig':     +0.0 +-   0.0
+  cv16  lattice_sig        held-out gain  106887.0 +-  664.4;  minus 'sig': +17540.8 +- 101.9
+  cv16  lattice_sigshrink  held-out gain  106990.1 +-  662.6;  minus 'sig': +17644.0 +- 102.0
+  cv16  lattice_shrink     held-out gain  106211.5 +-  674.5;  minus 'sig': +16865.3 +- 162.0
+  cv16  nonlattice_sig     held-out gain  -17536.4 +-  101.8;  minus 'sig': -106882.6 +- 664.4
+  win5  sig                held-out gain   28849.8 +-  377.9;  minus 'sig':     +0.0 +-   0.0
+  win5  lattice_sig        held-out gain   32768.3 +-  372.5;  minus 'sig':  +3918.6 +-  63.8
+  win5  lattice_sigshrink  held-out gain   32810.7 +-  371.6;  minus 'sig':  +3960.9 +-  63.8
+  win5  lattice_shrink     held-out gain   32691.3 +-  377.6;  minus 'sig':  +3841.5 +-  92.5
+  win5  nonlattice_sig     held-out gain   -3919.1 +-   63.8;  minus 'sig': -32768.9 +- 372.5

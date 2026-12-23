@@ -1,0 +1,11 @@
+L1: fit 29.4 s, template 2.6 s
+   1Hz+0.25         present=True  teeth kept    39  sig 32 (copies max 0), stack z 419.8  (snr2>30: 26)
+   1.9464Hz         present=True  teeth kept    21  sig 18 (copies max 0), stack z 214.6  (snr2>30: 15)
+   1.9464Hz+1sb     present=True  teeth kept    23  sig 17 (copies max 0), stack z 78.4  (snr2>30: 9)
+   1.9464Hz+2sb     present=True  teeth kept    21  sig 14 (copies max 0), stack z 173.3  (snr2>30: 7)
+   1.9464Hz-1sb     present=True  teeth kept    17  sig 6 (copies max 0), stack z 60.8  (snr2>30: 0)
+   1.9464Hz-2sb     present=True  teeth kept    16  sig 2 (copies max 0), stack z 7.5  (snr2>30: 0)
+   0.1Hz-grid       present=True  teeth kept    94  sig 94 (copies max 1), stack z 1291.0  (snr2>30: 81)
+   sigma(36+36) +0.377 %; BNS 61.057 -> 61.281 Mpc (+0.368 %)
+   burst test: states identical to the bit: True ; max |template diff|: 0.0
+   in-window (60 x 4 s interiors): gain predicted 7174.2, gain with the full-data fit 7773.6, comb power there 7887.8; |pred - full|^2 = 537.86 (whitened units, sd of gain ~177.6)

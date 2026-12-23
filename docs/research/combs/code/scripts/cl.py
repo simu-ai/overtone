@@ -3,7 +3,7 @@ amplitudes, template evaluation, local null per tooth."""
 import numpy as np, os
 from pathlib import Path
 from overtone.dsp import fade_gaps
-SCR = Path(__file__).resolve().parent
+SCR = Path("/private/tmp/claude-501/s/888114121113/scratchpad/combs2")   # caches (ephemeral): copy scripts there and run
 FS = 4096.0; N = 15728640; T = N / FS
 T0 = 1126256896.0; GPS = 1126259462.4
 TM = GPS - T0                       # merger, s from start

@@ -1,0 +1,19 @@
+window 0 at 2984 s: total gain pred 42.8 full 43.5 power 32.2
+window 1 at 2319 s: total gain pred 74.3 full 75.7 power 64.4
+window 2 at 2714 s: total gain pred 110.6 full 112.6 power 96.5
+window 3 at 358 s: total gain pred 159.5 full 162.8 power 128.7
+window 4 at 2414 s: total gain pred 193.5 full 197.6 power 160.9
+window 5 at 3742 s: total gain pred 221.7 full 226.4 power 193.1
+window 6 at 1627 s: total gain pred 251.7 full 257.1 power 225.2
+window 7 at 447 s: total gain pred 296.5 full 302.5 power 257.4
+window 8 at 3657 s: total gain pred 324.9 full 331.9 power 289.6
+window 9 at 768 s: total gain pred 372.7 full 380.5 power 321.8
+window 10 at 3787 s: total gain pred 424.7 full 433.0 power 353.9
+window 11 at 815 s: total gain pred 455.4 full 464.5 power 386.1
+window 12 at 3260 s: total gain pred 495.5 full 505.4 power 418.3
+window 13 at 2672 s: total gain pred 538.6 full 549.1 power 450.5
+window 14 at 861 s: total gain pred 565.9 full 577.0 power 482.7
+window 15 at 721 s: total gain pred 574.0 full 585.9 power 514.8
+H1 16Hz           gain pred    566.3 full    573.1 power    509.2 |pred-full|^2    0.13
+H1 8Hz-odd        gain pred      7.7 full     12.8 power      5.6 |pred-full|^2    0.07
+H1 TOTAL (16 x 4 s) gain pred 574.0 full 585.9 power 514.8 |pred-full|^2 0.20; sd(gain) ~ 45.4

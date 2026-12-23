@@ -1,0 +1,29 @@
+L1_1 control 0.37 : teeth 26 block chi2 1993 expected 416 ratio 4.79
+L1_1 control 0.61 : teeth 22 block chi2 1465 expected 352 ratio 4.16
+L1_1.9464 control 0.37 : teeth 15 block chi2 1277 expected 240 ratio 5.32
+L1_1.9464 control 0.61 : teeth 16 block chi2 1018 expected 256 ratio 3.98
+H1_16 control 0.37 : teeth 109 block chi2 1955 expected 1744 ratio 1.12
+H1_16 control 0.61 : teeth 108 block chi2 2054 expected 1728 ratio 1.19
+H1_16: weighted chi2 of block deviations: total 1086 (noise expectation ~912); after common complex gain 1073 (dof lost 32); after common delay+gain 1079
+   |g_b|: [1.   0.96 0.97 1.   1.01 1.01 0.99 1.03 0.99 1.02 1.02 1.   0.99 1.
+ 1.02 1.01]  arg g_b: [-0.04  0.02 -0.02  0.05  0.02 -0.02 -0.04 -0.01  0.01  0.02 -0.01 -0.03
+  0.01  0.    0.03  0.01]
+   tau_b [ms]: [0.   0.   0.   0.02 0.   0.   0.   0.   0.   0.   0.   0.   0.   0.
+ 0.   0.  ]
+   mean pairwise corr of block amplitudes across teeth: -0.0
+L1_1: weighted chi2 of block deviations: total 1476 (noise expectation ~384); after common complex gain 1433 (dof lost 32); after common delay+gain 1431
+   |g_b|: [0.96 1.17 1.02 0.93 1.19 0.96 0.83 0.99 1.03 1.08 0.99 0.93 1.   0.9
+ 1.04 1.03]  arg g_b: [ 0.01 -0.1  -0.1  -0.02  0.14 -0.05 -0.06  0.03  0.04  0.   -0.02 -0.14
+  0.13  0.05  0.05  0.01]
+   tau_b [ms]: [ 0.06 -0.54 -0.44 -0.14  0.68 -0.26 -0.28  0.14  0.18  0.02 -0.14 -0.68
+  0.64  0.28  0.28  0.06]
+   mean pairwise corr of block amplitudes across teeth: 0.01
+L1_1.9464: weighted chi2 of block deviations: total 1058 (noise expectation ~240); after common complex gain 741 (dof lost 32); after common delay+gain 720
+   |g_b|: [1.28 1.31 1.2  1.24 1.26 0.9  1.04 1.23 0.96 1.03 1.19 1.1  1.06 1.22
+ 0.58 1.  ]  arg g_b: [-0.24  0.07 -0.17  0.32  0.58  0.18 -0.83 -0.33 -0.45 -0.04  0.05  0.17
+  0.62  0.49  0.21 -0.9 ]
+   tau_b [ms]: [ -1.1    0.28  -0.66   1.6    2.82   0.82  -4.18  -1.68  -2.22  -0.6
+   0.38   1.02   2.98   2.38 -18.16  -4.4 ]
+   mean pairwise corr of block amplitudes across teeth: -0.01
+
+[exited with code 0]

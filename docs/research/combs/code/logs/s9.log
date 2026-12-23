@@ -1,0 +1,56 @@
+GW150914 L1: 3840 s used, fit 67 s
+   1Hz+0.25         present=True  sig teeth   32 (shifted copies max 0) of    45 (thr 12.6), stack z 389.2; kept 39; top: 32.250 Hz |a| 1.34e-23 snr2 339, 24.250 Hz |a| 2.81e-23 snr2 215, 30.250 Hz |a| 1.88e-23 snr2 209, 34.250 Hz |a| 1.11e-23 snr2 176
+   1.9464Hz         present=True  sig teeth   18 (shifted copies max 0) of    22 (thr 11.1), stack z 237.8; kept 22; top: 23.357 Hz |a| 4.62e-23 snr2 380, 29.196 Hz |a| 2.29e-23 snr2 257, 31.143 Hz |a| 1.86e-23 snr2 134, 21.411 Hz |a| 5.18e-23 snr2 130
+   1.9464Hz+1sb     present=True  sig teeth   17 (shifted copies max 0) of    23 (thr 11.2), stack z 80.4; kept 23; top: 33.116 Hz |a| 7.88e-24 snr2 53, 40.902 Hz |a| 4.96e-24 snr2 48, 31.169 Hz |a| 1.04e-23 snr2 44, 37.009 Hz |a| 6.17e-24 snr2 43
+   1.9464Hz+2sb     present=True  sig teeth   15 (shifted copies max 0) of    23 (thr 11.2), stack z 179.9; kept 21; top: 37.035 Hz |a| 5.31e-24 snr2 85, 33.142 Hz |a| 5.38e-24 snr2 44, 31.196 Hz |a| 6.08e-24 snr2 43, 44.821 Hz |a| 2.86e-24 snr2 37
+   1.9464Hz-1sb     present=True  sig teeth    5 (shifted copies max 0) of    23 (thr 11.2), stack z 58.1; kept 17; top: 27.223 Hz |a| 5.49e-24 snr2 19, 21.384 Hz |a| 1.30e-23 snr2 19, 33.063 Hz |a| 3.73e-24 snr2 18, 31.116 Hz |a| 3.77e-24 snr2 14
+   1.9464Hz-2sb     present=True  sig teeth    2 (shifted copies max 0) of    23 (thr 11.2), stack z 6.1; kept 15; top: 31.090 Hz |a| 3.36e-24 snr2 13, 27.197 Hz |a| 5.83e-24 snr2 11, 33.036 Hz |a| 2.19e-24 snr2 8, 44.715 Hz |a| 1.60e-24 snr2 7
+   0.1Hz-grid       present=True  sig teeth   93 (shifted copies max 1) of  2921 (thr 23.5), stack z 1366.6; kept 93; top: 1665.400 Hz |a| 7.88e-23 snr2 13352, 1273.200 Hz |a| 4.51e-23 snr2 4970, 196.100 Hz |a| 1.04e-23 snr2 2484, 244.400 Hz |a| 8.03e-24 snr2 2276
+   CTL 1Hz+0.25     present=False sig teeth    0 (shifted copies max 1) of    44 (thr 12.6), stack z 0.0; kept 0; top: 
+   CTL 1.9464Hz     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -0.1; kept 0; top: 
+   CTL 0.1Hz-grid   present=False sig teeth    0 (shifted copies max 2) of 17209 (thr 29.6), stack z -2.4; kept 0; top: 
+   CTL 1Hz+0.4      present=False sig teeth    0 (shifted copies max 1) of    45 (thr 12.6), stack z -0.2; kept 0; top: 
+   CTL 1Hz+0.6      present=False sig teeth    0 (shifted copies max 0) of    44 (thr 12.6), stack z 0.5; kept 0; top: 
+   CTL 1Hz+0.85     present=False sig teeth    0 (shifted copies max 0) of    44 (thr 12.6), stack z 0.6; kept 0; top: 
+   CTL 1.9464+0.31  present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -0.6; kept 0; top: 
+   CTL 1.9464+0.67  present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z 1.9; kept 0; top: 
+   CTL 1.9464+1.33  present=False sig teeth    0 (shifted copies max 0) of    22 (thr 11.1), stack z -1.2; kept 0; top: 
+GW150914 H1: 3840 s used, fit 94 s
+   16Hz             present=True  sig teeth   76 (shifted copies max 1) of   115 (thr 14.7), stack z 1277.9; kept 111; top: 256.000 Hz |a| 1.05e-23 snr2 3663, 128.000 Hz |a| 1.02e-23 snr2 1808, 64.000 Hz |a| 1.02e-23 snr2 920, 288.000 Hz |a| 4.84e-24 snr2 794
+   8Hz-odd          present=True  sig teeth    1 (shifted copies max 0) of   114 (thr 14.7), stack z 19.6; kept 76; top: 1800.000 Hz |a| 5.73e-25 snr2 23, 1624.000 Hz |a| 1.99e-24 snr2 14, 1816.000 Hz |a| 3.73e-25 snr2 13, 1512.000 Hz |a| 1.51e-24 snr2 12
+   CTL 16Hz         present=False sig teeth    0 (shifted copies max 0) of   107 (thr 14.6), stack z 0.8; kept 0; top: 
+   CTL 8Hz-odd      present=False sig teeth    0 (shifted copies max 0) of   107 (thr 14.6), stack z -1.0; kept 0; top: 
+GW151012 L1: 3840 s used, fit 69 s
+   1Hz+0.25         present=True  sig teeth   18 (shifted copies max 0) of    45 (thr 12.6), stack z 74.3; kept 38; top: 33.250 Hz |a| 7.03e-24 snr2 42, 41.250 Hz |a| 3.03e-24 snr2 41, 30.250 Hz |a| 9.14e-24 snr2 40, 28.250 Hz |a| 1.13e-23 snr2 37
+   1.9464Hz         present=False sig teeth    0 (shifted copies max 1) of    22 (thr 11.1), stack z 1.2; kept 0; top: 
+   1.9464Hz+1sb     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -1.0; kept 0; top: 
+   1.9464Hz+2sb     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z 0.4; kept 0; top: 
+   1.9464Hz-1sb     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -1.6; kept 0; top: 
+   1.9464Hz-2sb     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -0.2; kept 0; top: 
+   0.1Hz-grid       present=True  sig teeth  100 (shifted copies max 0) of  2921 (thr 23.5), stack z 1645.3; kept 100; top: 1665.400 Hz |a| 8.10e-23 snr2 12864, 1273.200 Hz |a| 4.59e-23 snr2 9997, 73.900 Hz |a| 1.93e-23 snr2 3651, 196.100 Hz |a| 1.06e-23 snr2 2873
+   CTL 1Hz+0.25     present=False sig teeth    0 (shifted copies max 0) of    44 (thr 12.6), stack z -0.1; kept 0; top: 
+   CTL 1.9464Hz     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z 3.7; kept 0; top: 
+   CTL 0.1Hz-grid   present=False sig teeth    0 (shifted copies max 0) of 17210 (thr 29.6), stack z -3.6; kept 0; top: 
+   CTL 1Hz+0.4      present=False sig teeth    0 (shifted copies max 0) of    45 (thr 12.6), stack z -0.2; kept 0; top: 
+   CTL 1Hz+0.6      present=False sig teeth    0 (shifted copies max 0) of    44 (thr 12.6), stack z -0.4; kept 0; top: 
+   CTL 1Hz+0.85     present=False sig teeth    0 (shifted copies max 1) of    44 (thr 12.6), stack z -0.9; kept 0; top: 
+   CTL 1.9464+0.31  present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z 0.9; kept 0; top: 
+   CTL 1.9464+0.67  present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z 1.1; kept 0; top: 
+   CTL 1.9464+1.33  present=False sig teeth    0 (shifted copies max 0) of    22 (thr 11.1), stack z -0.4; kept 0; top: 
+GW151226 L1: 3840 s used, fit 63 s
+   1Hz+0.25         present=False sig teeth    0 (shifted copies max 0) of    45 (thr 12.6), stack z 3.8; kept 0; top: 
+   1.9464Hz         present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -0.8; kept 0; top: 
+   1.9464Hz+1sb     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -0.8; kept 0; top: 
+   1.9464Hz+2sb     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -0.4; kept 0; top: 
+   1.9464Hz-1sb     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -0.8; kept 0; top: 
+   1.9464Hz-2sb     present=False sig teeth    0 (shifted copies max 1) of    23 (thr 11.2), stack z -0.3; kept 0; top: 
+   0.1Hz-grid       present=True  sig teeth   92 (shifted copies max 0) of  2921 (thr 23.5), stack z 1225.9; kept 92; top: 1665.400 Hz |a| 8.27e-23 snr2 17910, 1273.200 Hz |a| 4.63e-23 snr2 13141, 244.400 Hz |a| 8.16e-24 snr2 2167, 73.900 Hz |a| 1.97e-23 snr2 2072
+   CTL 1Hz+0.25     present=False sig teeth    0 (shifted copies max 0) of    44 (thr 12.6), stack z 0.4; kept 0; top: 
+   CTL 1.9464Hz     present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z -0.8; kept 0; top: 
+   CTL 0.1Hz-grid   present=False sig teeth    0 (shifted copies max 0) of 17210 (thr 29.6), stack z -0.2; kept 0; top: 
+   CTL 1Hz+0.4      present=False sig teeth    0 (shifted copies max 1) of    45 (thr 12.6), stack z -0.1; kept 0; top: 
+   CTL 1Hz+0.6      present=False sig teeth    0 (shifted copies max 0) of    44 (thr 12.6), stack z 0.7; kept 0; top: 
+   CTL 1Hz+0.85     present=False sig teeth    0 (shifted copies max 0) of    44 (thr 12.6), stack z 0.3; kept 0; top: 
+   CTL 1.9464+0.31  present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z 0.1; kept 0; top: 
+   CTL 1.9464+0.67  present=False sig teeth    0 (shifted copies max 0) of    23 (thr 11.2), stack z 0.5; kept 0; top: 
+   CTL 1.9464+1.33  present=False sig teeth    0 (shifted copies max 0) of    22 (thr 11.1), stack z -0.5; kept 0; top: 

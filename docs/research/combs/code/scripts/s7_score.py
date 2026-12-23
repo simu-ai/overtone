@@ -1,7 +1,7 @@
 """Full-data fit of the chosen comb models in the strain domain; per-tooth line ratio before/after (hour-resolution
 and 1/64 Hz Welch), sigma(36+36), BNS range; residual near 256 Hz."""
 import numpy as np, pickle, sys, time
-sys.path.insert(0, "/private/tmp/claude-501/s/888114121113/scratchpad/lines")
+pass
 from fom import sigma2, bns_range
 from wcv import *
 from models import *

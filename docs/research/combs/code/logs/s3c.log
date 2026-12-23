@@ -1,0 +1,14 @@
+    50.5 (115,-100) Z      35 | halves |a|    7.3    6.8 sd, |a1-a2|   5.7 sd | nearest line 50.6315 (+131.5 mHz) L1 1.9464 Hz comb (sub-tooth + / low-SNR noise-like excess
+    51.5 (97,-84) Z      19 | halves |a|    7.2    6.2 sd, |a1-a2|   5.3 sd | nearest line 51.2000 (-300.0 mHz) L1 0.1 Hz grid (22.7/25.6 Hz O / stable sinusoid
+    52.5 (79,-68) Z      17 | halves |a|    6.2    2.8 sd, |a1-a2|   3.6 sd | nearest line 52.6070 (+107.0 mHz) L1 1.9464 Hz comb (sub-tooth + / low-SNR noise-like excess
+    55.5 (25,-20) Z      16 | halves |a|    2.4    4.1 sd, |a1-a2|   1.2 sd | nearest line 54.5001 (-999.9 mHz) L1 1.9464 Hz comb / wandering frequency
+    56.5 (7,-4) Z      36 | halves |a|    6.1    6.1 sd, |a1-a2|   2.2 sd | nearest line 54.5001 (-1999.9 mHz) L1 1.9464 Hz comb / wandering frequency
+    79.7 (-1,4) Z      16 | halves |a|    4.9    4.3 sd, |a1-a2|   0.8 sd | nearest line 73.9000 (-5800.0 mHz) L1 0.1 Hz grid (22.7/25.6 Hz O / stable sinusoid
+   261.0 (-90,90) Z      16 | halves |a|    1.6    2.2 sd, |a1-a2|   0.7 sd | nearest line 244.4000 (-16600.0 mHz) L1 0.1 Hz grid (22.7/25.6 Hz O / stable sinusoid
+  1094.6 (-42,80) Z      15 | halves |a|    2.5    4.4 sd, |a1-a2|   3.2 sd | nearest line 1102.7000 (+8100.0 mHz) L1 0.1 Hz grid (22.7/25.6 Hz O / stable sinusoid
+  1140.7 (101,-45) Z      17 | halves |a|    2.5    2.8 sd, |a1-a2|   1.3 sd | nearest line 1151.0000 (+10300.0 mHz) L1 0.1 Hz grid (22.7/25.6 Hz O / stable sinusoid
+  1152.6 (-62,100) Z      18 | halves |a|    2.6    2.8 sd, |a1-a2|   1.9 sd | nearest line 1151.0000 (-1600.0 mHz) L1 0.1 Hz grid (22.7/25.6 Hz O / stable sinusoid
+  1168.1 (-85,121) Z      20 | halves |a|    3.2    1.7 sd, |a1-a2|   1.0 sd | nearest line 1176.6000 (+8500.0 mHz) L1 0.1 Hz grid (22.7/25.6 Hz O / stable sinusoid
+  1732.7 (-59,120) Z      16 | halves |a|    3.0    3.1 sd, |a1-a2|   1.3 sd | nearest line 1739.3000 (+6600.0 mHz) L1 0.1 Hz grid (22.7/25.6 Hz O / stable sinusoid
+lattice teeth 130 median half-to-half change 1.3 sd; fraction > 5 sd 0.0
+non-lattice teeth 12 median half-to-half change 1.6 sd; fraction > 5 sd 0.17

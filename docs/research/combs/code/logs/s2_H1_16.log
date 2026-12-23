@@ -1,0 +1,10 @@
+H1_16 strong teeth: 57 [  64.   80.   96.  128.  144.  160.  176.  192.  208.  224.  256.  272.
+  288.  352.  368.  384.  400.  416.  432.  448.  464.  528.  544.  560.
+  576.  592.  640.  672.  688.  736.  752.  768.  784.  800.  816.  896.
+  928.  976. 1040. 1072.]
+ iter 0: dDelta = 7.142e-09 +- 2.6e-08 Hz; phase chi2/dof = 1.51 (dof 911)
+ iter 1: dDelta = -6.019e-09 +- 2.6e-08 Hz; phase chi2/dof = 1.52 (dof 911)
+ final Delta = 16.000000001 Hz (period 0.062500000 s), delta = 0.000000 Hz
+ per-tooth stability chi2/dof: [(np.float64(64.0), np.float64(0.95)), (np.float64(80.0), np.float64(1.35)), (np.float64(96.0), np.float64(1.19)), (np.float64(128.0), np.float64(0.85)), (np.float64(144.0), np.float64(0.93)), (np.float64(160.0), np.float64(0.64)), (np.float64(176.0), np.float64(1.0)), (np.float64(192.0), np.float64(1.12)), (np.float64(208.0), np.float64(0.69)), (np.float64(224.0), np.float64(1.36)), (np.float64(256.0), np.float64(1.48)), (np.float64(272.0), np.float64(0.37)), (np.float64(288.0), np.float64(1.65)), (np.float64(352.0), np.float64(0.52)), (np.float64(368.0), np.float64(2.26)), (np.float64(384.0), np.float64(2.16)), (np.float64(400.0), np.float64(0.9)), (np.float64(416.0), np.float64(1.2)), (np.float64(432.0), np.float64(1.17)), (np.float64(448.0), np.float64(0.67)), (np.float64(464.0), np.float64(2.43)), (np.float64(528.0), np.float64(1.03)), (np.float64(544.0), np.float64(2.13)), (np.float64(560.0), np.float64(1.41)), (np.float64(576.0), np.float64(0.97)), (np.float64(592.0), np.float64(1.56)), (np.float64(640.0), np.float64(1.29)), (np.float64(672.0), np.float64(0.57)), (np.float64(688.0), np.float64(1.82)), (np.float64(736.0), np.float64(1.7))]
+ teeth with p<0.01/n: 5 of 57 ; median chi2/dof 1.18
+ amplitude rms variation (weighted, strongest 5): [(np.float64(256.0), np.float64(0.047)), (np.float64(128.0), np.float64(0.071)), (np.float64(64.0), np.float64(0.089)), (np.float64(288.0), np.float64(0.114)), (np.float64(352.0), np.float64(0.106))]

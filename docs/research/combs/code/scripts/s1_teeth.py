@@ -21,13 +21,19 @@ VIOLIN = {"H1": [(299, 304), (484, 509), (598, 607), (906, 908), (987, 1011), (1
           "L1": [(305, 316), (498, 518), (611, 631), (918, 920), (990, 1033), (1456, 1512), (1908, 1991)]}
 CALF = {"H1": (35.9, 36.7, 37.3, 331.9, 1083.7), "L1": (33.7, 34.7, 35.3, 331.3, 1083.1)}
 
-def clean_mask(ifo, f, fam, w=0.05):
+BROAD = ("stochastic / broadened", "wandering frequency", "partially coherent")
+
+def clean_mask(ifo, f, fam, w=0.005, wbroad=0.05, wcal=0.01):
+    """Teeth free of other lines. Fixed-frequency (stable) catalogued lines of other families: +-5 mHz (the hour
+    resolution is 0.26 mHz; the old +-50 mHz wrongly dropped e.g. the L1 35.2498 Hz tooth next to the 35.3007 Hz
+    calibration line). Broadened/wandering lines: +-50 mHz. Calibration lines: +-10 mHz. Violin bands, n*60+-0.5 Hz."""
     ok = np.ones(len(f), bool)
-    other = CAT[(CAT.ifo == ifo) & ~CAT.family.str.contains(fam, regex=False)].f.values
-    for g in other: ok &= np.abs(f - g) > w
+    sel = (CAT.ifo == ifo) & ~CAT.family.str.contains(fam, regex=False)
+    for g, cl in zip(CAT[sel].f.values, CAT[sel]["class"].values):
+        ok &= np.abs(f - g) > (wbroad if cl in BROAD else w)
     for a, b in VIOLIN[ifo]: ok &= ~((f > a) & (f < b))
     for n in range(1, 34): ok &= np.abs(f - 60 * n) > 0.5
-    for c in CALF[ifo]: ok &= np.abs(f - c) > 0.1
+    for c in CALF[ifo]: ok &= np.abs(f - c) > wcal
     return ok
 
 def teeth_stats(y, u, D, d, fmin, fmax=2000.0):
