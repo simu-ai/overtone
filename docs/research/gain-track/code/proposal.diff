@@ -1,0 +1,210 @@
+diff -ruN a/src/overtone/core/component.py b/src/overtone/core/component.py
+--- a/src/overtone/core/component.py	2026-12-23 10:27:34
++++ b/src/overtone/core/component.py	2026-12-23 10:28:08
+@@ -28,6 +28,9 @@
+     name: ClassVar[str]
+     version: ClassVar[str]
+     kind: ClassVar[Literal["noise", "signal"]]
++    # names of components whose fitted states this component reads (e.g. ("response",)); the driver fits
++    # those first and passes their states as ``context`` to fit_event/fit
++    requires: ClassVar[tuple[str, ...]] = ()
+ 
+     def __init__(self, settings: dict | None = None):
+         self.settings = {**self.default_settings(), **(settings or {})}
+@@ -40,16 +43,22 @@
+         raise NotImplementedError(f"{self.name} does not declare a footprint")
+ 
+     @abc.abstractmethod
+-    def fit(self, segment: Segment, previous=None) -> Any:
+-        """Fit this component to ``segment``; ``previous`` is its state from the last pass (or None)."""
++    def fit(self, segment: Segment, previous=None, context: dict | None = None) -> Any:
++        """Fit this component to ``segment``; ``previous`` is its state from the last pass (or None).
++        ``context`` maps each name in ``requires`` to that component's state for this detector. Anything the
++        template needs from it must be copied into the returned state (templates see only the state)."""
+ 
+     @abc.abstractmethod
+     def template(self, state, segment: Segment) -> np.ndarray:
+         """Real float64 array of length ``segment.n``."""
+ 
+-    def fit_event(self, event: Event, previous: dict | None = None) -> dict[str, Any]:
++    def fit_event(self, event: Event, previous: dict | None = None,
++                  context: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+         previous = previous or {}
+-        return {ifo: self.fit(seg, previous.get(ifo)) for ifo, seg in event.segments.items()}
++        if not self.requires:
++            return {ifo: self.fit(seg, previous.get(ifo)) for ifo, seg in event.segments.items()}
++        return {ifo: self.fit(seg, previous.get(ifo), {r: context[r][ifo] for r in self.requires})
++                for ifo, seg in event.segments.items()}
+ 
+     def calibrate(self, segments: list[Segment]) -> dict:
+         return self.settings
+diff -ruN a/src/overtone/core/driver.py b/src/overtone/core/driver.py
+--- a/src/overtone/core/driver.py	2026-12-23 10:27:34
++++ b/src/overtone/core/driver.py	2026-12-23 10:28:08
+@@ -166,6 +166,10 @@
+     dups = sorted({n for n in names if names.count(n) > 1})
+     if dups:
+         raise ValueError(f"component names must be unique; duplicated: {', '.join(dups)}")
++    for i, c in enumerate(components):          # a required component must be fitted earlier in the same pass
++        missing = [r for r in c.requires if r not in names[:i]]
++        if missing:
++            raise ValueError(f"{c.name} requires {missing}, which must come before it in the component list")
+     states: dict[str, dict[str, Any]] = {}
+     templates = {c.name: {ifo: np.zeros(seg.n) for ifo, seg in event.segments.items()}
+                  for c in components}
+@@ -176,7 +180,8 @@
+         for c in components:
+             partial = {ifo: seg.data - sum(templates[o.name][ifo] for o in components if o is not c)
+                        for ifo, seg in event.segments.items()}
+-            states[c.name] = c.fit_event(event.with_data(partial), previous=states.get(c.name))
++            states[c.name] = c.fit_event(event.with_data(partial), previous=states.get(c.name),
++                                         context={r: states[r] for r in c.requires} if c.requires else None)
+             new = {ifo: _validate(c.name, ifo, c.template(states[c.name][ifo], seg), seg.n)
+                    for ifo, seg in event.segments.items()}
+             if p == 0:
+diff -ruN a/src/overtone/models/calibration/model.py b/src/overtone/models/calibration/model.py
+--- a/src/overtone/models/calibration/model.py	2026-12-23 10:27:34
++++ b/src/overtone/models/calibration/model.py	2026-12-23 10:28:08
+@@ -13,19 +13,23 @@
+ @dataclass
+ class CalibrationState:
+     lines: list[tuple[float, complex]] = field(default_factory=list)   # (frequency Hz, complex amplitude)
++    couplings: list[complex] = field(default_factory=list)   # per line: c in (1 + c g(t)); empty = static
++    gain: object = None                                       # ResponseState copied from the context (or None)
+ 
+ 
+ class CalibrationComponent(Component):
+     name = "calibration"
+     version = "1.0"
+     kind = "noise"
++    requires = ("response",)
+ 
+     @classmethod
+     def default_settings(cls) -> dict:
+         return {
++            "gain_aware": True,       # multiply each line by (1 + c g(t)) with g from the response component
+             "frequencies": {
+-                "H1": (35.9, 36.7, 331.9, 1083.7),
+-                "L1": (34.7, 35.3, 331.3, 1083.1),
++                "H1": (35.9, 36.7, 37.3, 331.9, 1083.7),
++                "L1": (33.7, 34.7, 35.3, 331.3, 1083.1),   # 33.7 / 37.3 Hz: x_ctrl lines (weak in h(t))
+             },
+             "search_halfwidth": 0.02,   # Hz
+             "band_halfwidth": 1.0,      # Hz
+@@ -41,7 +45,7 @@
+         h = self.settings["band_halfwidth"]
+         return Footprint(bands=tuple((f - h, f + h) for f in self._frequencies(ifo)))
+ 
+-    def fit(self, segment: Segment, previous=None) -> CalibrationState:
++    def fit(self, segment: Segment, previous=None, context=None) -> CalibrationState:
+         """Fit each line from scratch (``previous`` is ignored), using only unprotected samples."""
+         ok = segment.fit_mask()
+         t_all = segment.times
+@@ -52,7 +56,8 @@
+         edge = 0.05 * segment.duration
+         step = max(1, int(segment.fs // (4 * w)))    # complex baseband is +-w wide: 4w Hz output rate suffices
+         td, okd = t_all[::step], ok[::step]
+-        lines = []
++        lines, couplings = [], []
++        gain = (context or {}).get("response") if self.settings["gain_aware"] else None
+         for f0 in self._frequencies(segment.ifo):
+             # The band is centred on the nominal f0 and the mask is cos^2 peaking at its centre, so the gain is
+             # ~1 within +-0.02 Hz of f0: the amplitude fitted here refers to the raw data.
+@@ -70,18 +75,26 @@
+                 if denom < 0:
+                     f += 0.5 * (a - c) / denom * (grid[1] - grid[0])
+             basis = np.c_[np.cos(2 * np.pi * f * t), -np.sin(2 * np.pi * f * t)]
++            if gain is not None:
++                # free complex coupling d to the shared gain track: x ~ Re[(a + d g(t)) e^{2 pi i f t}]
++                gt = gain.evaluate(t)
++                basis = np.c_[basis, gt * basis[:, 0], gt * basis[:, 1]]
+             # baseband tapers the segment ends (Tukey 0.1, i.e. 5% each side), which would bias the
+             # amplitude low: fit the amplitude only on the untapered interior (and unprotected samples).
+             k = (t >= edge) & (t <= segment.duration - edge)
+             sol, *_ = np.linalg.lstsq(basis[k], x[k], rcond=None)
+-            lines.append((float(f), complex(sol[0], sol[1])))
+-        return CalibrationState(lines)
++            a = complex(sol[0], sol[1])
++            lines.append((float(f), a))
++            couplings.append(complex(sol[2], sol[3]) / a if gain is not None else 0j)
++        return CalibrationState(lines, couplings if gain is not None else [], gain)
+ 
+     def template(self, state: CalibrationState, segment: Segment) -> np.ndarray:
+         t = segment.times
+         out = np.zeros(segment.n)
+-        for f, a in state.lines:
+-            out += np.real(a * np.exp(2j * np.pi * f * t))
++        g = state.gain.evaluate(t) if state.gain is not None and state.couplings else None
++        for i, (f, a) in enumerate(state.lines):
++            env = a if g is None else a * (1 + state.couplings[i] * g)
++            out += np.real(env * np.exp(2j * np.pi * f * t))
+         return out
+ 
+ 
+diff -ruN a/src/overtone/models/response/model.py b/src/overtone/models/response/model.py
+--- a/src/overtone/models/response/model.py	1970-01-01 01:00:00
++++ b/src/overtone/models/response/model.py	2026-12-23 10:28:08
+@@ -0,0 +1,63 @@
++"""Detector-response (sensing-gain) track g(t): a shared, multiplicative modulation of every displacement-coupled
++line, measured from strong reference lines (violin modes, high-frequency Pcal). Template is zero: the track is
++consumed by line components through ``requires = ("response",)``."""
++from __future__ import annotations
++
++from dataclasses import dataclass
++
++import numpy as np
++from numpy.polynomial import legendre
++
++from overtone.core.component import Component, Footprint
++from overtone.core.segment import Segment
++from overtone.dsp import fade_gaps
++
++
++@dataclass
++class ResponseState:
++    t: np.ndarray          # s from segment start, uniform grid (1/rate)
++    g: np.ndarray          # fractional gain change, low-passed; in-painted where `measured` is False
++    measured: np.ndarray   # False inside/near protected intervals and the segment ends (in-painted)
++    refs: tuple            # reference line frequencies actually used
++
++    def evaluate(self, times: np.ndarray) -> np.ndarray:
++        return np.interp(times, self.t, self.g)
++
++
++class ResponseComponent(Component):
++    name = "response"
++    version = "0.1"
++    kind = "noise"          # zero template; a "meta" kind would be cleaner
++
++    @classmethod
++    def default_settings(cls) -> dict:
++        return {
++            # isolated strong lines (spacing to any strong neighbour > rate); per detector
++            "references": {"H1": (991.7455, 995.6450, 998.8052, 1472.4507, 1484.0771),
++                           "L1": (499.6011, 503.1054, 1012.2483, 1014.7285, 1017.8122)},
++            "rate": {"H1": 0.5, "L1": 1.0},          # Hz, baseband sample rate (= half-width of the band)
++            "cutoff": {"H1": 0.03, "L1": 0.12},      # Hz, low-pass of g (Wiener-like choice, see the study)
++            "envelope_order": 6,                     # Legendre order of each reference line's own envelope
++            "fade": 0.5,
++        }
++
++    def footprint(self, ifo: str) -> Footprint:
++        r = self.settings["rate"][ifo]
++        return Footprint(bands=tuple((f - r, f + r) for f in self.settings["references"][ifo]))
++
++    def fit(self, segment: Segment, previous=None, context=None) -> ResponseState:
++        s, ifo, fs = self.settings, segment.ifo, segment.fs
++        x, w = fade_gaps(segment.data, segment.fit_mask(), fs, s["fade"])     # protected samples never seen
++        X, Xw = np.fft.rfft(x), np.fft.rfft(x * np.hanning(len(x)))
++        B, T = s["rate"][ifo], segment.duration
++        # ... per reference line: refine f on |Xw|, complex baseband z(t) (cos^2 band of half-width B) sampled at
++        # B, joint LS of a Legendre-K envelope plus Legendre-2 envelopes of neighbours inside the band, m = Re[z/env]-1
++        # on samples whose kernel (+-3/B) avoids faded samples; g = mean over lines; in-paint gaps linearly;
++        # low-pass at `cutoff`.  (Reference implementation: scratch gain-track/gproto.py::estimate_g.)
++        raise NotImplementedError("sketch: port gproto.estimate_g")
++
++    def template(self, state: ResponseState, segment: Segment) -> np.ndarray:
++        return np.zeros(segment.n)
++
++
++COMPONENT = ResponseComponent
