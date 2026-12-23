@@ -38,6 +38,8 @@ src/overtone/
     mains/              60 Hz power mains and harmonics (Kalman phase tracker, carrier envelope)
     calibration/        calibration lines, modulated by g(t) where a shared-cause gate passes
     comb/               combs (periodic disturbances): exact epoch fold per candidate comb, presence-tested
+    resonance/          narrow stochastic lines and violin modes: Lorentzian/carrier Kalman per band,
+                        square-root-Wiener template, optional per-run violin census
     signal/             joint H1+L1 compact-binary waveform
                         each model: MODEL.md (model card and stage), model.py, research/, tests/
   diagnostics/          residual suite: whiteness, Gaussianity, time-frequency excess, cross-detector

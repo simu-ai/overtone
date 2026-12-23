@@ -1,0 +1,260 @@
+---
+name: resonance
+stage: research
+kind: noise
+version: 1.0
+---
+
+# Resonance model
+
+## Source (physics)
+Narrow lines that are mechanical resonances driven by broadband forces.
+
+- **Violin modes**: the fibre modes of the test-mass suspensions (~500 Hz and harmonics ~1000/1500/2000 Hz) and of the
+  beam splitter (~300 and ~600 Hz).
+- **Unidentified stochastic narrow lines**: H1 27.72, 28.21, 40.94/41.01 and 46.09 Hz, with FWHM 0.6–3 mHz,
+  Q ≈ 1.4–1.9·10⁴ and coherence times of 100–550 s; L1 27.90 Hz (FWHM 1.4–1.7 mHz). A damped harmonic oscillator
+  driven by white force noise has a Lorentzian line: centre f_j, full width at half maximum γ_j = 1/(π τ_j),
+  stationary power σ_j².
+- **The violin modes on GW150914** are better described as a coherent carrier plus a Lorentzian pedestal. The
+  carrier's amplitude is constant to ~1 % over the hour (a rung-up high-Q mode, τ ≫ 1 h). The pedestal is 0.01–10 mHz
+  wide and holds 10⁻⁵–10⁻³ of the mode's power: the mode's slow amplitude and phase noise.
+- Also modelled: the H1 27.42 Hz hump (≥ 50 mHz wide, at the width bound: not a resonance, half of it is taken), the
+  H1 59.52 Hz line (a near-coherent carrier, 0.48 Hz below the mains line, with no partner above 60 Hz), and the weak
+  H1 35.71, 452.89 Hz and L1 19.69, 35.71 Hz lines.
+
+Evidence: `docs/research/2026-12-24-uniform-r2a.md`.
+
+## Model
+Per band (one or more modes in [f_lo, f_hi]): the faded data's FFT is demodulated to a complex envelope y_k at
+fsd Hz.
+
+- The extraction is root-raised-cosine (roll-off 0.3), so white noise stays white after decimation.
+- fsd is the smallest power of two ≥ 1 Hz with band width ≤ 0.7 fsd.
+- The envelope is normalised by sqrt(2 S), with S the floor next to the band.
+
+The observation model is
+
+    y_k = h_k Σ_j a_{j,k} + e_k,   e ~ CN(0, R),   h_k = 1 + c g(t_k) (kinds ending in "g"; else h = 1)
+
+with these kinds of mode:
+
+- **C** (default): a carrier (fixed complex amplitude, broad prior 10 × mean |y|²) plus a Lorentzian pedestal at the
+  same centre.
+- **L**: a complex AR(1), a_{j,k} = ρ_j e^{iω_j} a_{j,k−1} + w, i.e. a Lorentzian. ρ_j = exp(−π γ_j / fsd),
+  ω_j = 2π (f_j − f_c) / fsd, Var w = σ_j² (1 − ρ_j²).
+- **F**: fixed sinusoids.
+- **Cg / Lg / Fg**: the same, observed through the response component's gain wobble g(t), with c fitted by maximum
+  likelihood. Only these kinds need the response state (`requires`).
+
+C is the default because in round 2A, C, L and Cg tie on the stochastic lines (the carrier comes out ~0). On violin
+bands Cg beats C held-out, but the two leave the same residue on the full data, and Cg is circular for the response
+component's own reference modes.
+
+**Template.** The template is Re[sqrt(2S) · env(t) · exp(2πi f_c t)], synthesised with the same root-raised-cosine,
+where env = carrier + IFFT(G · FFT(u)).
+
+- The carrier is the RTS-smoothed carrier states, times h for the g kinds.
+- u is the band's envelope minus the carrier. Missing samples (protected window, guard, ends) are filled with the
+  smoother's prediction first. The series is zero-padded to 2n.
+- G = 1 − sqrt(R / (S_L + R)) is the square-root Wiener gain, with S_L the fitted Lorentzian spectrum. The residual
+  spectrum is then |1 − G|² (S_L + R) = R: flat at the floor.
+  - The smoother mean (G = S_L / (S_L + R)) would leave a Wiener notch: R² / (S_L + R) < R in the line core. With it,
+    a naive PSD of the residual made H1 σ(36+36) appear 3.4 % better than it is (round 2A).
+- G is zero outside the band's own interval [f_lo, f_hi]. Bands partition the frequency axis, so a neighbour's line
+  inside this band's flat part is never taken twice. Without this, the backfitting sweeps over abutting census bands
+  flip sign and multiply a shared line.
+- **Over-subtraction safeguards** (added after the first notebook run). That run left 116 H1 bins inside resonance bands
+  below half the floor (hour-mean PSD 0.01–0.3 × floor at H1 27.3–27.5, 507.9–508.4, 991.9–992.4 Hz and L1
+  1510.5–1510.7 Hz). There, a loud, non-stationary mode's hour spectrum has narrower-than-Lorentzian skirts. The fit
+  answers with a pedestal at the 50 mHz width bound and R at its lower bound, and G then takes 70–99 % of the floor
+  around the line. In a forest of abutting census bands the effect fed back: each band's white level was measured
+  partly on its neighbours' over-subtracted data. Three rules, none of which touches a band where the model fits:
+  1. The white level `local_R` is measured on the band's own interval only.
+  2. When R sits at its lower bound (0.5 × `local_R`: not identified), G uses min(`local_R`, the floor next to the
+     band) instead.
+  3. The model's total spectrum S_L + R is checked against the data's, both smoothed over 1/32 Hz. Where data / model
+     is below 1 − 3/sqrt(k/2) = 0.73 (k = 240 bins of the 2n-point FFT; 3σ of the ratio for a correct model), the model
+     is replaced by the data's smoothed spectrum. This only ever lowers G.
+
+  Tested: a pedestal the data do not contain is not subtracted (`test_template_never_takes_more_than_the_data_shows`).
+
+`ResonanceComponent.transfer(state)` exposes, per band:
+- (frequency, gain = 1 − G): the residual's amplitude response to anything at that frequency;
+- `carriers`: the fixed-amplitude modes.
+
+## Parameters
+Settings:
+
+- `bands`: per detector, (f_lo, f_hi, kind); kind "off" disables a band. The defaults are:
+  - H1: 27.25–27.89, 28.06–28.36, 40.65–41.21, 45.95–46.25, 59.40–59.65, 35.60–35.80 and 452.74–453.04 Hz;
+  - L1: 27.73–28.05, 19.55–19.85 and 35.60–35.80 Hz;
+  - all of kind C.
+- `enabled`: a per-detector off switch.
+- `census`: False by default. True or {ifo: bool} adds the per-run violin census (below).
+- The census settings: `census_regions`, `census_kind` "C", `census_alpha` 1e-3, `census_min_excess` 0.1 Hz-eq,
+  `census_budget` 400, `census_max_span` 0.4 Hz.
+- `exclude`: per detector, bands the census must not touch, e.g. other models' footprints.
+- `mains_harmonics`: 20. Always excluded from the census are 60 n ± 1 Hz for n ≤ 3 and 60 n ± (0.1 + 0.02 n) Hz for
+  4 ≤ n ≤ 20.
+- `max_modes` 8 per band, `dll` 15, `fade` 0.5 s, `guard` 8 envelope samples, `sweeps` 3.
+- `workers` 1: the number of processes for the band fits. The result does not depend on it (tested).
+
+State: `ResonanceState`, holding the `bands` (a list of `BandState`), `census` and `seconds`. Each `BandState` holds:
+
+- the band: lo, hi, kind, source ("setting" or "census"), j0, fsd and scale;
+- `fit`: a `ClusterFit` (kind, nu, gamma, power, R, c, ll);
+- `envelope`: the template envelope;
+- `variance`: the posterior variance of the smoothed envelope;
+- `transfer`: (Hz from the band centre, G).
+
+The template needs only the state. `footprint(ifo, fs=None)` is the maximum set: each band's root-raised-cosine support,
+plus the census regions when the census is on.
+
+## Fitting method
+1. **Fade.** The protected samples and the segment's first and last sample are zeroed, with a 0.5 s raised-cosine fade
+   of the usable samples next to them (`fade_gaps`). Then one rfft of the faded data.
+2. **Census** (optional), on the faded data (`census.py`):
+   - Welch spectrum: 64 s Blackman–Harris segments, 50 % overlap, using only segments with every sample usable.
+   - Floor: a running median over 4 Hz, corrected for the median bias of Gamma(K_eff), K_eff = K / 1.06.
+   - Significant bins: z = P / floor above the Gamma(K_eff) level whose false-alarm probability over all searched bins
+     is `census_alpha`. On GW150914, K = 115 and z > 1.61.
+   - Groups: bins closer than 0.2 Hz form a group; groups of excess < 0.1 Hz-eq are dropped. A group wider than
+     0.4 Hz is split, at its widest gap or, for a contiguous forest, at the lowest z between its lines.
+   - Bands: each group padded by 0.15 Hz (less where a neighbour is closer: bands never overlap).
+   - Cost cap: bands in decreasing excess up to `census_budget` (cost ∝ fsd · T · (m + 1)², m the significant peaks).
+   - Tested: no false alarm on white noise.
+3. **Envelopes.** Per band, the envelope is extracted. Samples within `guard` / fsd + 1 s of any faded sample, and of
+   the ends, are missing: the Kalman filter makes no update there.
+4. **Sweeps** (backfitting between bands):
+   - Sweep 0: fixed sinusoids at the Welch peaks inside each band's own interval.
+   - Sweep 1: greedy ML build of the band's kind, starting from the strongest peak.
+     - Every peak above 10⁴ × floor goes in at once.
+     - Each further candidate is added if the exact Kalman log-likelihood rises by more than `dll` = 15: 3 parameters,
+       2Δln L = 30, p ≈ 1e-6 per candidate by Wilks.
+     - Candidates come from a 1024 s Blackman–Harris Welch spectrum and are refined on the full-length DTFT.
+   - Sweep 2: refit from the previous optimum.
+   - In each sweep, a band sees rfft(w · (x − all templates)) plus its own previous template. The other bands are
+     removed, and its own prediction is in-painted into the gaps.
+5. **Hyperparameters**: L-BFGS-B on the exact Kalman likelihood. The central-difference gradient is one batched filter
+   pass. Bounds:
+   - centre ± 1.5 / T for carriers, ± max(20 / T, 5 mHz) for Lorentzians;
+   - FWHM in [0.05 / T, 0.05 Hz];
+   - R in [0.5, 2] × the local white level (median / ln 2 of the periodogram of the longest clean stretch, over the
+     band's own interval).
+6. **Template**: the smoother plus the square-root-Wiener filter (Model).
+
+`previous` is ignored: the fit is deterministic and a refit from scratch equals the driver's result (tested). No
+held-out data are used in production: the kind is a setting, and model selection by held-out prediction was done in
+round 2A only.
+
+## Signal safety
+- Nothing after step 1 reads a protected sample. The census only uses Welch segments without any faded sample, and the
+  Kalman filter treats the guard as missing.
+- A hard-edged burst of 1000 × the noise rms inside the protected window leaves all of these bit-identical
+  (`np.array_equal`; seeds 0–2, with the census on and a carrier in the census region):
+  - the census bands;
+  - every hyperparameter;
+  - the smoothed envelopes, inside and outside the window;
+  - the template.
+- On the real H1 hour, a GW150914-like chirp cut to the window leaves the template bit-identical (round 2A, and the
+  table below).
+- Inside the window the template is the smoother's prediction across window + guard (~23 s). Its posterior variance is
+  kept in `BandState.variance`. For an SNR-24 36+36 M☉ chirp, the prediction's 1σ error is 0.03 in matched-filter SNR,
+  against ~0.08 if the lines were left in (round 2A).
+
+## Signal absorption (injections; `docs/research/resonance-injections/inject.py`)
+With the stochastic part subtracted, each band is a reduced-sensitivity band. The residual responds to anything
+there with amplitude 1 − G (`transfer`), and G follows the fitted line spectrum, *including its Lorentzian skirts*.
+For example, the 40.94 Hz line (36 Hz-eq, FWHM 3 mHz) is still 1.7 × the floor at ± 0.1 Hz, so G = 0.4 there. That is
+right for the noise (the residual is flat), and it is also what happens to a signal.
+
+**Method.** Sine-Gaussians A exp(−((t − t0)/τ)²) cos(2π f (t − t0)) at SNR 10 against the local floor, injected
+outside the protected window (t0 = 1200 s and 2400 s; the two agree to ≤ 1.1 percentage points) into the GW150914
+partial residual. The component is refitted with that line's band only. The value is the fraction of the signal's
+amplitude the template takes, ⟨T(d + s) − T(d), s⟩ / ⟨s, s⟩, mean of the two t0.
+
+| line | offset | τ = 0.5 s | τ = 2 s | τ = 8 s |
+|---|---|---|---|---|
+| H1 40.94 Hz (3 modes, FWHM 3.1 / 0.6 / 12 mHz, 36 Hz-eq) | centre | 27 % | 67 % | 88 % |
+| | ± FWHM | 27 % | 67 % | 88 % |
+| | −0.1 Hz / +0.1 Hz | 26 % / 26 % | 46 % / 55 % | 40 % / 59 % |
+| H1 28.21 Hz (FWHM 1.5 mHz, 3.1 Hz-eq) | centre, ± FWHM | 6.3 % | 23 % | 57 % |
+| | ± 0.1 Hz | 6.0 % | 12 % | 4.2 % |
+| L1 27.90 Hz (FWHM 1.7 mHz, 0.45 Hz-eq) | centre, ± FWHM | 2.6 % | 10 % | 33 % |
+| | ± 0.1 Hz | 2.5 % | 4.9 % | 0.7 % |
+| H1 1004.54 Hz (census violin carrier, pedestal 0.01 mHz) | centre | 1.7 % | 6.7 % | 23 % |
+| | ± 0.1 Hz | 1.6 % | 3.2 % | 0.3 % |
+
+A short sine-Gaussian (τ = 0.5 s) has a bandwidth of ~0.6 Hz, so it is mostly outside the band, and loses 2–27 %. A
+long one at a line loses most of its amplitude. A violin carrier (a fixed amplitude over the hour) takes ~23 % of a
+τ = 8 s signal on its frequency, through the pedestal and the carrier estimate.
+
+**GW150914-like chirp** (IMRPhenomD 36+36 M☉, SNR 24 against the median PSD, 15–1000 Hz, all default bands of the
+detector). The value is the absorbed fraction of SNR², ⟨ΔT, h⟩_w / ⟨h, h⟩_w:
+
+| detector | merger in the window | merger + 10 s | merger − 60 s | chirp SNR² inside the bands |
+|---|---|---|---|---|
+| H1 | 0 (max template change 1e-29: the waveform's taper starts 11 s before the merger, outside the window) | 1.5·10⁻⁴ | 7.1·10⁻⁴ | 6.5·10⁻³ |
+| L1 | 0 (2e-29) | 1.8·10⁻⁵ | 6.9·10⁻⁵ | 1.5·10⁻³ |
+
+The chirp cut hard to the window, alone and with a ×1000 burst, leaves the fit and the template bit-identical
+(`window_cut.py`: states and template `np.array_equal` in H1 and L1). A chirp crosses a 0.5 Hz band in milliseconds, so the bands can take at most
+their share of its SNR² (0.15–0.65 %), and they take 0.002–0.07 %. Broadband GW content stays protected. Narrowband
+signals within a few tenths of a Hz of a fitted line do not: use `enabled={ifo: False}` or kind "off" for a band in
+analyses that need them, and `transfer` to know where.
+
+## Evidence
+GW150914 (`Notebooks/smart_filters.ipynb`, pipeline response, mains, calibration, comb, resonance, signal, with the
+census on).
+
+- **Bands.** Fixed bands as in Parameters. The census found 91 bands per detector (H1: 86 with modes, 128 modes; L1:
+  78, 130). The z threshold was 1.61 on 115 Welch segments.
+- **Uniformity metric** (round-1 definition, hour-mean excess over the 4 Hz floor, from the gallery), without → with
+  the resonance template:
+
+  | | H1 | L1 |
+  |---|---|---|
+  | 15–60 Hz | 57.9 → 1.8 Hz-eq | 4.6 → 4.0 Hz-eq |
+  | 300–1000 Hz | 2.2·10⁵ → 5.0 | 7.5·10⁵ → 32 |
+  | 1000–2000 Hz | 6.5·10⁴ → 1.8 | 2.5·10⁵ → 11.9 |
+
+  On the Gaussian null, |excess| ≤ 1.3.
+- **Sensitivity** (64 s median PSD): H1 BNS range +0.31 % (+0.28 % floor-clipped), σ(36+36) +0.30 % (+0.27 %); L1
+  +0.04 % / +0.03 %. The network SNR of the signal fit is 24.7 (24.5 without the resonance model and the PSD floor).
+- **Largest PSD/continuum ratio in the residual**: H1 7.7 (raw 6·10⁵), L1 66 (raw 3·10⁶; the 515.9 Hz forest).
+- **The H1 59.52 Hz line** is a near-coherent carrier (FWHM 0.18 mHz, pedestal 0.03 Hz-eq). Nothing double-fits it:
+  the mains model has no term at 59.52 Hz, and the notebook checks that no mains harmonic, calibration line or kept
+  comb tooth lies inside any resonance band.
+- **Round-2A model selection** (held-out prediction) is in `docs/research/2026-12-24-uniform-r2a.md`.
+
+## Known limits
+- The kind is fixed per band (C). Cg would remove more of the loudest violin modes' gain wobble in held-out tests, but
+  it needs the response state and is circular for the response component's reference modes.
+- Census bands are at most 0.4 Hz wide (fsd = 1 Hz), for cost. Dense forests (L1 515–516 Hz) are split between
+  lines, and each band sees its neighbours only through the backfitting sweeps. With the over-subtraction safeguards,
+  what the Lorentzian cannot describe there is left in: `footprint_check` ratio 118 at 515.94 Hz and 69 at 515.63 Hz.
+- A few bins can still go below the floor, in the cores of the loudest non-stationary modes, where the 64 s median
+  PSD of the residual is below its hour mean (GW150914, 64 s median Welch, 15–2000 Hz: 32 H1 bins below 0.5 × the 4 Hz floor, against 88 in the raw
+  strain, most at H1 991.9 Hz; L1 111 against 133 raw, 7 of them inside resonance bands). The naive and floor-clipped
+  σ(36+36) gains differ by 0.03 %.
+- Cost: ~3–4 s per fixed band. The census takes 2–4 min per detector per pass on 8 processes (GW150914: 91 bands per
+  detector; the resonance fit is 360–370 s per pass, and the notebook runs 24 min instead of 7). This is why the
+  census is off by default.
+- **PSD estimates downstream.** A PSD taken from the residual in a resonance band must not be used for data that still
+  contain the line. The quick-look ringdown study (`docs/research/2026-12-24-ringdown.md`) found that SNR-8 ringdowns
+  injected into data with the violins left in, but analysed with a PSD from resonance-cleaned data, come out with
+  amplitude biases of +3.4σ (H1) and +11σ (L1). With a matching PSD the lines cost ≤ 2 % of SNR² and the bias is
+  < 0.1σ.
+  - In this framework the signal model is fitted on the residual of all noise models, so its data and PSD match.
+  - Its PSD (signal v1.1) is also floored at 0.8 × its 4 Hz running median, so no notch can make the matched filter
+    over-trust a line core.
+  - Inside the protected window the template is a prediction. Its error variance is in `BandState.variance`, and it
+    is not in the PSD; for GW150914 it is 0.03 in matched-filter SNR (Signal safety).
+- Bands containing a tracked mains harmonic are left to the mains model. The census does not see the other models'
+  lines except through `exclude`; the notebook checks overlaps with comb teeth.
+
+## References
+`docs/research/2026-12-24-uniform-r2a.md` (round 2A: the model, held-out selection of the kinds),
+`docs/research/2026-12-24-uniform-r1.md`, `docs/research/2026-12-24-band59.md`,
+`docs/research/2026-12-24-uniform-r2b.md`.
