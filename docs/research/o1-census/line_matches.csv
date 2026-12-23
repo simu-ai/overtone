@@ -1,0 +1,1010 @@
+ifo,f,n_events,spread_mHz,family,f_150914,ratio_150914,class_150914,f_151012,ratio_151012,class_151012,f_151226,ratio_151226,class_151226,o1
+H1,10.01912606555603,1,0.0,unidentified,,2.05,absent,,2.39,absent,10.01913,3.61,low-SNR noise-like excess,
+H1,10.064307554181951,1,0.0,unidentified,,1.87,absent,,2.33,absent,10.06431,3.21,low-SNR noise-like excess,
+H1,10.071086684523,1,0.0,unidentified,,1.87,absent,10.07109,2.33,weak (unclassifiable),,3.21,absent,
+H1,10.139066825676299,2,1.5980995761832872,unidentified,10.13827,2.06,weak (unclassifiable),10.13987,2.21,weak (unclassifiable),,2.22,absent,
+H1,12.588814323670402,1,0.0,unidentified,,2.7,absent,,0.63,absent,12.58881,3.89,wandering frequency,
+H1,12.623594172256253,1,0.0,unidentified,12.62359,2.78,wandering frequency,,0.7,absent,,1.07,absent,
+H1,12.89497348673606,1,0.0,unidentified,,1.06,absent,,1.03,absent,12.89497,3.16,low-SNR noise-like excess,
+H1,12.977211718213551,1,0.0,unidentified,,1.48,absent,12.97721,2.11,low-SNR noise-like excess,,1.38,absent,
+H1,13.091765570334172,1,0.0,unidentified,,0.78,absent,13.09177,3.08,wandering frequency,,1.43,absent,
+H1,13.162473862371415,1,0.0,unidentified,13.16247,2.88,low-SNR noise-like excess,,1.69,absent,,1.8,absent,
+H1,13.266696011945792,1,0.0,unidentified,,1.74,absent,13.2667,2.34,stochastic / broadened,,2.9,absent,
+H1,13.290277777777778,1,0.0,unidentified,,1.74,absent,,2.14,absent,13.29028,2.9,partially coherent,
+H1,13.818177381538158,3,1.3740781660196433,O1: Roll modes region,13.81893,19.09,stochastic / broadened,13.81755,18.2,stochastic / broadened,13.81805,37.52,stochastic / broadened,"O1: Roll modes region [single, 13.8000]"
+H1,13.930170763385824,3,1.9654537152185014,O1: Roll modes region,13.93046,134.5,stochastic / broadened,13.92904,147.86,stochastic / broadened,13.93101,205.15,partially coherent,"O1: Roll modes region [single, 13.8000]"
+H1,14.322067566104652,1,0.0,unidentified,14.32207,3.86,partially coherent,,6.92,absent,,6.11,absent,
+H1,14.338965288607218,1,0.0,unidentified,,3.74,absent,,6.92,absent,14.33897,6.11,stochastic / broadened,
+H1,14.345482135192048,1,0.0,unidentified,,3.74,absent,14.34548,6.92,stochastic / broadened,,6.11,absent,
+H1,14.380242582817413,1,0.0,unidentified,14.38024,3.61,wandering frequency,,5.81,absent,,5.53,absent,
+H1,14.411559018134865,1,0.0,unidentified,,3.33,absent,,5.41,absent,14.41156,4.86,low-SNR noise-like excess,
+H1,14.426620577061742,1,0.0,unidentified,14.42662,3.33,low-SNR noise-like excess,,4.23,absent,,4.86,absent,
+H1,14.46426187066,1,0.0,unidentified,,2.61,absent,14.46426,3.77,low-SNR noise-like excess,,2.96,absent,
+H1,14.49940594601407,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,2.17,absent,,2.5,absent,14.49941,3.58,low-SNR noise-like excess,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 14.5000]"
+H1,14.536972582803385,1,0.0,unidentified,,1.9,absent,,2.81,absent,14.53697,3.38,low-SNR noise-like excess,
+H1,14.578695606786521,1,0.0,unidentified,,1.53,absent,14.5787,2.91,low-SNR noise-like excess,,2.6,absent,
+H1,14.841918758462684,1,0.0,unidentified,14.84192,2.17,low-SNR noise-like excess,,1.34,absent,,1.59,absent,
+H1,14.954202201487515,1,0.0,unidentified,14.9542,2.21,low-SNR noise-like excess,,0.99,absent,,1.35,absent,
+H1,17.797581242034198,1,0.0,unidentified,,3.13,absent,,2.01,absent,17.79758,3.53,wandering frequency,
+H1,17.79974653754393,1,0.0,unidentified,17.79975,3.13,wandering frequency,,2.01,absent,,3.53,absent,
+H1,18.123512108593967,1,0.0,unidentified,,1.9,absent,18.12351,2.18,low-SNR noise-like excess,,1.26,absent,
+H1,18.158400147318495,1,0.0,unidentified,18.1584,2.5,low-SNR noise-like excess,,1.19,absent,,1.57,absent,
+H1,18.500027952474873,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.53,absent,,1.35,absent,18.50003,2.44,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 18.5000]"
+H1,19.500033266501077,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.38,absent,,1.65,absent,19.50003,3.57,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 19.5000]"
+H1,20.499920480181217,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.76,absent,,1.77,absent,20.49992,4.08,wandering frequency,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 20.5000]"
+H1,21.49997292319559,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.45,absent,,1.67,absent,21.49997,5.26,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 21.5000]"
+H1,22.500027727109103,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.61,absent,,1.77,absent,22.50003,3.87,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 22.5000]"
+H1,23.49999400345006,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.41,absent,,1.64,absent,23.49999,3.75,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 23.5000]"
+H1,24.50003873654455,2,0.028131058243729967,"1 Hz comb, +0.5 Hz (timing LEDs)",24.50005,1.51,weak (unclassifiable),,1.33,absent,24.50002,3.74,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 24.5000]"
+H1,25.07892165191071,1,0.0,unidentified,25.07892,1.67,weak (unclassifiable),,1.15,absent,,1.31,absent,
+H1,25.500050812616934,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.2,absent,,1.47,absent,25.50005,2.76,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 25.5000]"
+H1,25.69288696709229,1,0.0,unidentified,,2.16,absent,,3.43,absent,25.69289,3.64,wandering frequency,
+H1,25.69568597176349,1,0.0,unidentified,25.69569,2.16,low-SNR noise-like excess,,3.43,absent,,3.64,absent,
+H1,25.698982578238017,1,0.0,unidentified,,2.16,absent,25.69898,3.43,low-SNR noise-like excess,,3.64,absent,
+H1,26.39674398954382,1,0.0,unidentified,26.39674,2.67,low-SNR noise-like excess,,5.08,absent,,5.2,absent,
+H1,26.408977583913945,2,0.3551415000586644,unidentified,,2.67,absent,26.4088,5.08,low-SNR noise-like excess,26.40916,5.2,stochastic / broadened,
+H1,26.500052102220323,2,6.60388330686601e-05,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.08,absent,26.50005,2.04,partially coherent,26.50005,4.95,wandering frequency,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 26.5000]"
+H1,27.413361286124623,1,0.0,unidentified,,84.11,absent,,50.21,absent,27.41336,35.56,partially coherent,
+H1,27.417285252214853,2,0.5132821623838879,unidentified,27.41703,84.11,partially coherent,27.41754,50.21,stochastic / broadened,,35.56,absent,
+H1,27.499659296220116,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,23.94,absent,,27.92,absent,27.49966,39.97,partially coherent,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 27.5000]"
+H1,27.50259484661911,2,0.5487915510649088,"1 Hz comb, +0.5 Hz (timing LEDs)",27.50232,23.94,partially coherent,27.50287,27.92,partially coherent,,39.97,absent,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 27.5000]"
+H1,27.7170215806623,1,0.0,unidentified,,35.34,absent,,35.39,absent,27.71702,34.42,partially coherent,
+H1,27.71994813297551,2,0.17399549714625095,unidentified,27.71986,35.34,partially coherent,27.72004,35.39,stochastic / broadened,,34.42,absent,
+H1,28.21324449809097,3,1.6036416995568459,unidentified,28.21402,162.59,partially coherent,28.2133,120.27,stochastic / broadened,28.21241,157.79,partially coherent,
+H1,28.49999244196683,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.84,absent,,1.89,absent,28.49999,5.11,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 28.5000]"
+H1,28.609962764032023,1,0.0,O1: Environmental disturbance,,1.92,absent,28.60996,2.11,weak (unclassifiable),,1.16,absent,"O1: Environmental disturbance [single, 28.6100]"
+H1,29.499993190875145,3,0.10757224121960007,"1 Hz comb, +0.5 Hz (timing LEDs)",29.50001,2.49,stable sinusoid,29.49993,2.14,weak (unclassifiable),29.50004,5.04,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 29.5000]"
+H1,29.801965359929614,1,0.0,O1: Environmental disturbance,,1.06,absent,,1.18,absent,29.80197,8.12,stable sinusoid,"O1: Environmental disturbance [single, 29.8019]"
+H1,30.50003522845216,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.98,absent,,1.52,absent,30.50004,4.51,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 30.5000]"
+H1,31.40333197113599,1,0.0,O1: Unknown comb,,2.24,absent,,1.95,absent,31.40333,3.23,wandering frequency,"O1: Unknown comb [comb 31.4127 Hz, 31.4127]"
+H1,31.414944153484736,1,0.0,O1: Unknown comb,31.41494,2.24,wandering frequency,,1.95,absent,,3.23,absent,"O1: Unknown comb [comb 31.4149 Hz, 31.4149]"
+H1,31.499997825023467,3,0.08664654263768057,"1 Hz comb, +0.5 Hz (timing LEDs)",31.5,2.43,wandering frequency,31.50004,2.4,weak (unclassifiable),31.49995,5.53,wandering frequency,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 31.5000]"
+H1,32.49995090720623,2,0.04528192221897598,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.35,absent,32.49997,2.14,weak (unclassifiable),32.49993,4.19,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 32.5000]"
+H1,33.5000346808536,2,0.0707821410586007,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.74,absent,33.5,2.29,weak (unclassifiable),33.50007,3.81,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 33.5000]"
+H1,34.49999510717021,2,0.07562176590880654,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.31,absent,34.49996,2.19,stable sinusoid,34.50003,3.92,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 34.5000]"
+H1,35.499983952131466,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.42,absent,,1.68,absent,35.49998,3.87,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 35.5000]"
+H1,35.70480575603533,1,0.0,O1: Environmental disturbance,,24.76,absent,35.70481,99.8,"deterministic, modulated",,34.23,absent,"O1: Environmental disturbance [single, 35.7048]"
+H1,35.706816935764074,2,0.0005890006917752544,O1: Environmental disturbance,35.70682,24.76,"stable, slow drift",,99.8,absent,35.70682,34.23,stable sinusoid,"O1: Environmental disturbance [single, 35.7065]"
+H1,35.76287533944479,1,0.0,O1: Environmental disturbance,,2.0,absent,35.76288,2.09,weak (unclassifiable),,1.92,absent,"O1: Environmental disturbance [single, 35.7628]"
+H1,35.89761087122485,1,0.0,calibration 35.9,,2.39,absent,35.89761,5.58,low-SNR noise-like excess,,2.28,absent,"O1: Calibration line [single, 35.9000]"
+H1,35.90312423126418,1,0.0,calibration 35.9,35.90312,2.39,low-SNR noise-like excess,,5.58,absent,,2.28,absent,"O1: Calibration line [single, 35.9000]"
+H1,36.499975314755766,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.91,absent,,1.75,absent,36.49998,3.76,"stable, slow drift","O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 36.5000]"
+H1,36.65073435780092,1,0.0,unidentified,36.65073,2.45,weak (unclassifiable),,3.02,absent,,1.99,absent,
+H1,36.696994597697554,2,1.1633764982761363,calibration 36.7,36.69641,3.54,low-SNR noise-like excess,36.69758,3.57,low-SNR noise-like excess,,2.96,absent,"O1: Calibration line [single, 36.7000]"
+H1,36.70102795455165,1,0.0,calibration 36.7,,3.54,absent,,3.57,absent,36.70103,2.96,low-SNR noise-like excess,"O1: Calibration line [single, 36.7000]"
+H1,37.30000069882164,3,0.02260687839594766,calibration 37.3,37.30001,66.57,stable sinusoid,37.3,59.25,stable sinusoid,37.29999,36.93,stable sinusoid,"O1: Calibration line [single, 37.3000]"
+H1,37.50004848991446,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.53,absent,,1.86,absent,37.50005,2.84,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 37.5000]"
+H1,38.499994169694425,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.35,absent,,1.6,absent,38.49999,4.73,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 38.5000]"
+H1,39.50001121253773,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.61,absent,,1.5,absent,39.50001,3.6,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 39.5000]"
+H1,40.49998289034919,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.44,absent,,1.89,absent,40.49998,3.83,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 40.5000]"
+H1,40.80248718156636,1,0.0,O1: Unknown comb,,2.25,absent,40.80249,2.1,low-SNR noise-like excess,,2.35,absent,"O1: Unknown comb [comb 2.04039 Hz, 40.8078]"
+H1,40.93233843265723,1,0.0,unidentified,,1348.6,absent,,1154.36,absent,40.93234,1442.27,stochastic / broadened,
+H1,40.93634779435366,2,1.7802291696398242,unidentified,40.93724,1348.6,stochastic / broadened,40.93546,1154.36,stochastic / broadened,,1442.27,absent,
+H1,41.0125792668311,3,0.4946178885845143,unidentified,41.01267,776.96,partially coherent,41.01229,264.92,partially coherent,41.01278,537.48,partially coherent,
+H1,41.49998703290341,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.86,absent,,1.42,absent,41.49999,2.78,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 41.5000]"
+H1,42.5000531756742,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.34,absent,,1.33,absent,42.50005,2.55,"deterministic, modulated","O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 42.5000]"
+H1,44.50000163507841,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.05,absent,,1.42,absent,44.5,3.05,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 44.5000]"
+H1,44.70292471049372,1,0.0,O1: Environmental disturbance,,2.09,absent,,1.39,absent,44.70292,4.33,stable sinusoid,"O1: Environmental disturbance [single, 44.7029]"
+H1,44.70837107147258,1,0.0,O1: Environmental disturbance,44.70837,2.09,low-SNR noise-like excess,,1.39,absent,,4.33,absent,"O1: Environmental disturbance [single, 44.7029]"
+H1,44.962067048115664,1,0.0,O1: Unknown comb,,1.3,absent,,1.29,absent,44.96207,1.75,low-SNR noise-like excess,"O1: Unknown comb [comb 0.999157 Hz, 44.9621]"
+H1,46.08890027514578,3,1.485033916154066,unidentified,46.08951,36.45,partially coherent,46.08917,34.91,stochastic / broadened,46.08802,71.72,partially coherent,
+H1,47.499937978583844,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.53,absent,,1.4,absent,47.49994,2.38,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 47.5000]"
+H1,50.50000936373232,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.37,absent,,1.06,absent,50.50001,3.08,stable sinusoid,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 50.5000]"
+H1,51.49996835967121,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.08,absent,,1.28,absent,51.49997,2.74,"deterministic, modulated","O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 51.5000]"
+H1,55.49999309861827,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,1.22,absent,,1.06,absent,55.49999,2.65,"stable, slow drift","O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 55.5000]"
+H1,56.49997874048054,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",,0.89,absent,,1.33,absent,56.49998,2.52,wandering frequency,"O1: Blinking LEDs in timing system [comb 1 Hz +8.5, 56.5000]"
+H1,56.840546791940284,2,0.03016336485472948,O1: Unknown comb,56.84056,2.99,stable sinusoid,,1.0,absent,56.84053,117.01,stable sinusoid,"O1: Unknown comb [comb 56.8406 Hz, 56.8406]"
+H1,57.90359933574456,1,0.0,unidentified,,1.22,absent,,1.29,absent,57.9036,6.52,low-SNR noise-like excess,
+H1,58.93935544171197,1,0.0,O1: Unknown comb,,0.95,absent,,1.01,absent,58.93936,8.27,wandering frequency,"O1: Unknown comb [comb 0.999157 Hz, 58.9503]"
+H1,59.508006789728775,1,0.0,O1: Environmental disturbance,,3.43,absent,59.50801,5.66,wandering frequency,,7.13,absent,"O1: Environmental disturbance [single, 59.5110]"
+H1,59.51137626972856,2,0.020726598606302105,O1: Environmental disturbance,59.51137,3.43,"deterministic, modulated",,5.66,absent,59.51139,7.13,"stable, slow drift","O1: Environmental disturbance [single, 59.5110]"
+H1,59.976625797516945,2,1.6092120951824995,mains n=1,,1.21,absent,59.97582,2.79,low-SNR noise-like excess,59.97743,2.59,stochastic / broadened,"O1: Power mains [comb 60 Hz, 60.0000]"
+H1,60.00504348735754,1,0.0,mains n=1,,1.11,absent,,2.79,absent,60.00504,2.54,stochastic / broadened,"O1: Power mains [comb 60 Hz, 60.0000]"
+H1,60.05262763044661,1,0.0,mains n=1,,1.05,absent,60.05263,2.82,low-SNR noise-like excess,,1.01,absent,"O1: Power mains [comb 60 Hz, 60.0000]"
+H1,61.0277374172079,1,0.0,unidentified,,1.06,absent,,1.37,absent,61.02774,7.75,wandering frequency,
+H1,62.07013193685106,1,0.0,unidentified,,0.92,absent,,1.0,absent,62.07013,4.63,wandering frequency,
+H1,63.11230031527204,1,0.0,unidentified,,1.2,absent,,1.27,absent,63.1123,2.68,low-SNR noise-like excess,
+H1,64.00000300903923,3,0.010857912251083235,"16 Hz comb (8 Hz comb, even teeth)",64.0,24.35,stable sinusoid,64.0,24.96,stable sinusoid,64.00001,28.99,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 64.0000]"
+H1,64.75229528415852,1,0.0,unidentified,64.7523,1.61,weak (unclassifiable),,1.12,absent,,1.47,absent,
+H1,70.0130004800271,1,0.0,O1: Unknown comb,70.013,1.55,low-SNR noise-like excess,,1.16,absent,,1.12,absent,"O1: Unknown comb [comb 1 Hz +16, 70.0000]"
+H1,70.08553361950011,1,0.0,unidentified,,1.55,absent,70.08553,2.04,low-SNR noise-like excess,,1.18,absent,
+H1,70.12675189973399,1,0.0,unidentified,,1.78,absent,,1.39,absent,70.12675,2.76,wandering frequency,
+H1,74.4426256900261,1,0.0,unidentified,74.44263,2.01,low-SNR noise-like excess,,1.02,absent,,1.42,absent,
+H1,74.57291666666667,1,0.0,unidentified,74.57292,2.03,low-SNR noise-like excess,,1.22,absent,,2.04,absent,
+H1,74.627062573433,1,0.0,unidentified,74.62706,2.17,low-SNR noise-like excess,,1.07,absent,,1.77,absent,
+H1,74.71268541547806,1,0.0,unidentified,74.71269,2.09,low-SNR noise-like excess,,1.43,absent,,1.16,absent,
+H1,74.7929243846564,1,0.0,unidentified,74.79292,2.24,low-SNR noise-like excess,,1.36,absent,,1.88,absent,
+H1,74.97396139987134,1,0.0,unidentified,74.97396,2.34,low-SNR noise-like excess,,1.15,absent,,1.71,absent,
+H1,75.02018798595446,1,0.0,unidentified,75.02019,2.14,low-SNR noise-like excess,,1.19,absent,,1.73,absent,
+H1,75.06797892624577,1,0.0,unidentified,75.06798,2.2,low-SNR noise-like excess,,1.11,absent,,1.78,absent,
+H1,75.1031897130435,1,0.0,unidentified,75.10319,2.16,low-SNR noise-like excess,,1.34,absent,,1.61,absent,
+H1,75.18074041226106,1,0.0,unidentified,75.18074,2.33,low-SNR noise-like excess,,0.98,absent,,1.6,absent,
+H1,75.25677083333333,1,0.0,unidentified,75.25677,2.34,low-SNR noise-like excess,,1.07,absent,,1.75,absent,
+H1,77.81402248320389,1,0.0,unidentified,77.81402,2.37,low-SNR noise-like excess,,0.95,absent,,1.14,absent,
+H1,77.97329716501899,1,0.0,unidentified,77.9733,2.81,low-SNR noise-like excess,,1.03,absent,,1.65,absent,
+H1,78.06886148687825,1,0.0,unidentified,78.06886,3.7,low-SNR noise-like excess,,1.05,absent,,0.94,absent,
+H1,78.17967796790826,1,0.0,unidentified,78.17968,4.37,low-SNR noise-like excess,,1.11,absent,,1.29,absent,
+H1,78.23991706100085,1,0.0,unidentified,78.23992,3.74,partially coherent,,1.19,absent,,1.1,absent,
+H1,78.30059978019199,1,0.0,unidentified,78.3006,4.09,low-SNR noise-like excess,,1.01,absent,,1.25,absent,
+H1,78.35570787349388,1,0.0,unidentified,78.35571,4.25,wandering frequency,,1.0,absent,,1.01,absent,
+H1,78.47883954434612,1,0.0,unidentified,78.47884,4.52,low-SNR noise-like excess,,1.18,absent,,1.26,absent,
+H1,78.55987207747792,1,0.0,unidentified,78.55987,4.17,partially coherent,,1.35,absent,,1.25,absent,
+H1,78.63930670980652,1,0.0,unidentified,78.63931,4.43,low-SNR noise-like excess,,1.09,absent,,1.4,absent,
+H1,78.74006785306948,1,0.0,unidentified,78.74007,4.86,low-SNR noise-like excess,,0.98,absent,,1.17,absent,
+H1,78.84956896328345,1,0.0,unidentified,78.84957,3.2,low-SNR noise-like excess,,1.12,absent,,1.46,absent,
+H1,78.91906142814825,1,0.0,unidentified,78.91906,3.17,low-SNR noise-like excess,,1.09,absent,,1.5,absent,
+H1,78.97869460078216,1,0.0,unidentified,78.97869,2.68,low-SNR noise-like excess,,1.16,absent,,1.3,absent,
+H1,79.05041247472914,1,0.0,unidentified,79.05041,2.67,low-SNR noise-like excess,,1.2,absent,,1.3,absent,
+H1,79.09334898908135,1,0.0,unidentified,79.09335,2.68,low-SNR noise-like excess,,1.26,absent,,1.26,absent,
+H1,79.99998035919208,2,0.0010766232634296102,"16 Hz comb (8 Hz comb, even teeth)",,1.82,absent,79.99998,3.32,wandering frequency,79.99998,3.34,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 80.0000]"
+H1,96.00000048426038,3,0.011223202690757716,"16 Hz comb (8 Hz comb, even teeth)",96.0,5.78,stable sinusoid,96.00001,7.08,stable sinusoid,96.0,7.46,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 96.0000]"
+H1,99.9736235867626,1,0.0,O1: Environmental disturbance,,2.23,absent,99.97362,2.26,low-SNR noise-like excess,,2.26,absent,"O1: Environmental disturbance [single, 99.9790]"
+H1,99.9987990996025,1,0.0,"1 Hz comb, integer",99.9988,2.29,wandering frequency,,1.76,absent,,2.26,absent,"O1: Unknown comb [comb 99.9988 Hz, 99.9988]"
+H1,111.99999668771677,3,0.018752588786696833,"16 Hz comb (8 Hz comb, even teeth)",112.00001,2.39,"deterministic, modulated",111.99999,3.6,wandering frequency,111.99999,3.13,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 112.0000]"
+H1,113.68108916816789,1,0.0,O1: Unknown comb,,1.21,absent,,1.11,absent,113.68109,15.44,stable sinusoid,"O1: Unknown comb [comb 56.8406 Hz, 113.6811]"
+H1,118.71346607116347,1,0.0,unidentified,118.71347,1.53,low-SNR noise-like excess,,1.01,absent,,1.11,absent,
+H1,119.81294671517033,1,0.0,mains n=2,119.81295,1.76,weak (unclassifiable),,1.39,absent,,0.92,absent,
+H1,120.06400983794465,1,0.0,mains n=2,120.06401,1.78,weak (unclassifiable),,1.15,absent,,1.03,absent,"O1: Power mains [comb 60 Hz, 120.0000]"
+H1,128.00000105968903,3,0.019484091083654675,"16 Hz comb (8 Hz comb, even teeth)",127.99999,46.91,stable sinusoid,128.0,48.44,stable sinusoid,128.00001,52.37,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 128.0000]"
+H1,140.2698049272701,1,0.0,unidentified,,1.19,absent,,1.18,absent,140.2698,1.7,low-SNR noise-like excess,
+H1,140.8821306107651,1,0.0,unidentified,,1.11,absent,140.88213,2.07,low-SNR noise-like excess,,1.16,absent,
+H1,141.28042985784103,1,0.0,unidentified,141.28043,2.38,low-SNR noise-like excess,,1.1,absent,,1.15,absent,
+H1,142.1150559436538,1,0.0,unidentified,,1.17,absent,142.11506,1.63,low-SNR noise-like excess,,1.14,absent,
+H1,143.9999991758952,3,0.007346769024252353,"16 Hz comb (8 Hz comb, even teeth)",144.0,4.54,stable sinusoid,144.0,3.75,stable sinusoid,144.0,4.0,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 144.0000]"
+H1,159.99999754343784,3,0.03466568006160742,"16 Hz comb (8 Hz comb, even teeth)",159.99999,10.64,stable sinusoid,159.99999,10.06,stable sinusoid,160.00002,9.29,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 160.0000]"
+H1,170.52164186446296,1,0.0,O1: Unknown comb,,1.12,absent,,0.97,absent,170.52164,4.56,stable sinusoid,"O1: Unknown comb [comb 56.8406 Hz, 170.5217]"
+H1,175.99999036387135,2,0.021303866816424488,"16 Hz comb (8 Hz comb, even teeth)",176.0,2.47,stable sinusoid,175.99998,3.37,stable sinusoid,,2.2,absent,"O1: OMC length dither [comb 8 Hz, 176.0000]"
+H1,179.2478862330043,1,0.0,unidentified,179.24789,2.78,low-SNR noise-like excess,,1.16,absent,,1.05,absent,
+H1,179.35549662035956,1,0.0,unidentified,,1.31,absent,179.3555,2.01,low-SNR noise-like excess,,0.99,absent,
+H1,191.99999040156035,3,0.02900314942166915,"16 Hz comb (8 Hz comb, even teeth)",192.00001,7.92,stable sinusoid,191.99998,6.95,stable sinusoid,191.99999,8.12,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 192.0000]"
+H1,198.32393466322782,1,0.0,unidentified,198.32393,2.24,low-SNR noise-like excess,,1.06,absent,,0.97,absent,
+H1,198.42319449938765,1,0.0,unidentified,,1.23,absent,198.42319,2.09,low-SNR noise-like excess,,0.97,absent,
+H1,207.99999667214524,3,0.027356172807913026,"16 Hz comb (8 Hz comb, even teeth)",208.00001,3.51,stable sinusoid,207.99998,2.78,stable sinusoid,208.0,3.47,"deterministic, modulated","O1: OMC length dither [comb 8 Hz, 208.0000]"
+H1,239.9999982721732,3,0.03170072895386511,mains n=4,239.99999,5.25,stable sinusoid,240.00002,5.04,stable sinusoid,239.99999,5.48,stable sinusoid,"O1: Power mains [comb 60 Hz, 240.0000]"
+H1,256.00000017692406,3,0.017768946435126054,"16 Hz comb (8 Hz comb, even teeth)",256.00001,48.82,stable sinusoid,256.0,43.98,stable sinusoid,255.99999,50.47,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 256.0000]"
+H1,272.0000015897906,3,0.009143693603164138,"16 Hz comb (8 Hz comb, even teeth)",272.0,2.9,wandering frequency,272.00001,3.23,stable sinusoid,272.0,4.16,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 272.0000]"
+H1,288.00000377446463,3,0.019830391522646096,"16 Hz comb (8 Hz comb, even teeth)",288.0,11.13,stable sinusoid,288.0,9.81,stable sinusoid,288.00002,11.69,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 288.0000]"
+H1,299.41215406817184,1,0.0,BS/other violin region 300-316 Hz,,1.87,absent,,1.56,absent,299.41215,2.74,wandering frequency,"O1: Beam splitter violin mode 1st harmonic region [single, 299.6000]"
+H1,299.5433390441454,3,1.5685930071072107,BS/other violin region 300-316 Hz,299.54411,188.53,stochastic / broadened,299.54337,104.67,stochastic / broadened,299.54254,196.3,partially coherent,"O1: Beam splitter violin mode 1st harmonic region [single, 299.6000]"
+H1,299.7065942761497,3,1.4835044764254235,BS/other violin region 300-316 Hz,299.70587,185.73,partially coherent,299.70735,251.93,stochastic / broadened,299.70656,204.3,partially coherent,"O1: Beam splitter violin mode 1st harmonic region [single, 299.6000]"
+H1,302.22003356632854,2,1.5329045871794733,BS/other violin region 300-316 Hz,,110.53,absent,302.2208,124.19,partially coherent,302.21927,146.99,partially coherent,"O1: Beam splitter violin mode 1st harmonic region [single, 302.2200]"
+H1,302.22180413163204,1,0.0,BS/other violin region 300-316 Hz,302.2218,110.53,stochastic / broadened,,124.19,absent,,146.99,absent,"O1: Beam splitter violin mode 1st harmonic region [single, 302.2200]"
+H1,303.30426470366643,2,1.9174261007037785,BS/other violin region 300-316 Hz,,146.15,absent,303.30522,131.05,stochastic / broadened,303.30331,330.11,partially coherent,"O1: Beam splitter violin mode 1st harmonic region [single, 303.3100]"
+H1,303.3060714935104,1,0.0,BS/other violin region 300-316 Hz,303.30607,146.15,partially coherent,,131.05,absent,,330.11,absent,"O1: Beam splitter violin mode 1st harmonic region [single, 303.3100]"
+H1,351.99999594892853,3,0.016845618176830612,"16 Hz comb (8 Hz comb, even teeth)",351.99999,7.14,stable sinusoid,351.99999,5.71,stable sinusoid,352.00001,15.74,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 352.0000]"
+H1,367.999998974942,3,0.025033651866124274,"16 Hz comb (8 Hz comb, even teeth)",368.00001,5.16,stable sinusoid,368.0,4.96,stable sinusoid,367.99998,6.13,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 368.0000]"
+H1,384.0000052344538,3,0.0332453030864599,"16 Hz comb (8 Hz comb, even teeth)",384.0,4.44,stable sinusoid,383.99999,4.75,stable sinusoid,384.00003,3.24,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 384.0000]"
+H1,399.9999930784925,3,0.05232340726024631,"16 Hz comb (8 Hz comb, even teeth)",400.00001,2.89,stable sinusoid,400.00001,2.68,stable sinusoid,399.99996,2.78,wandering frequency,"O1: OMC length dither [comb 8 Hz, 400.0000]"
+H1,415.99999430000116,1,0.0,"16 Hz comb (8 Hz comb, even teeth)",415.99999,2.08,wandering frequency,,1.7,absent,,1.49,absent,"O1: OMC length dither [comb 8 Hz, 416.0000]"
+H1,432.00000093393083,3,0.04887852520596425,"16 Hz comb (8 Hz comb, even teeth)",432.00002,4.22,stable sinusoid,432.00001,4.96,stable sinusoid,431.99997,4.06,"stable, slow drift","O1: OMC length dither [comb 8 Hz, 432.0000]"
+H1,447.9999773911737,1,0.0,"16 Hz comb (8 Hz comb, even teeth)",447.99998,2.16,weak (unclassifiable),,1.72,absent,,1.81,absent,"O1: OMC length dither [comb 8 Hz, 448.0000]"
+H1,452.8824905255119,2,1.0295323087348152,unidentified,,18.38,absent,452.88301,16.32,stochastic / broadened,452.88198,4.89,wandering frequency,
+H1,452.8866103232022,1,0.0,unidentified,452.88661,18.38,stochastic / broadened,,16.32,absent,,4.89,absent,
+H1,453.39749785841644,2,0.6761127815479995,unidentified,453.39716,3.11,low-SNR noise-like excess,453.39784,2.35,low-SNR noise-like excess,,2.24,absent,
+H1,484.9411384313047,1,0.0,violin (quad),484.94114,1.51,low-SNR noise-like excess,,1.63,absent,,1.19,absent,
+H1,485.39923948056725,1,0.0,violin (quad),,1.69,absent,485.39924,3.13,low-SNR noise-like excess,,1.21,absent,
+H1,485.4508525096115,1,0.0,violin (quad),485.45085,2.27,low-SNR noise-like excess,,3.14,absent,,1.21,absent,
+H1,485.4592161310233,1,0.0,violin (quad),,2.27,absent,485.45922,3.14,low-SNR noise-like excess,,1.21,absent,
+H1,485.4934429317611,1,0.0,violin (quad),,1.86,absent,485.49344,3.37,low-SNR noise-like excess,,1.42,absent,
+H1,496.00002058106605,1,0.0,violin (quad),,1.98,absent,,1.55,absent,496.00002,2.71,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 496.0000]"
+H1,500.05119041425223,3,0.890365306872809,violin (quad),500.051,49.82,partially coherent,500.05084,56.2,partially coherent,500.05173,39.98,partially coherent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,500.20963952280687,3,0.14682539045907106,violin (quad),500.20956,16.12,partially coherent,500.20965,15.12,partially coherent,500.20971,17.45,"deterministic, modulated","O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.09066067472116,3,1.2088402366998707,violin (quad),501.09061,9.47,"deterministic, modulated",501.09008,3.16,wandering frequency,501.09129,10672.8,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.2045483611049,2,0.16117173345264746,violin (quad),501.20463,35.55,stochastic / broadened,501.20447,24.55,stochastic / broadened,,13.74,absent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.2065690439618,1,0.0,violin (quad),,35.55,absent,,24.55,absent,501.20657,13.74,partially coherent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.45209355227865,3,1.841428982686466,violin (quad),501.45155,5.09,partially coherent,501.45145,7.69,partially coherent,501.45329,6.09,partially coherent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.6078100654058,3,0.900816082264555,violin (quad),501.60754,37634.41,stable sinusoid,501.6075,662.62,"stable, slow drift",501.6084,10158.89,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.67590251661716,1,0.0,violin (quad),501.6759,6.64,stochastic / broadened,,6.21,absent,,5.77,absent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.682923304301,1,0.0,violin (quad),,6.64,absent,501.68292,6.21,partially coherent,,5.77,absent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.6862748060889,1,0.0,violin (quad),,6.64,absent,,6.21,absent,501.68627,5.77,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.7481183234574,3,0.7827845751648965,violin (quad),501.74765,97.71,partially coherent,501.74826,96.4,partially coherent,501.74844,183.52,"deterministic, modulated","O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,501.8111509960332,3,0.6657422310354377,violin (quad),501.81088,164428.22,stable sinusoid,501.81102,44.54,"stable, slow drift",501.81155,1743.71,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,502.6220805007891,3,0.8795271909320945,violin (quad),502.62187,1133.47,"stable, slow drift",502.62175,22.95,"deterministic, modulated",502.62263,33810.3,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,502.7450186539274,3,0.8970471862426166,violin (quad),502.74537,7.18,stochastic / broadened,502.74521,13.38,partially coherent,502.74447,8.51,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,503.0072556663485,3,0.9576358889944458,violin (quad),503.00681,124.67,partially coherent,503.00719,64.53,partially coherent,503.00777,27576.65,"stable, slow drift","O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,503.1188959782251,3,1.3016995680459331,violin (quad),503.1183,22.83,partially coherent,503.11879,30.92,partially coherent,503.1196,410.03,"stable, slow drift","O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,504.8052299597612,3,0.8931897208981354,violin (quad),504.80497,2945.48,stable sinusoid,504.80491,4.36,stable sinusoid,504.80581,91.01,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,504.87087632297,3,1.6264905798948348,violin (quad),504.87024,52.99,partially coherent,504.87052,33.24,partially coherent,504.87187,49.08,partially coherent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,505.58809248876906,2,0.9159624389667442,violin (quad),505.58855,5.5,partially coherent,505.58763,8.44,stochastic / broadened,,7.15,absent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,505.58964965700943,1,0.0,violin (quad),,5.5,absent,,8.44,absent,505.58965,7.15,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,505.7077895827145,3,0.4900639559082265,violin (quad),505.70759,32.67,partially coherent,505.7077,25.19,partially coherent,505.70808,23590.33,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,505.8057327905929,3,0.6518062656937218,violin (quad),505.80543,3.3,"stable, slow drift",505.80568,3.09,"stable, slow drift",505.80608,299153.53,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,506.9229620429156,3,1.4060158794109157,violin (quad),506.92347,21.7,stochastic / broadened,506.92207,29.27,stochastic / broadened,506.92334,24.5,partially coherent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,507.1944928876482,3,0.5517118223679063,violin (quad),507.19429,670.92,"stable, slow drift",507.19434,67.86,"deterministic, modulated",507.19484,82705.3,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,507.39206036763306,3,0.7737787060477785,violin (quad),507.39206,19.83,partially coherent,507.39167,6.1,partially coherent,507.39245,31.65,"stable, slow drift","O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,507.9920122575326,2,0.43174998893391603,violin (quad),507.9918,67.13,partially coherent,,33.86,absent,507.99223,7452.27,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,508.0117299154481,1,0.0,violin (quad),,67.13,absent,508.01173,33.86,stochastic / broadened,,7318.83,absent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,508.147800208352,2,1.2034324399223806,violin (quad),508.1484,12.86,stochastic / broadened,,11.14,absent,508.1472,12.12,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,508.15004381812827,1,0.0,violin (quad),,12.86,absent,508.15004,11.14,stochastic / broadened,,12.12,absent,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,508.22109524272645,3,0.529401189339751,violin (quad),508.22091,476.85,"stable, slow drift",508.22094,63.16,partially coherent,508.22144,2553.17,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,508.28962251695816,3,0.6764898059259394,violin (quad),508.2894,36.19,stable sinusoid,508.2894,3.91,low-SNR noise-like excess,508.29007,100.33,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,508.58744026000744,3,1.0953803387110383,violin (quad),508.58726,43.16,stochastic / broadened,508.58808,51.64,partially coherent,508.58698,110.11,"deterministic, modulated","O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,508.66201343501893,2,0.6088145353828622,violin (quad),508.66171,1430.42,stable sinusoid,,1.75,absent,508.66232,143.6,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 504.0000]"
+H1,527.9999709720822,3,0.07595599970500189,violin (quad),527.99999,2.59,stable sinusoid,528.0,2.38,stable sinusoid,527.99993,2.65,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 528.0000]"
+H1,544.0000002910531,3,0.011012535196641693,"16 Hz comb (8 Hz comb, even teeth)",544.0,4.1,stable sinusoid,544.0,4.57,stable sinusoid,544.00001,4.47,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 544.0000]"
+H1,575.999972905105,3,0.0713560265239721,"16 Hz comb (8 Hz comb, even teeth)",576.0,3.95,stable sinusoid,576.0,4.34,stable sinusoid,575.99993,3.96,"deterministic, modulated","O1: OMC length dither [comb 8 Hz, 576.0000]"
+H1,599.1392562370353,2,0.8374449164421094,O1: Beam splitter violin mode 2nd  harmonic region,599.13967,44.19,stochastic / broadened,,36.62,absent,599.13884,57.05,partially coherent,"O1: Beam splitter violin mode 2nd  harmonic region [single, 599.1400]"
+H1,599.1409683605503,1,0.0,O1: Beam splitter violin mode 2nd  harmonic region,,44.19,absent,599.14097,36.62,partially coherent,,57.05,absent,"O1: Beam splitter violin mode 2nd  harmonic region [single, 599.1400]"
+H1,599.4265496156783,3,0.14182171298671165,O1: Beam splitter violin mode 2nd harmonic region,599.42646,118.32,partially coherent,599.4266,70.7,stochastic / broadened,599.42659,94.12,partially coherent,"O1: Beam splitter violin mode 2nd harmonic region [single, 599.4200]"
+H1,604.4814837745062,1,0.0,O1: Beam splitter violin mode 2nd harmonic region,,53.34,absent,,43.23,absent,604.48148,36.42,partially coherent,"O1: Beam splitter violin mode 2nd harmonic region [single, 604.4900]"
+H1,604.4853436073927,2,0.2774654180939251,O1: Beam splitter violin mode 2nd harmonic region,604.48548,53.34,stochastic / broadened,604.4852,43.23,stochastic / broadened,,36.42,absent,"O1: Beam splitter violin mode 2nd harmonic region [single, 604.4900]"
+H1,606.6597459685879,1,0.0,O1: Beam splitter violin mode 2nd harmonic region,,76.58,absent,,75.03,absent,606.65975,89.15,partially coherent,"O1: Beam splitter violin mode 2nd harmonic region [single, 606.6700]"
+H1,606.6655829682686,2,0.3575226463681247,O1: Beam splitter violin mode 2nd harmonic region,606.66576,76.58,partially coherent,606.6654,75.03,stochastic / broadened,,89.15,absent,"O1: Beam splitter violin mode 2nd harmonic region [single, 606.6700]"
+H1,638.6419079938573,1,0.0,unidentified,,1.4,absent,638.64191,2.02,low-SNR noise-like excess,,1.17,absent,
+H1,639.1397830971858,1,0.0,unidentified,,1.08,absent,639.13978,2.03,weak (unclassifiable),,1.31,absent,
+H1,639.3437320197147,1,0.0,unidentified,,1.23,absent,639.34373,2.01,low-SNR noise-like excess,,1.27,absent,
+H1,672.0000202741672,3,0.042388244878566184,"16 Hz comb (8 Hz comb, even teeth)",672.00001,4.96,stable sinusoid,672.00001,3.86,stable sinusoid,672.00005,3.88,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 672.0000]"
+H1,688.000016998993,2,0.043208090687585354,"16 Hz comb (8 Hz comb, even teeth)",688.00004,2.03,stable sinusoid,,1.67,absent,688.0,2.45,"stable, slow drift","O1: OMC length dither [comb 8 Hz, 688.0000]"
+H1,736.0000082785239,1,0.0,"16 Hz comb (8 Hz comb, even teeth)",736.00001,2.19,stable sinusoid,,1.77,absent,,1.73,absent,"O1: OMC length dither [comb 8 Hz, 736.0000]"
+H1,752.000001143201,2,0.0018762488025458879,"16 Hz comb (8 Hz comb, even teeth)",752.0,2.61,stable sinusoid,752.0,2.63,wandering frequency,,2.21,absent,"O1: OMC length dither [comb 8 Hz, 752.0000]"
+H1,783.9999930834712,2,0.01844962093855429,"16 Hz comb (8 Hz comb, even teeth)",783.99998,2.17,stable sinusoid,784.0,2.22,stable sinusoid,,2.03,absent,"O1: OMC length dither [comb 8 Hz, 784.0000]"
+H1,799.9999859319142,3,0.08115599609936908,"16 Hz comb (8 Hz comb, even teeth)",800.0,3.04,stable sinusoid,800.00002,2.76,stable sinusoid,799.99994,2.38,"deterministic, modulated","O1: OMC length dither [comb 8 Hz, 800.0000]"
+H1,815.9999920466338,3,0.011588340726120805,"16 Hz comb (8 Hz comb, even teeth)",815.99999,2.52,stable sinusoid,815.99999,2.2,weak (unclassifiable),816.0,2.4,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 816.0000]"
+H1,906.8275621177435,1,0.0,O1: Beam splitter violin mode 3rd harmonic region,906.82756,2.15,low-SNR noise-like excess,,1.58,absent,,1.48,absent,"O1: Beam splitter violin mode 3rd harmonic region [single, 906.8300]"
+H1,910.0945868514578,1,0.0,O1: Beam splitter violin mode 3rd harmonic region,,1.74,absent,,1.9,absent,910.09459,4.18,low-SNR noise-like excess,"O1: Beam splitter violin mode 3rd harmonic region [single, 910.1000]"
+H1,928.0000086606545,1,0.0,"16 Hz comb (8 Hz comb, even teeth)",928.00001,2.02,stable sinusoid,,1.93,absent,,1.78,absent,"O1: OMC length dither [comb 8 Hz, 928.0000]"
+H1,988.2711918267868,1,0.0,violin (quad),988.27119,4.51,wandering frequency,,1.08,absent,,1.27,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,989.0215911757269,1,0.0,violin (quad),989.02159,2.75,low-SNR noise-like excess,,1.06,absent,,1.21,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,990.7935424748792,2,1.3211957257226459,violin (quad),990.79288,2.5,low-SNR noise-like excess,,1.26,absent,990.7942,3.02,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,991.5207600601682,1,0.0,violin (quad),991.52076,5.96,stochastic / broadened,,1.14,absent,,1.3,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,991.7460498627471,3,1.571277381458458,violin (quad),991.7455,2298081.23,stable sinusoid,991.74557,100345.29,stable sinusoid,991.74707,60352.44,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,991.9327816187619,3,1.5088266605971512,violin (quad),991.93225,8525.03,stable sinusoid,991.93233,500.65,stable sinusoid,991.93376,316.24,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,992.1659081589236,1,0.0,violin (quad),,4.16,absent,992.16591,2.04,low-SNR noise-like excess,,1.06,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,992.1752750627392,1,0.0,violin (quad),992.17528,4.16,low-SNR noise-like excess,,2.04,absent,,1.06,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,992.4240667715314,2,0.17819753907133418,violin (quad),992.42416,474493.16,stable sinusoid,992.42398,7525.48,stable sinusoid,,274303.6,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,992.4262892949666,1,0.0,violin (quad),,474493.16,absent,,7525.48,absent,992.42629,274303.6,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,992.7930573934989,2,0.18523060145980708,violin (quad),992.79315,468278.08,stable sinusoid,992.79296,11460.6,stable sinusoid,,133209.56,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,992.7952984919858,1,0.0,violin (quad),,468278.08,absent,,11460.6,absent,992.7953,133209.56,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.0521854185768,1,0.0,violin (quad),994.05219,2.4,low-SNR noise-like excess,,0.89,absent,,1.1,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.2772214960028,2,0.21675012578725728,violin (quad),994.27733,1255343.68,stable sinusoid,994.27711,260764.22,stable sinusoid,,2549568.82,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.2793990702994,1,0.0,violin (quad),,1255343.68,absent,,260764.22,absent,994.2794,2549568.82,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.412452232913,1,0.0,violin (quad),994.41245,2.72,low-SNR noise-like excess,,1.78,absent,,1.69,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.6457563823619,2,0.199441653080612,violin (quad),994.64586,516898.34,stable sinusoid,994.64566,23071.53,stable sinusoid,,421143.41,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.647702106209,1,0.0,violin (quad),,516898.34,absent,,23071.53,absent,994.6477,421143.41,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.7334450174108,2,0.22264006986461027,violin (quad),994.73356,11346.48,stable sinusoid,994.73333,47770.69,stable sinusoid,,11859.91,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.7356322233985,1,0.0,violin (quad),,11346.48,absent,,47770.69,absent,994.73563,11859.91,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.8975119247802,2,0.20603512928119017,violin (quad),994.89761,125147.66,stable sinusoid,994.89741,62164.99,stable sinusoid,,1555.39,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,994.8994601876212,1,0.0,violin (quad),,125147.66,absent,,62164.99,absent,994.89946,1555.39,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,995.3658754521001,3,1.9644708169153091,violin (quad),995.36537,11016.19,stable sinusoid,995.36515,2459.75,stable sinusoid,995.36711,303.88,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,995.6448661735615,2,0.23693944910974096,violin (quad),995.64498,2688246.5,stable sinusoid,995.64475,624110.06,stable sinusoid,,26701.53,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,995.646781962316,1,0.0,violin (quad),,2688246.5,absent,,624110.06,absent,995.64678,26701.53,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,996.2500964680784,2,0.21236916359157476,violin (quad),996.2502,552.51,stable sinusoid,996.24999,962.48,stable sinusoid,,1700.9,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,996.252026638723,1,0.0,violin (quad),,552.51,absent,,962.48,absent,996.25203,1700.9,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,996.5281860029864,2,0.22495007647194143,violin (quad),996.5283,206339.77,stable sinusoid,996.52807,11673.02,stable sinusoid,,895500.79,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,996.5301639806686,1,0.0,violin (quad),,206339.77,absent,,11673.02,absent,996.53016,895500.79,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,997.7180632219562,3,1.9772817771581686,violin (quad),997.71744,220459.33,stable sinusoid,997.71739,3965.05,stable sinusoid,997.71936,35401.25,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,997.8874198371832,2,0.04695094253293064,violin (quad),997.88744,1318488.31,stable sinusoid,997.8874,602433.44,stable sinusoid,,183764.11,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,997.8894009762075,1,0.0,violin (quad),,1318488.31,absent,,602433.44,absent,997.8894,183764.11,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,998.3721490613282,1,0.0,violin (quad),998.37215,2.62,low-SNR noise-like excess,,1.47,absent,,1.1,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,998.5799760757802,1,0.0,violin (quad),998.57998,4.02,low-SNR noise-like excess,,1.23,absent,,0.98,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,998.6645523238014,2,0.20292366980356746,violin (quad),998.66465,1471.03,stable sinusoid,998.66445,5.94,"stable, slow drift",,95.1,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,998.6665455971458,1,0.0,violin (quad),,1471.03,absent,,5.94,absent,998.66655,95.1,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,998.8051283052922,2,0.18518957062951813,violin (quad),998.80522,1631005.34,stable sinusoid,998.80504,386894.53,stable sinusoid,,210107.76,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,998.8071517205334,1,0.0,violin (quad),,1631005.34,absent,,386894.53,absent,998.80715,210107.76,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,999.1146736884364,1,0.0,violin (quad),999.11467,3.91,low-SNR noise-like excess,,1.52,absent,,1.13,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1001.0534139484514,1,0.0,violin (quad),,1.31,absent,,1.07,absent,1001.05341,2.4,low-SNR noise-like excess,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1001.3641764626508,1,0.0,violin (quad),1001.36418,2.54,low-SNR noise-like excess,,1.57,absent,,1.39,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1001.5401041666667,1,0.0,violin (quad),1001.5401,2.65,low-SNR noise-like excess,,1.33,absent,,1.22,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1002.2820034634456,1,0.0,violin (quad),1002.282,2.77,low-SNR noise-like excess,,1.42,absent,,1.32,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1003.7798708845487,1,0.0,violin (quad),,1.85,absent,1003.77987,2.07,low-SNR noise-like excess,,1.67,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1003.9068142217208,3,1.3019039507753405,violin (quad),1003.90631,25484.88,stable sinusoid,1003.90652,10960.69,stable sinusoid,1003.90761,35205.91,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1004.0789037119015,3,1.1643012198874203,violin (quad),1004.07848,91746.02,stable sinusoid,1004.07858,8239.45,stable sinusoid,1004.07965,115337.11,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1004.5373097781752,3,1.3531924822700603,violin (quad),1004.53681,384217.07,stable sinusoid,1004.53696,274.01,stable sinusoid,1004.53816,1009349.0,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1005.1697825032652,3,1.3560331849475915,violin (quad),1005.16928,9931.49,stable sinusoid,1005.16943,12.75,stable sinusoid,1005.17064,10919.38,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1008.4504839034411,2,0.0765763461458846,violin (quad),1008.45045,233.08,stable sinusoid,1008.45052,10.69,"stable, slow drift",,2776.44,absent,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1008.49479323286,2,0.7229627329934374,violin (quad),,19.67,absent,1008.49443,11.69,partially coherent,1008.49515,44411.5,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1009.0283604058394,3,0.6001740836154568,violin (quad),1009.02805,3.71,low-SNR noise-like excess,1009.02839,4.61,partially coherent,1009.02865,4.69,"deterministic, modulated","O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1009.2101621983816,3,1.3985073619551258,violin (quad),1009.20966,126.49,stable sinusoid,1009.20977,135.39,stable sinusoid,1009.21106,44.85,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1009.4410653266314,3,1.1466158827033723,violin (quad),1009.44068,20.09,"deterministic, modulated",1009.44069,59.77,"stable, slow drift",1009.44183,167236.98,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1009.4884400357622,1,0.0,violin (quad),,6.69,absent,,10.38,absent,1009.48844,224391.87,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1009.6243710267445,2,1.1683755584499522,violin (quad),1009.62379,15.36,"stable, slow drift",,1.23,absent,1009.62496,6000.22,"stable, slow drift","O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1009.6839133164186,2,1.4861795618799079,violin (quad),1009.68317,944.42,stable sinusoid,,1.81,absent,1009.68466,87.17,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1000.0000]"
+H1,1039.999980993517,2,0.022614082581640105,violin (quad),1039.99999,2.61,stable sinusoid,1039.99997,2.56,stable sinusoid,,2.07,absent,"O1: OMC length dither [comb 8 Hz, 1040.0000]"
+H1,1119.9999846431688,1,0.0,"16 Hz comb (8 Hz comb, even teeth)",,1.82,absent,1119.99998,2.49,"deterministic, modulated",,1.97,absent,"O1: OMC length dither [comb 8 Hz, 1120.0000]"
+H1,1295.9999820593366,2,0.004612092425304581,"16 Hz comb (8 Hz comb, even teeth)",1295.99998,2.47,stable sinusoid,1295.99998,2.22,stable sinusoid,,1.88,absent,"O1: OMC length dither [comb 8 Hz, 1296.0000]"
+H1,1455.9999829281144,3,0.07239693422889104,violin (quad),1455.99995,2.23,wandering frequency,1455.99997,2.2,stable sinusoid,1456.00002,2.73,stable sinusoid,"O1: OMC length dither [comb 8 Hz, 1456.0000]"
+H1,1456.1770632456012,2,0.3257111579841876,violin (quad),1456.17723,227397.52,stable sinusoid,1456.1769,746.49,stable sinusoid,,947.34,absent,"O1: Quad violin mode 3rd harmonic region [single, 1456.1800]"
+H1,1456.1808435238327,1,0.0,violin (quad),,227397.52,absent,,746.49,absent,1456.18084,947.34,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1456.1800]"
+H1,1456.842523852964,2,0.3440144448632054,violin (quad),1456.8427,98225.54,stable sinusoid,1456.84235,796.03,stable sinusoid,,861.3,absent,"O1: Quad violin mode 3rd harmonic region [single, 1456.8400]"
+H1,1456.8463566620292,1,0.0,violin (quad),,98225.54,absent,,796.03,absent,1456.84636,861.3,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1456.8400]"
+H1,1461.4091578708703,2,0.05269471444080409,violin (quad),1461.40913,21815.13,stable sinusoid,1461.40918,371.05,stable sinusoid,,535.12,absent,"O1: Quad violin mode 3rd harmonic region [single, 1461.4100]"
+H1,1461.4119581478938,1,0.0,violin (quad),,21815.13,absent,,371.05,absent,1461.41196,535.12,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1461.4100]"
+H1,1461.7323898392674,2,0.0871839297360566,violin (quad),1461.73243,2879.8,stable sinusoid,1461.73235,3688.16,stable sinusoid,,224.73,absent,"O1: Quad violin mode 3rd harmonic region [single, 1461.7300]"
+H1,1461.735712285023,1,0.0,violin (quad),,2879.8,absent,,3688.16,absent,1461.73571,224.73,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1461.7300]"
+H1,1461.8593335780004,2,0.08462440882794908,violin (quad),1461.85929,3.76,stable sinusoid,1461.85938,83.14,stable sinusoid,,66.24,absent,"O1: Quad violin mode 3rd harmonic region [single, 1461.8600]"
+H1,1461.86206860162,1,0.0,violin (quad),,3.76,absent,,83.14,absent,1461.86207,66.24,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1461.8600]"
+H1,1462.0317891344562,2,0.10165783169213682,violin (quad),1462.03184,22792.89,stable sinusoid,1462.03174,17371.2,stable sinusoid,,1102.73,absent,"O1: Quad violin mode 3rd harmonic region [single, 1462.0300]"
+H1,1462.035112331012,1,0.0,violin (quad),,22792.89,absent,,17371.2,absent,1462.03511,1102.73,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1462.0300]"
+H1,1462.3132698661302,2,0.3739480005151563,violin (quad),1462.31346,391066.54,stable sinusoid,1462.31308,4006.37,stable sinusoid,,982.56,absent,"O1: Quad violin mode 3rd harmonic region [single, 1462.3100]"
+H1,1462.3169483903553,1,0.0,violin (quad),,391066.54,absent,,4006.37,absent,1462.31695,982.56,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1462.3100]"
+H1,1462.596825144171,2,0.3597302579692041,violin (quad),1462.59701,39.19,stable sinusoid,1462.59665,15.66,stable sinusoid,,20.61,absent,"O1: Quad violin mode 3rd harmonic region [single, 1462.6000]"
+H1,1462.6001147019942,1,0.0,violin (quad),,39.19,absent,,15.66,absent,1462.60011,20.61,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1462.6000]"
+H1,1463.096898815114,2,0.37334169269342965,violin (quad),1463.09709,37249.85,stable sinusoid,1463.09671,6529.79,stable sinusoid,,916.57,absent,"O1: Quad violin mode 3rd harmonic region [single, 1463.1000]"
+H1,1463.100310517107,1,0.0,violin (quad),,37249.85,absent,,6529.79,absent,1463.10031,916.57,partially coherent,"O1: Quad violin mode 3rd harmonic region [single, 1463.1000]"
+H1,1467.476012979076,2,0.39760847630532226,violin (quad),1467.47621,983.71,stable sinusoid,1467.47581,107.14,stable sinusoid,,13.24,absent,"O1: Quad violin mode 3rd harmonic region [single, 1467.4800]"
+H1,1467.4792977152674,1,0.0,violin (quad),,983.71,absent,,107.14,absent,1467.4793,13.24,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1467.4800]"
+H1,1467.9650297561639,2,0.42830077859434823,violin (quad),1467.96524,116014.65,stable sinusoid,1467.96482,622.02,stable sinusoid,,764.92,absent,"O1: Quad violin mode 3rd harmonic region [single, 1467.9600]"
+H1,1467.9684142860096,1,0.0,violin (quad),,116014.65,absent,,622.02,absent,1467.96841,764.92,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1467.9600]"
+H1,1470.3810408278955,2,0.3419759125335986,violin (quad),1470.38121,69610.22,stable sinusoid,1470.38087,2577.17,stable sinusoid,,1009.85,absent,"O1: Quad violin mode 3rd harmonic region [single, 1470.3800]"
+H1,1470.3844788362787,1,0.0,violin (quad),,69610.22,absent,,2577.17,absent,1470.38448,1009.85,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1470.3800]"
+H1,1470.8264444717802,2,0.2838814218648622,violin (quad),1470.82659,4.08,"stable, slow drift",1470.8263,330.71,stable sinusoid,,836.49,absent,"O1: Quad violin mode 3rd harmonic region [single, 1470.8300]"
+H1,1470.82990767331,1,0.0,violin (quad),,4.08,absent,,330.71,absent,1470.82991,836.49,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1470.8300]"
+H1,1471.9282345565857,2,0.1950384948941064,violin (quad),1471.92814,14619.22,stable sinusoid,1471.92833,7304.52,stable sinusoid,,1177.96,absent,"O1: Quad violin mode 3rd harmonic region [single, 1471.9300]"
+H1,1471.9302718481692,1,0.0,violin (quad),,14619.22,absent,,7304.52,absent,1471.93027,1177.96,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1471.9300]"
+H1,1472.2165966662415,2,0.3169333583628031,violin (quad),1472.21676,18.33,stable sinusoid,1472.21644,9.34,stable sinusoid,,3.64,absent,
+H1,1472.2200235019611,1,0.0,violin (quad),,18.33,absent,,9.34,absent,1472.22002,3.64,stable sinusoid,
+H1,1472.450529780444,2,0.30424168699028087,violin (quad),1472.45068,508746.07,stable sinusoid,1472.45038,16540.04,stable sinusoid,,17782.34,absent,"O1: Quad violin mode 3rd harmonic region [single, 1472.4500]"
+H1,1472.4539842371498,1,0.0,violin (quad),,508746.07,absent,,16540.04,absent,1472.45398,17782.34,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1472.4500]"
+H1,1472.527194574477,2,0.21319977963685233,violin (quad),1472.52709,399.16,stable sinusoid,1472.5273,10.6,stable sinusoid,,36.55,absent,"O1: Quad violin mode 3rd harmonic region [single, 1472.5300]"
+H1,1472.5291758524804,1,0.0,violin (quad),,399.16,absent,,10.6,absent,1472.52918,36.55,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1472.5300]"
+H1,1474.0792837828585,2,0.3276858369645197,violin (quad),1474.07912,54778.57,stable sinusoid,1474.07945,15015.6,stable sinusoid,,8857.45,absent,"O1: Quad violin mode 3rd harmonic region [single, 1474.0800]"
+H1,1474.081602340392,1,0.0,violin (quad),,54778.57,absent,,15015.6,absent,1474.0816,8857.45,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1474.0800]"
+H1,1475.0968392222849,2,0.3269846392868203,violin (quad),1475.09668,15320.32,stable sinusoid,1475.097,150.8,stable sinusoid,,363.27,absent,"O1: Quad violin mode 3rd harmonic region [single, 1475.1000]"
+H1,1475.099169542297,1,0.0,violin (quad),,15320.32,absent,,150.8,absent,1475.09917,363.27,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1475.1000]"
+H1,1475.2508826596768,2,0.3041850050067296,violin (quad),1475.25073,336859.95,stable sinusoid,1475.25103,459.84,stable sinusoid,,1457.99,absent,"O1: Quad violin mode 3rd harmonic region [single, 1475.2500]"
+H1,1475.253114643553,1,0.0,violin (quad),,336859.95,absent,,459.84,absent,1475.25311,1457.99,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1475.2500]"
+H1,1476.3778175517282,2,0.28927628022756835,violin (quad),1476.37767,19.85,stable sinusoid,1476.37796,108.49,stable sinusoid,,145.54,absent,"O1: Quad violin mode 3rd harmonic region [single, 1476.3800]"
+H1,1476.3800475946296,1,0.0,violin (quad),,19.85,absent,,108.49,absent,1476.38005,145.54,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1476.3800]"
+H1,1478.1689942870553,2,0.3406631151392503,violin (quad),1478.16882,74756.24,stable sinusoid,1478.16916,22603.67,stable sinusoid,,2269.58,absent,"O1: Quad violin mode 3rd harmonic region [single, 1478.1700]"
+H1,1478.1711171393156,1,0.0,violin (quad),,74756.24,absent,,22603.67,absent,1478.17112,2269.58,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1478.1700]"
+H1,1478.6448418111995,2,0.3276447839652974,violin (quad),1478.64468,9.71,stable sinusoid,1478.64501,12.26,stable sinusoid,,4.54,absent,"O1: Quad violin mode 3rd harmonic region [single, 1478.6500]"
+H1,1478.6469364112113,1,0.0,violin (quad),,9.71,absent,,12.26,absent,1478.64694,4.54,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1478.6500]"
+H1,1482.5851010439635,2,0.18772291241475614,violin (quad),1482.58501,331290.31,stable sinusoid,1482.58519,69499.65,stable sinusoid,,222145.78,absent,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1482.5874121559257,1,0.0,violin (quad),,331290.31,absent,,69499.65,absent,1482.58741,222145.78,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1484.0772133207815,2,0.1323768049132923,violin (quad),1484.07715,506424.27,stable sinusoid,1484.07728,142021.2,stable sinusoid,,739978.67,absent,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1484.0792406339922,1,0.0,violin (quad),,506424.27,absent,,142021.2,absent,1484.07924,739978.67,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1484.4297455690871,1,0.0,violin (quad),1484.42975,23.06,stable sinusoid,,0.93,absent,,12.85,absent,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1484.4318134138712,1,0.0,violin (quad),,23.06,absent,,0.93,absent,1484.43181,12.85,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1484.5251194243424,2,0.2623730117647938,violin (quad),1484.52499,111899.66,stable sinusoid,1484.52525,3924.62,stable sinusoid,,310661.29,absent,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1484.5275360962378,1,0.0,violin (quad),,111899.66,absent,,3924.62,absent,1484.52754,310661.29,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1484.6694832182427,3,1.9190261223229754,violin (quad),1484.66883,102380.54,stable sinusoid,1484.66887,221168.75,stable sinusoid,1484.67075,340102.52,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1484.8882770023106,2,0.25596764044166775,violin (quad),1484.88815,4.53,stable sinusoid,1484.8884,3.35,stable sinusoid,,2.28,absent,"O1: Quad violin mode 3rd harmonic region [single, 1484.0000]"
+H1,1498.5716480610542,1,0.0,violin (quad),1498.57165,2.04,low-SNR noise-like excess,,2.19,absent,,1.14,absent,
+H1,1498.5752995381508,1,0.0,violin (quad),,2.04,absent,1498.5753,2.19,low-SNR noise-like excess,,1.14,absent,
+H1,1499.3207039762638,1,0.0,violin (quad),1499.3207,2.71,low-SNR noise-like excess,,2.68,absent,,1.11,absent,
+H1,1499.3232706304875,1,0.0,violin (quad),,2.71,absent,1499.32327,2.68,low-SNR noise-like excess,,1.11,absent,
+H1,1615.9999634039189,1,0.0,"16 Hz comb (8 Hz comb, even teeth)",,1.88,absent,1615.99996,2.03,stable sinusoid,,1.48,absent,"O1: OMC length dither [comb 8 Hz, 1616.0000]"
+H1,1808.0000329236077,1,0.0,"16 Hz comb (8 Hz comb, even teeth)",1808.00003,2.01,wandering frequency,,1.73,absent,,1.7,absent,"O1: OMC length dither [comb 8 Hz, 1808.0000]"
+H1,1920.7032631672782,1,0.0,violin (quad),1920.70326,1.6,low-SNR noise-like excess,,1.18,absent,,1.03,absent,
+H1,1922.925943130654,2,0.4703273291397636,violin (quad),1922.92618,2448.57,stable sinusoid,1922.92571,141.7,stable sinusoid,,19.86,absent,"O1: Quad violin mode 4th harmonic region [single, 1922.9300]"
+H1,1922.9310000621765,1,0.0,violin (quad),,2448.57,absent,,141.7,absent,1922.931,19.86,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1922.9300]"
+H1,1923.6124461344561,2,0.475613368280392,violin (quad),1923.61268,5542.34,stable sinusoid,1923.61221,21.45,stable sinusoid,,250.73,absent,"O1: Quad violin mode 4th harmonic region [single, 1923.6100]"
+H1,1923.6175688971543,1,0.0,violin (quad),,5542.34,absent,,21.45,absent,1923.61757,250.73,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1923.6100]"
+H1,1923.8611541997684,2,0.5427928613244148,violin (quad),1923.86143,2204.05,stable sinusoid,1923.86088,92.08,stable sinusoid,,121.58,absent,"O1: Quad violin mode 4th harmonic region [single, 1923.8600]"
+H1,1923.8669276780347,1,0.0,violin (quad),,2204.05,absent,,92.08,absent,1923.86693,121.58,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1923.8600]"
+H1,1924.673632396766,2,0.6460717841036967,violin (quad),1924.67396,39.01,stable sinusoid,1924.67331,24.17,stable sinusoid,,56.78,absent,"O1: Quad violin mode 4th harmonic region [single, 1924.6700]"
+H1,1924.678925171172,1,0.0,violin (quad),,39.01,absent,,24.17,absent,1924.67893,56.78,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1924.6700]"
+H1,1924.914641443437,2,0.5221267037995858,violin (quad),1924.9149,672.39,stable sinusoid,1924.91438,8.16,stable sinusoid,,8.07,absent,"O1: Quad violin mode 4th harmonic region [single, 1924.9200]"
+H1,1924.9204174302001,1,0.0,violin (quad),,672.39,absent,,8.16,absent,1924.92042,8.07,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1924.9200]"
+H1,1926.2405573041797,2,0.5886335145532939,violin (quad),1926.24085,7008.51,stable sinusoid,1926.24026,332.86,stable sinusoid,,323.71,absent,"O1: Quad violin mode 4th harmonic region [single, 1926.2400]"
+H1,1926.2461156275137,1,0.0,violin (quad),,7008.51,absent,,332.86,absent,1926.24612,323.71,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1926.2400]"
+H1,1927.4655143662308,2,0.5740734270602843,violin (quad),1927.4658,413.88,stable sinusoid,1927.46523,58.9,stable sinusoid,,18.42,absent,"O1: Quad violin mode 4th harmonic region [single, 1927.4700]"
+H1,1927.471081388985,1,0.0,violin (quad),,413.88,absent,,58.9,absent,1927.47108,18.42,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1927.4700]"
+H1,1928.4616579511035,2,0.020809646457564668,violin (quad),1928.46165,167.16,stable sinusoid,1928.46167,167.65,stable sinusoid,,17.43,absent,"O1: Quad violin mode 4th harmonic region [single, 1928.4600]"
+H1,1928.4662056147467,1,0.0,violin (quad),,167.16,absent,,167.65,absent,1928.46621,17.43,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1928.4600]"
+H1,1929.3125983072755,2,0.03755417810680228,violin (quad),1929.31258,18.66,stable sinusoid,1929.31262,10.61,stable sinusoid,,12.71,absent,"O1: Quad violin mode 4th harmonic region [single, 1929.3100]"
+H1,1929.3170227704006,1,0.0,violin (quad),,18.66,absent,,10.61,absent,1929.31702,12.71,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1929.3100]"
+H1,1931.5734240596219,1,0.0,violin (quad),,1.37,absent,1931.57342,5.34,stable sinusoid,,9.93,absent,"O1: Quad violin mode 4th harmonic region [single, 1931.5700]"
+H1,1931.5788614315286,1,0.0,violin (quad),,1.37,absent,,5.34,absent,1931.57886,9.93,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1931.5700]"
+H1,1932.1397347929146,2,0.16187111714316416,violin (quad),1932.13982,97.97,stable sinusoid,1932.13965,107.89,stable sinusoid,,73.58,absent,"O1: Quad violin mode 4th harmonic region [single, 1932.1400]"
+H1,1932.144804986351,1,0.0,violin (quad),,97.97,absent,,107.89,absent,1932.1448,73.58,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1932.1400]"
+H1,1932.3359027572255,2,0.6372872287556675,violin (quad),1932.33622,653.99,stable sinusoid,1932.33558,92.07,stable sinusoid,,39.5,absent,"O1: Quad violin mode 4th harmonic region [single, 1932.3400]"
+H1,1932.341205844497,1,0.0,violin (quad),,653.99,absent,,92.07,absent,1932.34121,39.5,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1932.3400]"
+H1,1932.612421711824,2,0.16487727725689183,violin (quad),1932.6125,10165.75,stable sinusoid,1932.61234,337.32,stable sinusoid,,52.57,absent,"O1: Quad violin mode 4th harmonic region [single, 1932.6100]"
+H1,1932.617521309714,1,0.0,violin (quad),,10165.75,absent,,337.32,absent,1932.61752,52.57,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1932.6100]"
+H1,1940.3229312248418,1,0.0,violin (quad),,1.93,absent,1940.32293,2.6,stable sinusoid,,2.8,absent,"O1: Quad violin mode 4th harmonic region [single, 1940.3200]"
+H1,1940.3283141314248,1,0.0,violin (quad),,1.93,absent,,2.6,absent,1940.32831,2.8,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1940.3200]"
+H1,1940.6641625559564,2,0.4432254715993622,violin (quad),1940.66438,4446.53,stable sinusoid,1940.66394,36.5,stable sinusoid,,108.92,absent,"O1: Quad violin mode 4th harmonic region [single, 1940.6600]"
+H1,1940.6694018620037,1,0.0,violin (quad),,4446.53,absent,,36.5,absent,1940.6694,108.92,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1940.6600]"
+H1,1941.3488072219252,2,0.515799819595486,violin (quad),1941.34855,80505.5,stable sinusoid,1941.34907,955.84,stable sinusoid,,84.12,absent,"O1: Quad violin mode 4th harmonic region [single, 1941.3500]"
+H1,1941.3520613291514,1,0.0,violin (quad),,80505.5,absent,,955.84,absent,1941.35206,84.12,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1941.3500]"
+H1,1942.1740299902544,2,0.48095691022354004,violin (quad),1942.17379,2247.6,stable sinusoid,1942.17427,143.81,stable sinusoid,,586.82,absent,"O1: Quad violin mode 4th harmonic region [single, 1942.1800]"
+H1,1942.1775047984825,1,0.0,violin (quad),,2247.6,absent,,143.81,absent,1942.1775,586.82,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1942.1800]"
+H1,1942.3897090202158,2,0.45957225052006834,violin (quad),1942.38948,19035.36,stable sinusoid,1942.38994,483.14,stable sinusoid,,2.15,absent,"O1: Quad violin mode 4th harmonic region [single, 1942.3900]"
+H1,1943.776833604551,2,0.4757963004067278,violin (quad),1943.7766,85.42,stable sinusoid,1943.77707,39.75,stable sinusoid,,15.31,absent,"O1: Quad violin mode 4th harmonic region [single, 1943.7800]"
+H1,1943.7803378690141,1,0.0,violin (quad),,85.42,absent,,39.75,absent,1943.78034,15.31,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1943.7800]"
+H1,1944.1329875035867,2,0.4635196571598499,violin (quad),1944.13276,11.28,stable sinusoid,1944.13322,5.19,stable sinusoid,,12.75,absent,"O1: Quad violin mode 4th harmonic region [single, 1944.1300]"
+H1,1944.1364163860533,1,0.0,violin (quad),,11.28,absent,,5.19,absent,1944.13642,12.75,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1944.1300]"
+H1,1945.6959942971384,1,0.0,violin (quad),1945.69599,3.44,low-SNR noise-like excess,,1.1,absent,,1.36,absent,
+H1,1945.846878459541,1,0.0,violin (quad),1945.84688,2.66,low-SNR noise-like excess,,1.08,absent,,1.55,absent,
+H1,1945.9476313512064,1,0.0,violin (quad),1945.94763,2.83,low-SNR noise-like excess,,1.19,absent,,1.48,absent,
+H1,1945.9815694567662,1,0.0,violin (quad),1945.98157,4.0,stochastic / broadened,,0.96,absent,,1.1,absent,
+H1,1946.0377604022344,1,0.0,violin (quad),,3.09,absent,1946.03776,2.18,low-SNR noise-like excess,,1.35,absent,
+H1,1946.0810670660637,1,0.0,violin (quad),,4.05,absent,,2.07,absent,1946.08107,2.51,low-SNR noise-like excess,
+H1,1946.1318275055348,1,0.0,violin (quad),1946.13183,4.81,partially coherent,,1.22,absent,,1.4,absent,
+H1,1946.7321720451546,2,0.31982834593691223,violin (quad),1946.73201,1745.62,stable sinusoid,1946.73233,663.7,stable sinusoid,,367.67,absent,"O1: Quad violin mode 4th harmonic region [single, 1946.7300]"
+H1,1946.7353313916392,1,0.0,violin (quad),,1745.62,absent,,663.7,absent,1946.73533,367.67,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1946.7300]"
+H1,1947.7092920633618,2,0.2859328105841996,violin (quad),1947.70915,60.99,stable sinusoid,1947.70944,4.87,stable sinusoid,,9.17,absent,"O1: Quad violin mode 4th harmonic region [single, 1947.7100]"
+H1,1947.7124042058078,1,0.0,violin (quad),,60.99,absent,,4.87,absent,1947.7124,9.17,"deterministic, modulated","O1: Quad violin mode 4th harmonic region [single, 1947.7100]"
+H1,1954.4588575937914,2,0.26554533405942493,violin (quad),1954.45872,8012.56,stable sinusoid,1954.45899,411.76,stable sinusoid,,1500.13,absent,"O1: Quad violin mode 4th harmonic region [single, 1954.4600]"
+H1,1954.4623832056272,1,0.0,violin (quad),,8012.56,absent,,411.76,absent,1954.46238,1500.13,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1954.4600]"
+H1,1955.921471230714,2,0.21028602350270376,violin (quad),1955.92137,25148.04,stable sinusoid,1955.92158,239.99,stable sinusoid,,130.58,absent,"O1: Quad violin mode 4th harmonic region [single, 1955.9200]"
+H1,1955.9246501279226,1,0.0,violin (quad),,25148.04,absent,,239.99,absent,1955.92465,130.58,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1955.9200]"
+H1,1956.504987688359,1,0.0,violin (quad),,1.85,absent,1956.50499,3.54,stable sinusoid,,1.09,absent,
+H1,1957.3351624526076,2,0.11627161757132853,violin (quad),1957.3351,8350.71,stable sinusoid,1957.33522,18.08,stable sinusoid,,198.16,absent,"O1: Quad violin mode 4th harmonic region [single, 1957.3300]"
+H1,1957.3381734405011,1,0.0,violin (quad),,8350.71,absent,,18.08,absent,1957.33817,198.16,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1957.3300]"
+H1,1959.0227706167834,2,0.3718166028647829,violin (quad),1959.02258,5588.23,stable sinusoid,1959.02296,234.64,stable sinusoid,,1059.21,absent,"O1: Quad violin mode 4th harmonic region [single, 1959.0200]"
+H1,1959.0264059499932,1,0.0,violin (quad),,5588.23,absent,,234.64,absent,1959.02641,1059.21,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1959.0200]"
+H1,1969.8972322813147,1,0.0,violin (quad),,1.5,absent,1969.89723,3.18,low-SNR noise-like excess,,2.36,absent,
+H1,1969.904989375635,1,0.0,violin (quad),,1.5,absent,,3.18,absent,1969.90499,2.36,low-SNR noise-like excess,
+H1,1970.3496242058688,1,0.0,violin (quad),,1.98,absent,,2.17,absent,1970.34962,2.38,low-SNR noise-like excess,
+H1,1970.3521558201617,2,0.6027507220096595,violin (quad),1970.35246,1.5,low-SNR noise-like excess,1970.35185,2.17,low-SNR noise-like excess,,2.38,absent,
+H1,1970.6738204130863,1,0.0,violin (quad),1970.67382,4.9,wandering frequency,,1.12,absent,,1.22,absent,
+H1,1971.118036744115,1,0.0,violin (quad),1971.11804,5.77,stochastic / broadened,,1.17,absent,,0.98,absent,
+H1,1971.5304057233634,1,0.0,violin (quad),1971.53041,2.58,stable sinusoid,,1.25,absent,,1.54,absent,
+H1,1971.9043970739913,1,0.0,violin (quad),,1.67,absent,1971.9044,2.53,low-SNR noise-like excess,,1.94,absent,
+L1,10.401483367217264,1,0.0,unidentified,10.40148,2.43,stochastic / broadened,,10.02,absent,,2.66,absent,
+L1,10.44789887558546,1,0.0,unidentified,,3.91,absent,,17.54,absent,10.4479,3.75,low-SNR noise-like excess,
+L1,10.47529744520556,1,0.0,unidentified,10.4753,3.91,stochastic / broadened,,20.55,absent,,3.75,absent,
+L1,10.522145789305265,1,0.0,unidentified,10.52215,3.97,stochastic / broadened,,40.41,absent,,2.51,absent,
+L1,10.547748141273331,1,0.0,unidentified,,3.89,absent,10.54775,46.74,stochastic / broadened,,2.9,absent,
+L1,10.556714806474771,1,0.0,unidentified,,3.57,absent,,46.74,absent,10.55671,2.9,low-SNR noise-like excess,
+L1,10.632065762137993,1,0.0,unidentified,10.63207,4.39,stochastic / broadened,,30.12,absent,,2.74,absent,
+L1,10.635981694463732,1,0.0,unidentified,,4.39,absent,,22.12,absent,10.63598,2.74,weak (unclassifiable),
+L1,10.673148148148147,1,0.0,unidentified,,3.72,absent,,21.28,absent,10.67315,2.43,weak (unclassifiable),
+L1,10.711421114457728,1,0.0,unidentified,,3.46,absent,10.71142,10.32,low-SNR noise-like excess,,1.8,absent,
+L1,10.715877056901457,1,0.0,unidentified,10.71588,3.46,partially coherent,,10.32,absent,,1.8,absent,
+L1,10.783246649210309,1,0.0,unidentified,10.78325,3.24,low-SNR noise-like excess,,8.58,absent,,2.11,absent,
+L1,10.810982509858121,1,0.0,unidentified,,3.24,absent,10.81098,7.88,weak (unclassifiable),,2.29,absent,
+L1,10.87442913362525,1,0.0,unidentified,10.87443,2.74,low-SNR noise-like excess,,4.93,absent,,1.85,absent,
+L1,10.899843388510813,1,0.0,unidentified,,2.48,absent,,4.61,absent,10.89984,2.4,low-SNR noise-like excess,
+L1,10.910242219692297,1,0.0,unidentified,,2.48,absent,10.91024,4.61,weak (unclassifiable),,2.4,absent,
+L1,10.912939934316572,1,0.0,unidentified,10.91294,2.48,low-SNR noise-like excess,,4.61,absent,,2.4,absent,
+L1,10.984105777695193,1,0.0,unidentified,,2.59,absent,10.98411,3.89,weak (unclassifiable),,1.78,absent,
+L1,10.988095102556393,1,0.0,unidentified,10.9881,2.59,low-SNR noise-like excess,,3.89,absent,,1.78,absent,
+L1,11.05590909727755,1,0.0,unidentified,11.05591,2.17,low-SNR noise-like excess,,3.27,absent,,1.46,absent,
+L1,11.131102706625162,1,0.0,unidentified,,1.78,absent,11.1311,2.47,low-SNR noise-like excess,,1.79,absent,
+L1,11.145196547517864,1,0.0,unidentified,,1.78,absent,,2.47,absent,11.1452,1.82,low-SNR noise-like excess,
+L1,11.321354166666667,1,0.0,unidentified,,3.3,absent,11.32135,3.14,low-SNR noise-like excess,,1.45,absent,
+L1,11.33735991673871,1,0.0,unidentified,11.33736,3.3,low-SNR noise-like excess,,3.14,absent,,1.45,absent,
+L1,12.875698704072217,1,0.0,unidentified,,2.07,absent,12.8757,3.65,wandering frequency,,1.62,absent,
+L1,12.920629068593716,1,0.0,unidentified,12.92063,4.15,stochastic / broadened,,1.88,absent,,1.85,absent,
+L1,12.988952369272614,1,0.0,unidentified,,2.37,absent,,4.58,absent,12.98895,2.55,low-SNR noise-like excess,
+L1,13.03047088032356,1,0.0,O1: Roll modes region,,3.89,absent,,10.89,absent,13.03047,3.6,low-SNR noise-like excess,"O1: Roll modes region [single, 13.7500]"
+L1,13.06022306995661,2,0.29434193549349175,O1: Roll modes region,13.06037,4.16,stochastic / broadened,13.06008,13.88,stochastic / broadened,,3.75,absent,"O1: Roll modes region [single, 13.7500]"
+L1,13.0749254167323,1,0.0,O1: Roll modes region,,4.16,absent,,13.88,absent,13.07493,3.75,stochastic / broadened,"O1: Roll modes region [single, 13.7500]"
+L1,13.59652971245772,2,0.08910525794725288,O1: Roll modes region,13.59657,294.0,"stable, slow drift",13.59649,2.18,stochastic / broadened,,1.63,absent,"O1: Roll modes region [single, 13.7500]"
+L1,14.325826897418526,2,0.21384017582626313,O1: Roll modes region,,21.59,absent,14.32572,38.11,intermittent,14.32593,12.97,stochastic / broadened,"O1: Roll modes region [single, 13.7500]"
+L1,14.420129742746763,1,0.0,O1: Roll modes region,,129.38,absent,,94.73,absent,14.42013,8.85,low-SNR noise-like excess,"O1: Roll modes region [single, 13.7500]"
+L1,14.43839265683685,1,0.0,O1: Roll modes region,14.43839,129.47,stochastic / broadened,,94.73,absent,,8.85,absent,"O1: Roll modes region [single, 13.7500]"
+L1,14.445148034531451,1,0.0,O1: Roll modes region,,129.47,absent,14.44515,94.73,stochastic / broadened,,8.85,absent,"O1: Roll modes region [single, 13.7500]"
+L1,14.562295600562926,1,0.0,unidentified,,8.18,absent,,8.55,absent,14.5623,9.65,low-SNR noise-like excess,
+L1,14.581867170673856,1,0.0,unidentified,14.58187,8.18,weak (unclassifiable),,7.63,absent,,9.65,absent,
+L1,14.623711641705835,1,0.0,unidentified,14.62371,6.59,weak (unclassifiable),,6.13,absent,,9.75,absent,
+L1,14.663755117561957,1,0.0,unidentified,,5.09,absent,,5.42,absent,14.66376,14.04,low-SNR noise-like excess,
+L1,14.706462100967826,1,0.0,unidentified,,4.34,absent,14.70646,4.75,weak (unclassifiable),,8.99,absent,
+L1,14.729303185712965,1,0.0,unidentified,,4.32,absent,,4.26,absent,14.7293,8.99,low-SNR noise-like excess,
+L1,14.770789098447292,1,0.0,unidentified,14.77079,5.09,weak (unclassifiable),,4.65,absent,,7.17,absent,
+L1,14.77778233109716,1,0.0,unidentified,,5.09,absent,,4.65,absent,14.77778,7.17,weak (unclassifiable),
+L1,14.786709726804352,1,0.0,unidentified,,5.09,absent,14.78671,4.65,weak (unclassifiable),,7.17,absent,
+L1,14.828588316251693,1,0.0,unidentified,,4.01,absent,14.82859,5.11,weak (unclassifiable),,6.96,absent,
+L1,14.834912636024246,1,0.0,unidentified,14.83491,4.01,weak (unclassifiable),,5.11,absent,,6.96,absent,
+L1,14.901242250920632,1,0.0,unidentified,,2.94,absent,,4.18,absent,14.90124,4.13,low-SNR noise-like excess,
+L1,14.911782027873922,1,0.0,unidentified,,2.94,absent,14.91178,4.18,weak (unclassifiable),,4.13,absent,
+L1,14.925318231644509,1,0.0,unidentified,14.92532,2.94,weak (unclassifiable),,4.18,absent,,4.3,absent,
+L1,14.957426088418423,1,0.0,unidentified,,2.97,absent,,3.64,absent,14.95743,4.99,weak (unclassifiable),
+L1,15.033250222785854,1,0.0,unidentified,15.03325,40.1,low-SNR noise-like excess,,21.08,absent,,6.33,absent,
+L1,15.040748030961494,1,0.0,unidentified,,40.1,absent,15.04075,21.08,weak (unclassifiable),,6.33,absent,
+L1,15.042808284350055,1,0.0,unidentified,,40.1,absent,,21.08,absent,15.04281,6.33,weak (unclassifiable),
+L1,15.126504684879936,1,0.0,unidentified,,2.46,absent,15.1265,3.63,weak (unclassifiable),,4.34,absent,
+L1,15.14684072864704,1,0.0,unidentified,,2.48,absent,,3.63,absent,15.14684,4.34,stochastic / broadened,
+L1,15.162699032199624,1,0.0,unidentified,15.1627,2.54,weak (unclassifiable),,3.14,absent,,4.34,absent,
+L1,15.211923289538417,1,0.0,unidentified,,2.84,absent,,3.49,absent,15.21192,3.5,stochastic / broadened,
+L1,15.217661530068213,2,0.8521732502604351,unidentified,15.21809,2.84,partially coherent,15.21724,3.49,weak (unclassifiable),,3.5,absent,
+L1,15.266121021188182,1,0.0,unidentified,15.26612,2.82,low-SNR noise-like excess,,3.23,absent,,3.33,absent,
+L1,15.272418798141056,1,0.0,unidentified,,2.82,absent,15.27242,3.23,low-SNR noise-like excess,,3.33,absent,
+L1,15.309762486682821,1,0.0,unidentified,,2.01,absent,,3.26,absent,15.30976,3.96,stochastic / broadened,
+L1,15.317442352086347,1,0.0,unidentified,,2.01,absent,15.31744,3.26,low-SNR noise-like excess,,3.96,absent,
+L1,15.362810385349347,1,0.0,unidentified,15.36281,2.27,low-SNR noise-like excess,,2.73,absent,,3.23,absent,
+L1,15.440856787805648,1,0.0,unidentified,,2.22,absent,15.44086,2.93,low-SNR noise-like excess,,2.76,absent,
+L1,15.446907698195027,1,0.0,unidentified,15.44691,2.22,stochastic / broadened,,2.93,absent,,3.06,absent,
+L1,15.465292611380049,1,0.0,unidentified,,2.22,absent,,2.93,absent,15.46529,3.06,low-SNR noise-like excess,
+L1,15.505805038667216,1,0.0,unidentified,,1.65,absent,15.50581,2.48,low-SNR noise-like excess,,2.29,absent,
+L1,15.54942801488184,1,0.0,unidentified,,1.79,absent,15.54943,2.23,low-SNR noise-like excess,,2.12,absent,
+L1,15.597658830510818,1,0.0,unidentified,15.59766,2.04,stochastic / broadened,,2.0,absent,,2.7,absent,
+L1,15.623874214760063,2,0.3941607846940087,unidentified,,1.86,absent,15.62368,2.29,low-SNR noise-like excess,15.62407,2.78,low-SNR noise-like excess,
+L1,15.761132730748837,1,0.0,O1: Unknown comb,15.76113,1.65,low-SNR noise-like excess,,2.22,absent,,1.83,absent,"O1: Unknown comb [comb 1 Hz +15.7487, 15.7487]"
+L1,15.780304893573907,1,0.0,unidentified,,1.99,absent,15.7803,2.22,low-SNR noise-like excess,,1.83,absent,
+L1,15.873740033148481,1,0.0,unidentified,15.87374,2.04,low-SNR noise-like excess,,1.43,absent,,1.76,absent,
+L1,16.018979553169505,1,0.0,unidentified,,1.23,absent,16.01898,2.27,low-SNR noise-like excess,,1.43,absent,
+L1,16.126266171008616,1,0.0,unidentified,16.12627,2.61,low-SNR noise-like excess,,1.15,absent,,1.22,absent,
+L1,19.69258070399648,1,0.0,unidentified,19.69258,3.66,partially coherent,,8.71,absent,,1.0,absent,
+L1,19.698388103358543,1,0.0,unidentified,,3.66,absent,19.69839,8.71,stochastic / broadened,,1.39,absent,
+L1,21.05708629382699,1,0.0,unidentified,,1.46,absent,21.05709,1.52,low-SNR noise-like excess,,0.99,absent,
+L1,21.146301588812165,1,0.0,unidentified,21.1463,2.19,low-SNR noise-like excess,,1.16,absent,,1.03,absent,
+L1,21.41069711007937,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",21.4107,2.97,"deterministic, modulated",,1.05,absent,,1.23,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 21.4104]"
+L1,22.250120010324018,1,0.0,"1 Hz comb, +0.25 Hz",22.25012,2.14,stable sinusoid,,1.19,absent,,1.1,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 22.2501]"
+L1,23.250111997877646,1,0.0,"1 Hz comb, +0.25 Hz",23.25011,2.3,stable sinusoid,,1.44,absent,,1.15,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 23.2501]"
+L1,23.357131737695514,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",23.35713,4.91,"deterministic, modulated",,0.97,absent,,1.01,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 23.3568]"
+L1,23.969716713677496,1,0.0,O1: Unknown comb,,1.66,absent,,1.06,absent,23.96972,1279.99,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 23.9708]"
+L1,24.250078903105916,1,0.0,"1 Hz comb, +0.25 Hz",24.25008,2.43,stable sinusoid,,1.27,absent,,1.47,absent,"O1: Unknown comb [comb 2.20458 Hz, 24.2504]"
+L1,25.000000122040596,2,0.013107395634648356,O1: Unknown comb,,0.98,absent,25.00001,14.55,partially coherent,24.99999,9.81,"stable, slow drift","O1: Unknown comb [comb 1 Hz +17.9995, 24.9995]"
+L1,25.28123646676427,1,0.0,O1: Unknown comb,,5.99,absent,25.28124,4.58,partially coherent,,1.23,absent,"O1: Unknown comb [comb 1.9464 Hz +21.3842, 25.2770]"
+L1,25.289632012380867,1,0.0,O1: Unknown comb,25.28963,5.99,partially coherent,,4.58,absent,,1.23,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 25.3032]"
+L1,26.250056451397988,1,0.0,"1 Hz comb, +0.25 Hz",26.25006,2.17,stable sinusoid,,1.02,absent,,0.9,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 26.2500]"
+L1,27.250047406399446,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",27.25005,3.03,wandering frequency,,1.54,absent,,1.23,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 27.2499]"
+L1,27.31820639952964,3,1.3130954467683864,unidentified,27.31842,4.69,stochastic / broadened,27.31876,3.07,low-SNR noise-like excess,27.31744,2.67,"stable, slow drift",
+L1,27.513695496844118,1,0.0,unidentified,27.5137,2.96,low-SNR noise-like excess,,3.68,absent,,1.8,absent,
+L1,27.545602209995227,1,0.0,unidentified,,2.29,absent,27.5456,3.75,low-SNR noise-like excess,,1.8,absent,
+L1,27.896092460938664,1,0.0,unidentified,27.89609,16.88,partially coherent,,1.24,absent,,1.0,absent,
+L1,28.249977103984083,1,0.0,"1 Hz comb, +0.25 Hz",28.24998,3.36,stable sinusoid,,1.63,absent,,1.11,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 28.2499]"
+L1,29.19644353754576,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",29.19644,5.44,partially coherent,,1.3,absent,,1.0,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 29.1960]"
+L1,29.249909691785604,1,0.0,"1 Hz comb, +0.25 Hz",29.24991,4.62,wandering frequency,,1.29,absent,,1.12,absent,"O1: Unknown comb [comb 1.9464 Hz +21.4639, 29.2495]"
+L1,29.609667208059673,1,0.0,0.9865 Hz comb (+18.757),29.60967,2.54,low-SNR noise-like excess,,1.33,absent,,1.06,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 29.6085]"
+L1,29.85712799598246,1,0.0,unidentified,,2.54,absent,29.85713,14.03,wandering frequency,,18.01,absent,
+L1,29.863267346674657,1,0.0,unidentified,29.86327,2.54,low-SNR noise-like excess,,14.03,absent,,18.01,absent,
+L1,29.86930603799844,1,0.0,unidentified,,2.54,absent,,14.03,absent,29.86931,18.01,wandering frequency,
+L1,30.249956080447312,1,0.0,"1 Hz comb, +0.25 Hz",30.24996,5.07,stable sinusoid,,1.29,absent,,1.04,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 30.2498]"
+L1,31.142885733654364,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",31.14289,7.13,partially coherent,,1.24,absent,,1.18,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 31.1424]"
+L1,31.24991377857166,1,0.0,"1 Hz comb, +0.25 Hz",31.24991,4.19,stable sinusoid,,1.26,absent,,1.08,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 31.2498]"
+L1,31.584709375015574,1,0.0,O1: Unknown comb,31.58471,2.42,low-SNR noise-like excess,,1.12,absent,,1.29,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 31.5815]"
+L1,32.24986132920163,1,0.0,"1 Hz comb, +0.25 Hz",32.24986,4.08,stable sinusoid,,1.27,absent,,1.06,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 32.2498]"
+L1,32.56950431759812,1,0.0,0.9865 Hz comb (+18.757),32.5695,2.24,low-SNR noise-like excess,,1.36,absent,,1.25,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 32.5680]"
+L1,33.089337019830545,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",33.08934,8.39,wandering frequency,,1.02,absent,,1.14,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 33.0888]"
+L1,33.24983865550842,1,0.0,"1 Hz comb, +0.25 Hz",33.24984,3.83,stable sinusoid,,1.32,absent,,0.85,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 33.2497]"
+L1,33.332500757471436,1,0.0,unidentified,33.3325,2.2,stable sinusoid,,0.91,absent,,1.18,absent,
+L1,33.55598548984036,1,0.0,0.9865 Hz comb (+18.757),33.55599,2.23,low-SNR noise-like excess,,1.79,absent,,0.91,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 33.5545]"
+L1,33.700003622002825,2,0.03906688139210246,calibration 33.7,33.69998,7.29,wandering frequency,33.70002,5.57,partially coherent,,2.02,absent,"O1: Calibration line [single, 33.7000]"
+L1,33.76720105951914,1,0.0,unidentified,,0.91,absent,33.7672,2.14,low-SNR noise-like excess,,1.31,absent,
+L1,33.84495049760318,1,0.0,unidentified,,1.21,absent,33.84495,2.09,low-SNR noise-like excess,,1.46,absent,
+L1,34.249819359188066,1,0.0,"1 Hz comb, +0.25 Hz",34.24982,4.38,stable sinusoid,,1.01,absent,,1.03,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 34.2497]"
+L1,34.54244186087231,1,0.0,0.9865 Hz comb (+18.757),34.54244,2.13,low-SNR noise-like excess,,2.75,absent,,1.39,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 34.5410]"
+L1,34.56029883188039,1,0.0,unidentified,,2.13,absent,34.5603,2.75,low-SNR noise-like excess,,1.39,absent,
+L1,34.634375,1,0.0,unidentified,,1.08,absent,34.63438,2.72,low-SNR noise-like excess,,1.29,absent,
+L1,34.7016348726584,2,1.7667002709558233,calibration 34.7,34.70075,2.92,low-SNR noise-like excess,34.70252,5.85,stochastic / broadened,,3.1,absent,"O1: Calibration line [single, 34.7000]"
+L1,34.7044083584395,1,0.0,calibration 34.7,,2.92,absent,,5.85,absent,34.70441,3.1,low-SNR noise-like excess,"O1: Calibration line [single, 34.7000]"
+L1,34.76718538082593,1,0.0,unidentified,,1.03,absent,34.76719,4.49,stochastic / broadened,,1.18,absent,
+L1,34.8395712888093,1,0.0,unidentified,,0.89,absent,34.83957,3.66,low-SNR noise-like excess,,1.3,absent,
+L1,35.02602306878382,1,0.0,O1: Unknown comb,,6.0,absent,35.02602,2.15,low-SNR noise-like excess,,1.27,absent,"O1: Unknown comb [comb 1.94639 Hz +27.2367, 35.0223]"
+L1,35.0357481862187,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",35.03575,6.0,wandering frequency,,2.15,absent,,1.27,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 35.0352]"
+L1,35.16023652006122,1,0.0,unidentified,,1.39,absent,35.16024,2.59,low-SNR noise-like excess,,1.11,absent,
+L1,35.249783049526556,2,0.026845947914466706,"1 Hz comb, +0.25 Hz",35.2498,4.02,wandering frequency,35.24977,2.29,low-SNR noise-like excess,,1.11,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 35.2497]"
+L1,35.30160958610342,2,1.7908446390322297,calibration 35.3,35.30071,2.72,low-SNR noise-like excess,35.30251,4.56,stochastic / broadened,,1.94,absent,"O1: Calibration line [single, 35.3000]"
+L1,35.36714367860093,1,0.0,unidentified,,1.14,absent,35.36714,2.85,stochastic / broadened,,1.21,absent,
+L1,35.43574948382972,1,0.0,unidentified,,0.95,absent,35.43575,3.29,low-SNR noise-like excess,,1.19,absent,
+L1,35.52906490007253,1,0.0,0.9865 Hz comb (+18.757),35.52906,2.1,low-SNR noise-like excess,,1.47,absent,,1.16,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 35.5275]"
+L1,35.706292024588215,2,0.08386713349750607,O1: Environmental disturbance,35.70625,8.16,wandering frequency,35.70633,4.34,stable sinusoid,,1.28,absent,"O1: Environmental disturbance [single, 35.7064]"
+L1,35.95456924272071,1,0.0,O1: Unknown comb,,1.45,absent,,0.97,absent,35.95457,310.84,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 35.9562]"
+L1,36.2497891852519,1,0.0,"1 Hz comb, +0.25 Hz",36.24979,3.63,stable sinusoid,,1.26,absent,,1.01,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 36.2497]"
+L1,36.51545528097356,1,0.0,0.9865 Hz comb (+18.757),36.51546,2.1,low-SNR noise-like excess,,1.1,absent,,0.87,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 36.5140]"
+L1,36.98215394254362,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",36.98215,6.62,wandering frequency,,1.36,absent,,1.09,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 36.9816]"
+L1,37.24973587003729,1,0.0,"1 Hz comb, +0.25 Hz",37.24974,3.16,stable sinusoid,,1.47,absent,,1.18,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 37.2496]"
+L1,37.503040828600156,1,0.0,0.9865 Hz comb (+18.757),37.50304,2.42,low-SNR noise-like excess,,1.25,absent,,1.19,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 37.5005]"
+L1,38.249731583311146,1,0.0,"1 Hz comb, +0.25 Hz",38.24973,3.1,stable sinusoid,,1.63,absent,,1.25,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 38.2496]"
+L1,38.500410852083704,1,0.0,"1 Hz comb, +0.5 Hz (timing LEDs)",38.50041,3.22,low-SNR noise-like excess,,1.4,absent,,1.18,absent,"O1: Blinking LEDS in timing system [comb 0.999989 Hz +20.5, 38.4998]"
+L1,38.9285930671969,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",38.92859,5.13,wandering frequency,,1.57,absent,,1.25,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 38.9280]"
+L1,39.24968273657631,1,0.0,"1 Hz comb, +0.25 Hz",39.24968,2.85,"stable, slow drift",,1.49,absent,,1.14,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 39.2496]"
+L1,39.48849468839035,1,0.0,O1: Unknown comb,39.48849,2.62,low-SNR noise-like excess,,1.05,absent,,1.08,absent,"O1: Unknown comb [comb 0.9865 Hz +18.757, 39.4735]"
+L1,40.24966669900154,1,0.0,"1 Hz comb, +0.25 Hz",40.24967,2.7,stable sinusoid,,1.58,absent,,1.08,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 40.2495]"
+L1,40.875018550524196,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",40.87502,5.25,wandering frequency,,1.09,absent,,1.33,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 40.8744]"
+L1,42.82144994159439,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",42.82145,3.16,wandering frequency,,1.16,absent,,1.34,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 42.8208]"
+L1,44.79446309505134,1,0.0,O1: Unknown comb,44.79446,2.83,low-SNR noise-like excess,,1.12,absent,,0.96,absent,"O1: Unknown comb [comb 1.9464 Hz +21.4374, 44.7942]"
+L1,45.24954010207934,1,0.0,"1 Hz comb, +0.25 Hz",45.24954,3.1,wandering frequency,,1.27,absent,,1.15,absent,"O1: Unknown comb [comb 0.99997 Hz +18.2502, 45.2494]"
+L1,46.7275563953135,1,0.0,O1: Unknown comb,46.72756,2.93,low-SNR noise-like excess,,1.12,absent,,1.14,absent,"O1: Unknown comb [comb 1.9464 Hz +21.4374, 46.7406]"
+L1,48.299979347349506,3,0.04842091761503298,O1: Line in the weird comb,48.3,3.95,stable sinusoid,48.29999,4.45,stable sinusoid,48.29995,2.84,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 48.3000]"
+L1,48.687259639300784,1,0.0,O1: Unknown comb,48.68726,2.87,low-SNR noise-like excess,,1.09,absent,,1.15,absent,"O1: Unknown comb [comb 1.9464 Hz +21.4374, 48.6870]"
+L1,49.86298968807159,1,0.0,unidentified,,1.17,absent,49.86299,5.48,partially coherent,,1.49,absent,
+L1,50.13583869838767,1,0.0,unidentified,,1.01,absent,50.13584,5.46,partially coherent,,1.24,absent,
+L1,50.19297721670253,1,0.0,unidentified,,0.95,absent,50.19298,2.38,low-SNR noise-like excess,,1.57,absent,
+L1,50.631474988412045,1,0.0,O1: Unknown comb,50.63147,1.59,low-SNR noise-like excess,,1.14,absent,,1.05,absent,"O1: Unknown comb [comb 1.9464 Hz +21.4374, 50.6334]"
+L1,51.20001516973005,3,0.05442109461739619,O1: Line in the weird comb,51.2,2.1,stable sinusoid,51.19999,2.75,wandering frequency,51.20005,2.45,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 51.2000]"
+L1,52.60696008429323,1,0.0,O1: Unknown comb,52.60696,2.06,low-SNR noise-like excess,,1.0,absent,,1.45,absent,"O1: Unknown comb [comb 1.9464 Hz +21.4639, 52.6063]"
+L1,54.500050919126444,1,0.0,"1.9464 Hz comb, offset ~0.0 (21.41+n*1.9464)",54.50005,2.38,wandering frequency,,1.31,absent,,1.25,absent,"O1: Unknown comb [comb 1.9464 Hz +9.73203, 54.4992]"
+L1,58.46368442359956,1,0.0,unidentified,,1.38,absent,,4.19,absent,58.46368,2.48,low-SNR noise-like excess,
+L1,58.487969133253635,1,0.0,unidentified,,1.38,absent,58.48797,4.19,partially coherent,,2.48,absent,
+L1,58.77431006163862,1,0.0,unidentified,,1.57,absent,58.77431,4.59,stochastic / broadened,,2.74,absent,
+L1,58.79975188469704,1,0.0,unidentified,,1.57,absent,,4.59,absent,58.79975,2.74,low-SNR noise-like excess,
+L1,59.6758008952756,1,0.0,unidentified,,1.11,absent,59.6758,3.8,weak (unclassifiable),,1.56,absent,
+L1,59.80097642754335,1,0.0,mains n=1,59.80098,5.23,partially coherent,,26.59,absent,,5.3,absent,
+L1,59.82824074074074,1,0.0,mains n=1,,4.02,absent,,33.12,absent,59.82824,8.21,stochastic / broadened,
+L1,59.84035501061818,1,0.0,mains n=1,,2.27,absent,59.84036,33.12,stochastic / broadened,,8.21,absent,
+L1,59.924295831990904,1,0.0,mains n=1,,1.49,absent,,4.69,absent,59.9243,87.35,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 59.9270]"
+L1,59.98409328885658,1,0.0,mains n=1,59.98409,4.4,stochastic / broadened,,5.26,absent,,9.38,absent,"O1: Power mains [comb 60 Hz, 60.0000]"
+L1,59.99542226220481,1,0.0,mains n=1,,4.4,absent,,5.56,absent,59.99542,9.38,stochastic / broadened,"O1: Power mains [comb 60 Hz, 60.0000]"
+L1,60.13395389514603,1,0.0,mains n=1,,2.42,absent,60.13395,71.05,stochastic / broadened,,9.47,absent,
+L1,60.18182075024521,1,0.0,mains n=1,,5.9,absent,,33.64,absent,60.18182,11.56,stochastic / broadened,
+L1,60.21997094437904,1,0.0,mains n=1,60.21997,6.98,stochastic / broadened,,24.09,absent,,4.09,absent,
+L1,70.96518653010904,1,0.0,unidentified,,1.14,absent,70.96519,2.01,low-SNR noise-like excess,,1.14,absent,
+L1,71.18416050690142,1,0.0,unidentified,71.18416,2.75,low-SNR noise-like excess,,1.04,absent,,1.97,absent,
+L1,71.90914664381053,1,0.0,O1: Unknown comb,,1.54,absent,,1.13,absent,71.90915,174.44,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 71.9124]"
+L1,73.89999921695502,3,0.005215447274053986,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),73.9,44.33,stable sinusoid,73.9,55.06,stable sinusoid,73.9,46.32,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 73.9000]"
+L1,83.89403417593141,1,0.0,O1: Unknown comb,,1.14,absent,,0.98,absent,83.89403,28.51,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 83.8978]"
+L1,86.94009144467323,1,0.0,unidentified,,1.76,absent,86.94009,1.59,weak (unclassifiable),,1.64,absent,
+L1,87.04670281122367,1,0.0,unidentified,,1.77,absent,,1.31,absent,87.0467,1.69,weak (unclassifiable),
+L1,87.10737108130834,1,0.0,unidentified,87.10737,2.13,weak (unclassifiable),,1.59,absent,,1.49,absent,
+L1,87.30193504002497,1,0.0,unidentified,,1.5,absent,,1.41,absent,87.30194,1.75,low-SNR noise-like excess,
+L1,89.40403939251415,1,0.0,unidentified,,1.14,absent,89.40404,2.82,low-SNR noise-like excess,,1.82,absent,
+L1,89.72988280282789,1,0.0,unidentified,,1.13,absent,89.72988,2.77,low-SNR noise-like excess,,1.39,absent,
+L1,96.59999387069847,3,0.03690705486292245,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),96.6,3.83,stable sinusoid,96.60001,5.69,stable sinusoid,96.59997,4.58,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 96.6000]"
+L1,99.49991505760448,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),,1.33,absent,,1.41,absent,99.49992,2.58,"deterministic, modulated","O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 99.5000]"
+L1,107.86373099957025,1,0.0,O1: Unknown comb,,1.07,absent,,1.12,absent,107.86373,12.86,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 107.8686]"
+L1,119.84858167861377,1,0.0,mains n=2,,0.94,absent,,1.32,absent,119.84858,15.57,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 119.8539]"
+L1,122.20000040593187,3,0.022826435696288172,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),122.20001,9.13,stable sinusoid,122.19999,12.57,stable sinusoid,122.20001,19.08,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 122.2000]"
+L1,131.83343783036457,1,0.0,O1: Unknown comb,,0.94,absent,,1.08,absent,131.83344,3.61,"stable, slow drift","O1: Unknown comb [comb 11.9854 Hz, 131.8393]"
+L1,136.02077882089938,1,0.0,unidentified,,1.3,absent,136.02078,3.15,low-SNR noise-like excess,,1.38,absent,
+L1,136.2683172057223,1,0.0,unidentified,,1.23,absent,136.26832,3.56,low-SNR noise-like excess,,1.55,absent,
+L1,136.31019977876113,1,0.0,unidentified,,1.68,absent,136.3102,3.39,low-SNR noise-like excess,,1.25,absent,
+L1,144.9000329649785,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),,1.85,absent,144.90003,2.38,stable sinusoid,,1.71,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 144.9000]"
+L1,147.80002344816373,3,0.07241628401288835,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),147.8,5.26,stable sinusoid,147.8,6.98,stable sinusoid,147.80007,4.47,"stable, slow drift","O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 147.8000]"
+L1,155.80308747513658,1,0.0,O1: Unknown comb,,1.18,absent,,1.07,absent,155.80309,3.5,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 155.8101]"
+L1,167.7880212056007,1,0.0,O1: Unknown comb,,0.94,absent,,1.29,absent,167.78802,2.88,stable sinusoid,"O1: Unknown comb [comb 11.9854 Hz, 167.7955]"
+L1,170.5000097984027,3,0.02746471483305868,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),170.50002,15.9,stable sinusoid,170.49999,20.22,stable sinusoid,170.50002,18.42,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 170.5000]"
+L1,173.3999894634402,3,0.028821915663002073,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),173.39998,2.86,stable sinusoid,173.39998,4.18,stable sinusoid,173.40001,3.68,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 173.4000]"
+L1,179.82856091426882,1,0.0,mains n=3,,1.28,absent,179.82856,2.04,weak (unclassifiable),,1.32,absent,"O1: Power mains [comb 60 Hz, 180.0000]"
+L1,196.099999721039,3,0.007969248741801493,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),196.1,39.0,stable sinusoid,196.1,45.23,stable sinusoid,196.1,38.68,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 196.1000]"
+L1,218.79999292421653,3,0.033214964844319184,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),218.80001,3.56,stable sinusoid,218.79999,4.54,stable sinusoid,218.79998,4.12,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 218.8000]"
+L1,244.3999987350569,3,0.012832105653615145,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),244.4,22.79,stable sinusoid,244.4,25.31,stable sinusoid,244.39999,26.06,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 244.4000]"
+L1,266.6316127753676,1,0.0,unidentified,,1.13,absent,266.63161,8.85,stochastic / broadened,,0.97,absent,
+L1,266.66866422846465,1,0.0,unidentified,,1.04,absent,266.66866,8.67,stochastic / broadened,,1.15,absent,
+L1,266.8115277290286,1,0.0,unidentified,,1.19,absent,266.81153,4.93,stochastic / broadened,,1.33,absent,
+L1,266.87469074948643,1,0.0,unidentified,,0.96,absent,266.87469,5.95,low-SNR noise-like excess,,1.03,absent,
+L1,266.92141748601637,1,0.0,unidentified,,1.29,absent,266.92142,7.14,stochastic / broadened,,1.02,absent,
+L1,267.01237773817036,1,0.0,unidentified,,0.96,absent,267.01238,4.5,intermittent,,0.96,absent,
+L1,267.070571383501,1,0.0,unidentified,,1.09,absent,267.07057,3.35,intermittent,,1.3,absent,
+L1,306.04563075145364,3,1.4972848667866856,BS/other violin region 300-316 Hz,306.04487,3.5,wandering frequency,306.04566,5.2,wandering frequency,306.04636,8.7,wandering frequency,"O1: Beam splitter violin mode 1st harmonic region [single, 306.2000]"
+L1,306.2045422944514,3,1.7731347749645465,BS/other violin region 300-316 Hz,306.20338,288.57,stochastic / broadened,306.20516,300.9,stochastic / broadened,306.20509,386.26,partially coherent,"O1: Beam splitter violin mode 1st harmonic region [single, 306.2000]"
+L1,307.33530392154455,2,0.6535588337897025,BS/other violin region 300-316 Hz,,1.88,absent,307.33563,2.18,wandering frequency,307.33498,3.44,wandering frequency,"O1: Beam splitter violin mode 1st harmonic region [single, 307.3400]"
+L1,307.49641416410384,2,0.9956301878446538,BS/other violin region 300-316 Hz,,91.58,absent,307.49691,76.91,partially coherent,307.49592,35.99,partially coherent,"O1: Beam splitter violin mode 1st harmonic region [single, 307.5000]"
+L1,307.49886160579916,1,0.0,BS/other violin region 300-316 Hz,307.49886,91.58,partially coherent,,76.91,absent,,35.99,absent,"O1: Beam splitter violin mode 1st harmonic region [single, 307.5000]"
+L1,314.9305284074758,2,0.7743013476897431,BS/other violin region 300-316 Hz,,43.45,absent,314.93092,24.48,stochastic / broadened,314.93014,27.34,stochastic / broadened,"O1: Beam splitter violin mode 1st harmonic region [single, 315.1000]"
+L1,314.9336278119553,1,0.0,BS/other violin region 300-316 Hz,314.93363,43.45,stochastic / broadened,,24.48,absent,,27.34,absent,"O1: Beam splitter violin mode 1st harmonic region [single, 315.1000]"
+L1,315.06964926966083,1,0.0,BS/other violin region 300-316 Hz,,175.99,absent,,242.61,absent,315.06965,250.57,partially coherent,"O1: Beam splitter violin mode 1st harmonic region [single, 315.1000]"
+L1,315.07320795420867,2,0.4322175649917881,BS/other violin region 300-316 Hz,315.07342,175.99,stochastic / broadened,315.07299,242.61,stochastic / broadened,,250.57,absent,"O1: Beam splitter violin mode 1st harmonic region [single, 315.1000]"
+L1,315.1793651746023,1,0.0,BS/other violin region 300-316 Hz,315.17937,47.16,stochastic / broadened,,39.4,absent,,44.24,absent,"O1: Beam splitter violin mode 1st harmonic region [single, 315.1000]"
+L1,315.1816921941221,2,0.3597228960074972,BS/other violin region 300-316 Hz,,47.16,absent,315.18151,39.4,partially coherent,315.18187,44.24,partially coherent,"O1: Beam splitter violin mode 1st harmonic region [single, 315.1000]"
+L1,318.3000043475513,3,0.00643082375972881,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),318.3,26.9,stable sinusoid,318.30001,23.91,stable sinusoid,318.3,16.62,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 318.3000]"
+L1,330.9517387199168,1,0.0,unidentified,,1.13,absent,330.95174,3.07,low-SNR noise-like excess,,2.46,absent,
+L1,330.967885695351,1,0.0,unidentified,,1.13,absent,,3.07,absent,330.96789,2.46,low-SNR noise-like excess,
+L1,331.0064072905321,1,0.0,unidentified,,1.15,absent,,3.04,absent,331.00641,2.79,low-SNR noise-like excess,
+L1,331.0338118717824,1,0.0,unidentified,,1.18,absent,331.03381,3.4,low-SNR noise-like excess,,2.79,absent,
+L1,331.09671565604276,1,0.0,unidentified,,1.06,absent,331.09672,3.04,partially coherent,,1.76,absent,
+L1,331.16983677233685,1,0.0,unidentified,,1.19,absent,331.16984,5.61,partially coherent,,2.13,absent,
+L1,331.2311223757702,1,0.0,unidentified,,1.21,absent,331.23112,7.48,stochastic / broadened,,3.25,absent,
+L1,331.24945685619247,1,0.0,unidentified,,1.61,absent,,7.48,absent,331.24946,3.25,low-SNR noise-like excess,
+L1,331.29392690138513,1,0.0,calibration 331.3,,1.74,absent,331.29393,7.68,stochastic / broadened,,3.76,absent,"O1: Calibration line [single, 331.3000]"
+L1,331.3251193569683,1,0.0,unidentified,,1.58,absent,,6.77,absent,331.32512,3.95,stochastic / broadened,
+L1,331.36576107612694,1,0.0,unidentified,,1.58,absent,331.36576,7.79,stochastic / broadened,,3.12,absent,
+L1,331.4438665360515,1,0.0,unidentified,,1.09,absent,331.44387,6.21,partially coherent,,2.17,absent,
+L1,331.4922690299021,1,0.0,unidentified,,1.05,absent,331.49227,3.43,partially coherent,,1.74,absent,
+L1,331.5767035661309,1,0.0,unidentified,,0.97,absent,331.5767,3.14,low-SNR noise-like excess,,1.6,absent,
+L1,331.62659062829255,1,0.0,unidentified,,1.01,absent,,2.38,absent,331.62659,1.72,low-SNR noise-like excess,
+L1,331.6289512588614,1,0.0,unidentified,,1.01,absent,331.62895,2.38,low-SNR noise-like excess,,1.98,absent,
+L1,392.19998979866574,3,0.0121411461009302,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),392.19999,15.89,stable sinusoid,392.2,14.9,stable sinusoid,392.19998,12.45,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 392.2000]"
+L1,440.4999932132132,3,0.023065638117714116,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),440.5,5.76,stable sinusoid,440.5,5.92,stable sinusoid,440.49998,5.05,wandering frequency,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 440.5000]"
+L1,463.1999949242489,2,0.010081014352181228,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),463.2,2.25,wandering frequency,463.19999,2.32,stable sinusoid,,2.06,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 463.2000]"
+L1,466.10001118610967,3,0.08359030300653103,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),466.09997,3.79,stable sinusoid,466.10001,3.66,stable sinusoid,466.10005,2.72,"deterministic, modulated","O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 466.1000]"
+L1,498.90378624894896,1,0.0,violin (quad),,1.04,absent,,1.59,absent,498.90379,3.39,weak (unclassifiable),"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.0172553198975,1,0.0,violin (quad),,1.52,absent,499.01726,2.05,weak (unclassifiable),,4.67,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.2216711134561,1,0.0,violin (quad),499.22167,5.92,stochastic / broadened,,37.55,absent,,54.35,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.2463752324848,1,0.0,violin (quad),,5.42,absent,,71.26,absent,499.24638,63.44,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.32741709356713,1,0.0,violin (quad),,6.24,absent,499.32742,98.26,stochastic / broadened,,43.86,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.3437719215612,1,0.0,violin (quad),499.34377,6.24,partially coherent,,98.26,absent,,43.86,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.40914042681044,1,0.0,violin (quad),,8.22,absent,499.40914,96.14,stochastic / broadened,,55.57,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.4369560702002,1,0.0,violin (quad),,11.26,absent,,162.52,absent,499.43696,62.69,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.45051736834705,1,0.0,violin (quad),499.45052,11.26,stochastic / broadened,,190.43,absent,,62.69,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.4580328882327,1,0.0,violin (quad),,11.26,absent,499.45803,190.43,stochastic / broadened,,62.69,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.6013971870839,3,0.764668331669327,violin (quad),499.60106,8308166.0,stable sinusoid,499.60131,2933063.09,stable sinusoid,499.60182,2548001.31,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.67219137794524,3,0.7680999949002398,violin (quad),499.67185,61229.76,stable sinusoid,499.6721,5957.41,"deterministic, modulated",499.67262,797024.89,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.7401224973935,1,0.0,violin (quad),,15.37,absent,499.74012,182.17,stochastic / broadened,,85.37,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.8093762364539,1,0.0,violin (quad),499.80938,15.91,stochastic / broadened,,104.2,absent,,44.74,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.83725386857094,1,0.0,violin (quad),,12.38,absent,,58.52,absent,499.83725,50.05,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.87524541562914,1,0.0,violin (quad),,7.84,absent,499.87525,77.68,stochastic / broadened,,28.3,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.92841662554866,1,0.0,violin (quad),,5.63,absent,499.92842,51.71,stochastic / broadened,,39.76,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.9388568781689,1,0.0,violin (quad),,5.41,absent,,51.71,absent,499.93886,39.76,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,499.98046741811265,1,0.0,violin (quad),499.98047,6.1,stochastic / broadened,,25.39,absent,,29.89,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,500.1215625133465,1,0.0,violin (quad),,1.72,absent,500.12156,2.84,low-SNR noise-like excess,,5.6,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,500.1465482889777,1,0.0,violin (quad),,1.72,absent,,2.84,absent,500.14655,5.6,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,500.2300012995048,1,0.0,violin (quad),,0.99,absent,,1.39,absent,500.23,2.69,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.1190406913402,1,0.0,violin (quad),,1.03,absent,,1.06,absent,502.11904,4.72,partially coherent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.57938532457626,1,0.0,violin (quad),,1.44,absent,,3.78,absent,502.57939,4.31,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.7179829594153,1,0.0,violin (quad),502.71798,4.43,low-SNR noise-like excess,,51.58,absent,,18.19,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.7551011169477,1,0.0,violin (quad),,3.99,absent,,98.63,absent,502.7551,25.62,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.7846303710436,1,0.0,violin (quad),,4.26,absent,502.78463,116.54,stochastic / broadened,,28.07,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.7911535903971,1,0.0,violin (quad),,4.26,absent,,116.54,absent,502.79115,28.07,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.8318660647075,1,0.0,violin (quad),,6.54,absent,502.83187,133.54,stochastic / broadened,,20.04,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.8532305944434,1,0.0,violin (quad),,8.97,absent,,107.54,absent,502.85323,19.43,weak (unclassifiable),"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.88039423715094,1,0.0,violin (quad),502.88039,9.12,low-SNR noise-like excess,,109.27,absent,,19.43,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.91227421805525,1,0.0,violin (quad),,9.12,absent,502.91227,159.1,stochastic / broadened,,16.24,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,502.9713387232734,1,0.0,violin (quad),,8.96,absent,502.97134,273.69,stochastic / broadened,,49.24,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.10565219099186,3,0.4657858909808965,violin (quad),503.10536,7785695.27,stable sinusoid,503.10576,5434170.95,stable sinusoid,503.10583,1539759.15,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.18079101160777,1,0.0,violin (quad),,106.45,absent,,352.49,absent,503.18079,8803.81,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.2402168110983,1,0.0,violin (quad),,10.4,absent,503.24022,291.7,stochastic / broadened,,275.27,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.25328294754524,1,0.0,violin (quad),,8.28,absent,,291.7,absent,503.25328,275.27,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.2991683953052,1,0.0,violin (quad),,7.13,absent,503.29917,153.58,stochastic / broadened,,212.31,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.3183574035929,1,0.0,violin (quad),503.31836,8.11,low-SNR noise-like excess,,153.58,absent,,243.31,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.35078254004947,1,0.0,violin (quad),,8.11,absent,,73.03,absent,503.35078,347.92,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.379679073564,1,0.0,violin (quad),,5.67,absent,503.37968,99.2,stochastic / broadened,,278.54,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.45424695314733,1,0.0,violin (quad),,3.99,absent,,76.88,absent,503.45425,20.73,weak (unclassifiable),"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.48535416181204,1,0.0,violin (quad),503.48535,5.94,low-SNR noise-like excess,,41.12,absent,,17.96,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.56304185281,1,0.0,violin (quad),,2.89,absent,,7.83,absent,503.56304,5.14,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.6258688076756,1,0.0,violin (quad),,1.48,absent,503.62587,3.96,weak (unclassifiable),,2.55,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.66157407407405,1,0.0,violin (quad),,1.25,absent,,2.86,absent,503.66157,2.79,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,503.6898002528025,1,0.0,violin (quad),,1.38,absent,503.6898,2.6,low-SNR noise-like excess,,2.22,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,504.2635289623054,1,0.0,violin (quad),,1.26,absent,,1.08,absent,504.26353,5.09,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,504.39583851286204,1,0.0,violin (quad),,0.9,absent,,1.06,absent,504.39584,4.17,wandering frequency,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,508.1471346234768,1,0.0,violin (quad),,1.14,absent,,1.43,absent,508.14713,3.63,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,508.1953285478632,1,0.0,violin (quad),,1.05,absent,,1.0,absent,508.19533,3.87,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,508.260437998805,1,0.0,violin (quad),,1.12,absent,,1.68,absent,508.26044,3.57,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,508.4251324559835,3,0.16337228970542128,violin (quad),508.42506,624895.99,stable sinusoid,508.42511,17789.16,stable sinusoid,508.42523,67325.39,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,508.5172198886921,3,0.169068542675177,violin (quad),508.51715,3268.17,stable sinusoid,508.51719,65.71,stable sinusoid,508.51732,69104.84,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,508.76221537240315,1,0.0,violin (quad),508.76222,2.24,weak (unclassifiable),,0.63,absent,,1.05,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,508.9760545879346,3,0.18619953590359728,violin (quad),508.97608,984830.1,stable sinusoid,508.97614,3443.14,stable sinusoid,508.97595,4109.99,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,509.06514623832027,2,0.13200635760313162,violin (quad),509.06521,1967.16,stable sinusoid,,1.45,absent,509.06508,15.35,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,509.1158729245903,1,0.0,violin (quad),,4.15,absent,509.11587,2.67,stochastic / broadened,,0.2,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,509.1817259106796,1,0.0,violin (quad),,1.5,absent,509.18173,2.69,low-SNR noise-like excess,,0.3,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,509.31684520839525,1,0.0,violin (quad),,1.84,absent,509.31685,3.86,low-SNR noise-like excess,,0.16,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,509.45551899413454,3,0.17495945314749406,violin (quad),509.45543,1332854.29,stable sinusoid,509.4556,77272.61,stable sinusoid,509.45553,1972.78,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,509.5408046839203,2,0.09909065028068653,violin (quad),509.54076,2102.22,stable sinusoid,,6.64,absent,509.54085,299.16,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,509.5943675783937,1,0.0,violin (quad),,2.78,absent,509.59437,2.99,low-SNR noise-like excess,,0.27,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,510.0794052812059,1,0.0,violin (quad),,1.28,absent,510.07941,2.28,low-SNR noise-like excess,,1.15,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,510.21370856378934,3,0.14406351783691207,violin (quad),510.21364,751250.2,stable sinusoid,510.21378,40812.16,stable sinusoid,510.21371,78536.49,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,510.2878020391786,2,0.06977707414534962,violin (quad),510.28777,36601.69,stable sinusoid,,12.05,absent,510.28784,3728.18,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,510.348223714269,1,0.0,violin (quad),,21.4,absent,510.34822,2.54,low-SNR noise-like excess,,3.02,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,510.56449278084665,1,0.0,violin (quad),,0.7,absent,,0.82,absent,510.56449,3.09,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,510.69860363016693,1,0.0,violin (quad),,0.59,absent,,0.24,absent,510.6986,6.27,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,510.8435152277994,1,0.0,violin (quad),,1.21,absent,,0.33,absent,510.84352,5.14,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,510.9464717484029,3,0.3176754502760559,violin (quad),510.94632,120098.75,stable sinusoid,510.94646,6783.53,stable sinusoid,510.94664,10510.2,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.02048759771674,3,0.3128090982613685,violin (quad),511.02034,508209.24,stable sinusoid,511.02047,11.71,stable sinusoid,511.02065,349040.61,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.15725178065185,1,0.0,violin (quad),,1.03,absent,,3.67,absent,511.15725,7.61,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.19635416666665,1,0.0,violin (quad),,0.78,absent,511.19635,4.36,stochastic / broadened,,6.69,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.2435615167272,1,0.0,violin (quad),,0.92,absent,511.24356,4.8,stochastic / broadened,,4.0,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.323974103697,1,0.0,violin (quad),,0.74,absent,511.32397,5.02,stochastic / broadened,,3.49,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.37606040867115,1,0.0,violin (quad),,0.62,absent,,10.19,absent,511.37606,3.78,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.3830568568172,1,0.0,violin (quad),,0.67,absent,511.38306,10.19,stochastic / broadened,,3.78,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.51745008792614,3,0.26553980137578037,violin (quad),511.51731,250769.26,stable sinusoid,511.51746,269074.58,stable sinusoid,511.51758,79809.84,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.6518844991327,1,0.0,violin (quad),,0.39,absent,511.65188,18.18,stochastic / broadened,,1.16,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.7108557789951,1,0.0,violin (quad),,0.34,absent,511.71086,9.47,stochastic / broadened,,1.18,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.79137393104645,1,0.0,violin (quad),,0.38,absent,511.79137,7.58,stochastic / broadened,,0.71,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,511.8385733299414,1,0.0,violin (quad),,0.49,absent,511.83857,5.71,stochastic / broadened,,1.0,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,512.9494554972822,1,0.0,violin (quad),,1.44,absent,512.94946,3.93,stochastic / broadened,,1.39,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,513.0093484553784,1,0.0,violin (quad),513.00935,2.23,low-SNR noise-like excess,,5.35,absent,,1.4,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,513.1279467723836,3,0.6257895184944573,violin (quad),513.12762,488825.71,stable sinusoid,513.12797,15344.52,stable sinusoid,513.12825,14724.13,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,513.2209033901094,1,0.0,violin (quad),,1299667.49,absent,,160436.26,absent,513.2209,61378.19,partially coherent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,513.2321987951077,2,0.26882265683525475,violin (quad),513.23233,1299667.49,stable sinusoid,513.23206,160436.26,stable sinusoid,,61378.19,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,513.3301063602306,3,0.2608053272297184,violin (quad),513.33025,468.61,stable sinusoid,513.32999,18.65,partially coherent,513.33009,9778.85,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,513.4413548169557,1,0.0,violin (quad),,1.2,absent,513.44135,5.04,stochastic / broadened,,1.0,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,513.5060124085237,1,0.0,violin (quad),,1.33,absent,513.50601,3.47,stochastic / broadened,,1.01,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,513.553172751791,1,0.0,violin (quad),,1.06,absent,513.55317,2.66,stochastic / broadened,,1.17,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,514.9724599053302,1,0.0,violin (quad),,1.21,absent,,1.01,absent,514.97246,3.48,intermittent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.0970224609794,1,0.0,violin (quad),,1.87,absent,515.09702,5.38,stochastic / broadened,,7.87,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.1171296296296,1,0.0,violin (quad),,2.05,absent,,5.38,absent,515.11713,9.71,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.1235621968009,1,0.0,violin (quad),515.12356,2.05,low-SNR noise-like excess,,4.24,absent,,9.71,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.2035184092064,2,0.9287650129863323,violin (quad),515.20305,2.17,low-SNR noise-like excess,,8.71,absent,515.20398,8.33,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.2275922514578,1,0.0,violin (quad),,2.56,absent,515.22759,11.91,stochastic / broadened,,10.09,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.344483708081,2,0.2840106726580416,violin (quad),515.34463,856440.56,partially coherent,,138235.53,absent,515.34434,138256.09,partially coherent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.3709172687303,1,0.0,violin (quad),,529505.32,absent,515.37092,262404.47,stable sinusoid,,90971.48,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.4391030832662,3,0.3314987991416274,violin (quad),515.43927,82061.7,stable sinusoid,515.43894,551.98,partially coherent,515.4391,686023.83,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.545689002072,3,0.47921562406827434,violin (quad),515.54542,182960.13,stable sinusoid,515.54575,25420.36,stable sinusoid,515.5459,55921.29,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.6224184389652,3,0.45897945460637857,violin (quad),515.62215,1154.28,stable sinusoid,515.62249,143.82,partially coherent,515.62261,10975.93,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.6815777565723,1,0.0,violin (quad),515.68158,7.67,low-SNR noise-like excess,,13.21,absent,,11.59,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.7150413313952,1,0.0,violin (quad),,7.76,absent,,10.59,absent,515.71504,11.59,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.7945411577804,1,0.0,violin (quad),,91.49,absent,,7.84,absent,515.79454,15.75,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.8617888736011,3,0.10773991800760996,violin (quad),515.86178,2303634.97,stable sinusoid,515.86185,30653.69,stable sinusoid,515.86174,40953.53,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,515.9449959634236,3,1.0343203134652867,violin (quad),515.94435,11556583.53,partially coherent,515.94525,99938.74,partially coherent,515.94539,154794.79,"deterministic, modulated","O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.0127288223969,3,0.31234544542257936,violin (quad),516.01259,74963.72,stable sinusoid,516.01269,298.8,stable sinusoid,516.0129,7938.39,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.06852597557,1,0.0,violin (quad),,53.17,absent,516.06853,5.8,low-SNR noise-like excess,,8.15,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.114585877638,1,0.0,violin (quad),,8.47,absent,,3.83,absent,516.11459,4.81,stochastic / broadened,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.1375301001752,1,0.0,violin (quad),,8.46,absent,516.13753,2.96,stochastic / broadened,,3.76,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.1726011201971,1,0.0,violin (quad),516.1726,8.6,stochastic / broadened,,2.44,absent,,2.64,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.1800189520291,1,0.0,violin (quad),,8.6,absent,,2.2,absent,516.18002,2.64,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.2218271319199,1,0.0,violin (quad),,8.09,absent,516.22183,3.49,stochastic / broadened,,2.01,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.2823755932084,1,0.0,violin (quad),,5.81,absent,,2.07,absent,516.28238,2.4,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.3853494229469,1,0.0,violin (quad),516.38535,3.94,stochastic / broadened,,0.39,absent,,0.86,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.7723473126822,1,0.0,violin (quad),,1.2,absent,516.77235,3.58,low-SNR noise-like excess,,1.71,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.8410257499218,1,0.0,violin (quad),,1.53,absent,516.84103,6.55,stochastic / broadened,,1.91,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.9069388637191,3,0.2565768629665399,violin (quad),516.90709,108730.28,stable sinusoid,516.90683,73341.3,stable sinusoid,516.9069,95255.63,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,516.9763423907413,3,0.28609064383999794,violin (quad),516.9765,130.2,stable sinusoid,516.97621,12.73,stochastic / broadened,516.97632,45.9,stable sinusoid,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,517.0426380291915,2,0.6245186610840392,violin (quad),,1.13,absent,517.04295,4.22,stochastic / broadened,517.04233,2.6,low-SNR noise-like excess,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,517.0990675866866,1,0.0,violin (quad),,1.04,absent,517.09907,3.05,stochastic / broadened,,2.51,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,517.1807565044803,1,0.0,violin (quad),,1.1,absent,517.18076,4.52,stochastic / broadened,,0.95,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,517.2339801756942,1,0.0,violin (quad),,1.0,absent,517.23398,3.45,stochastic / broadened,,1.42,absent,"O1: Quad violin mode 1st harmonic region [single, 508.5000]"
+L1,562.6999923752942,3,0.028233627517693094,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),562.7,16.51,stable sinusoid,562.7,18.66,stable sinusoid,562.69998,16.43,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 562.7000]"
+L1,610.999992039032,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),610.99999,2.36,wandering frequency,,1.44,absent,,1.39,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 611.0000]"
+L1,612.4421758813608,1,0.0,O1: Beam splitter violin mode 1st harmonic region,612.44218,21.42,stochastic / broadened,,22.24,absent,,18.39,absent,"O1: Beam splitter violin mode 1st harmonic region [single, 612.5000]"
+L1,612.4467162191465,1,0.0,O1: Beam splitter violin mode 1st harmonic region,,21.42,absent,612.44672,22.24,stochastic / broadened,,18.39,absent,"O1: Beam splitter violin mode 1st harmonic region [single, 612.5000]"
+L1,612.4491213702756,1,0.0,O1: Beam splitter violin mode 1st harmonic region,,21.42,absent,,22.24,absent,612.44912,18.39,stochastic / broadened,"O1: Beam splitter violin mode 1st harmonic region [single, 612.5000]"
+L1,615.0281182960503,2,0.7635329951654057,O1: Beam splitter violin mode 2nd harmonic region,,7.15,absent,615.0285,6.56,wandering frequency,615.02774,3.62,low-SNR noise-like excess,"O1: Beam splitter violin mode 2nd harmonic region [single, 615.0300]"
+L1,615.0331125250391,1,0.0,O1: Beam splitter violin mode 2nd harmonic region,615.03311,7.15,stochastic / broadened,,6.56,absent,,3.62,absent,"O1: Beam splitter violin mode 2nd harmonic region [single, 615.0300]"
+L1,629.9006492013337,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),629.90065,2.07,low-SNR noise-like excess,,1.93,absent,,2.11,absent,"O1: Beam splitter violin mode 2nd harmonic region [single, 629.8900]"
+L1,630.169811527849,1,0.0,O1: Beam splitter violin mode 2nd harmonic region,,11.83,absent,630.16981,9.39,stochastic / broadened,,7.34,absent,"O1: Beam splitter violin mode 2nd harmonic region [single, 630.1700]"
+L1,630.1727309508253,1,0.0,O1: Beam splitter violin mode 2nd harmonic region,,11.83,absent,,9.39,absent,630.17273,7.34,stochastic / broadened,"O1: Beam splitter violin mode 2nd harmonic region [single, 630.1700]"
+L1,630.1773616592632,1,0.0,O1: Beam splitter violin mode 2nd harmonic region,630.17736,11.83,stochastic / broadened,,9.39,absent,,7.34,absent,"O1: Beam splitter violin mode 2nd harmonic region [single, 630.1700]"
+L1,630.3875315726096,1,0.0,O1: Beam splitter violin mode 2nd harmonic region,630.38753,5.14,wandering frequency,,6.33,absent,,5.21,absent,"O1: Beam splitter violin mode 2nd harmonic region [single, 630.3900]"
+L1,630.3901897472915,2,0.5314658070574296,O1: Beam splitter violin mode 2nd harmonic region,,5.14,absent,630.39046,6.33,partially coherent,630.38992,5.21,wandering frequency,"O1: Beam splitter violin mode 2nd harmonic region [single, 630.3900]"
+L1,636.5999990737445,3,0.0039639171518501826,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),636.6,17.23,stable sinusoid,636.6,19.61,stable sinusoid,636.6,19.35,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 636.6000]"
+L1,662.2000108582756,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),,1.83,absent,662.20001,2.03,stable sinusoid,,1.64,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 662.2000]"
+L1,684.900019123359,3,0.029900754043410416,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),684.9,2.36,"deterministic, modulated",684.90002,3.01,stable sinusoid,684.90003,3.53,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 684.9000]"
+L1,710.5000032603376,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),,1.85,absent,710.5,2.33,"deterministic, modulated",,2.33,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 710.5000]"
+L1,736.0999812902246,2,0.023070742258823884,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),736.09999,2.06,stable sinusoid,736.09997,2.35,stable sinusoid,,2.21,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 736.1000]"
+L1,784.4000075484191,3,0.01392946649048099,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),784.40001,5.38,stable sinusoid,784.40002,6.08,stable sinusoid,784.4,4.21,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 784.4000]"
+L1,832.7000068498529,3,0.032683477570571995,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),832.70002,2.72,stable sinusoid,832.70001,2.7,"deterministic, modulated",832.69999,2.78,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 832.7000]"
+L1,855.3999730054682,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),855.39997,2.02,stable sinusoid,,1.79,absent,,1.69,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 855.4000]"
+L1,858.2999998808234,2,0.016964110955086653,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),858.30001,2.23,stable sinusoid,858.29999,2.36,stable sinusoid,,2.18,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 858.3000]"
+L1,880.9999983331027,3,0.029546948326242273,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),881.0,9.28,stable sinusoid,880.99998,8.67,stable sinusoid,881.00001,9.19,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 881.0000]"
+L1,906.6000089240584,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),906.60001,2.26,wandering frequency,,1.47,absent,,1.35,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 906.6000]"
+L1,918.7557401662486,1,0.0,O1: Beam splitter violin mode 3rd harmonic region,918.75574,2.3,low-SNR noise-like excess,,2.65,absent,,3.14,absent,"O1: Beam splitter violin mode 3rd harmonic region [single, 918.7600]"
+L1,918.7627109934392,2,1.101093256806962,O1: Beam splitter violin mode 3rd harmonic region,,2.3,absent,918.76326,2.65,low-SNR noise-like excess,918.76216,3.14,low-SNR noise-like excess,"O1: Beam splitter violin mode 3rd harmonic region [single, 918.7600]"
+L1,929.3000028717205,3,0.026740910470834933,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),929.3,3.38,stable sinusoid,929.30002,4.03,stable sinusoid,929.29999,3.18,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 929.3000]"
+L1,945.3539011729384,1,0.0,O1: Beam splitter violin mode 3rd harmonic region,,1.82,absent,945.3539,2.05,low-SNR noise-like excess,,1.85,absent,"O1: Beam splitter violin mode 3rd harmonic region [single, 945.3500]"
+L1,954.9000092200575,3,0.023197265591079486,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),954.9,6.98,stable sinusoid,954.9,6.94,stable sinusoid,954.90002,7.33,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 954.9000]"
+L1,991.624554188062,3,1.5798583990545012,violin (quad),991.62386,89515.74,stable sinusoid,991.62436,15341.11,stable sinusoid,991.62544,20991.41,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 991.6250]"
+L1,991.6902038788328,1,0.0,violin (quad),,2.07,absent,991.6902,2.58,low-SNR noise-like excess,,1.85,absent,"O1: Quad violin mode 2nd harmonic region [single, 991.6250]"
+L1,991.7864836130784,3,1.5480230482580737,violin (quad),991.7858,11.04,stable sinusoid,991.7863,236.02,stable sinusoid,991.78735,204.4,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 991.6250]"
+L1,998.6876649128491,3,0.9214787315841022,violin (quad),998.6871,2822.17,stable sinusoid,998.68786,1851.92,"stable, slow drift",998.68803,19803.43,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 998.6900]"
+L1,1010.5864777326926,1,0.0,violin (quad),,1.08,absent,1010.58648,6.87,intermittent,,4.04,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1010.5965920791575,1,0.0,violin (quad),,1.08,absent,,6.87,absent,1010.59659,4.04,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1010.6309400376247,1,0.0,violin (quad),,1.18,absent,1010.63094,8.0,stochastic / broadened,,3.58,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1010.6789512718364,1,0.0,violin (quad),,1.55,absent,,5.98,absent,1010.67895,3.17,low-SNR noise-like excess,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1010.736574074074,1,0.0,violin (quad),,1.85,absent,,8.28,absent,1010.73657,5.02,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1010.7747104447574,1,0.0,violin (quad),,2.2,absent,1010.77471,14.57,stochastic / broadened,,4.88,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1010.7822324686346,1,0.0,violin (quad),1010.78223,2.2,weak (unclassifiable),,14.57,absent,,4.88,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1010.9136354149067,3,0.37339913524192525,violin (quad),1010.91347,537032.3,partially coherent,1010.91359,216648.53,partially coherent,1010.91385,134954.13,partially coherent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1011.0411728934664,1,0.0,violin (quad),,2.12,absent,1011.04117,14.91,stochastic / broadened,,5.94,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1011.0784456665576,1,0.0,violin (quad),,1.89,absent,,10.23,absent,1011.07845,6.09,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1011.1056966722222,1,0.0,violin (quad),,2.24,absent,1011.1057,10.23,stochastic / broadened,,5.14,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1011.1507203269804,1,0.0,violin (quad),,67.79,absent,,10.8,absent,1011.15072,100.71,partially coherent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1011.1535541279991,2,0.3785729105629798,violin (quad),1011.15336,67.79,stable sinusoid,1011.15374,10.8,stochastic / broadened,,100.71,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1011.2268008955746,1,0.0,violin (quad),,1.33,absent,,5.54,absent,1011.2268,3.72,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1011.2888888888889,1,0.0,violin (quad),,1.11,absent,,4.58,absent,1011.28889,4.07,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1011.9108900160697,1,0.0,violin (quad),1011.91089,3.12,weak (unclassifiable),,1.03,absent,,1.81,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1011.9000]"
+L1,1012.0234388529366,1,0.0,violin (quad),1012.02344,5.69,low-SNR noise-like excess,,1.04,absent,,1.05,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1012.2482580323008,3,0.3664819945470299,violin (quad),1012.24829,4219000.87,stable sinusoid,1012.24843,6463.19,stable sinusoid,1012.24806,58781.22,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1012.4656850841825,2,0.14581354923848266,violin (quad),1012.46561,33.65,stable sinusoid,1012.46576,16.57,stable sinusoid,,2.3,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1012.627725066476,1,0.0,violin (quad),1012.62773,2.9,low-SNR noise-like excess,,1.03,absent,,1.55,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1014.3491954598775,1,0.0,violin (quad),1014.3492,2.76,low-SNR noise-like excess,,1.51,absent,,1.1,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1014.3803828521044,1,0.0,violin (quad),,2.4,absent,1014.38038,2.11,low-SNR noise-like excess,,1.24,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1014.4689864269346,1,0.0,violin (quad),1014.46899,3.95,weak (unclassifiable),,1.88,absent,,0.92,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1014.5146645876648,1,0.0,violin (quad),1014.51466,4.87,stochastic / broadened,,2.12,absent,,1.0,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1014.5423665305033,1,0.0,violin (quad),,3.79,absent,1014.54237,2.29,low-SNR noise-like excess,,1.01,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1014.6232450974784,1,0.0,violin (quad),,13.96,absent,1014.62325,4.23,wandering frequency,,1.46,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1014.7288433535674,3,0.6770278230305848,violin (quad),1014.72853,2492403.13,stable sinusoid,1014.7288,35486.53,stable sinusoid,1014.7292,20287.93,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1014.9188128618356,3,0.6826453358144136,violin (quad),1014.91849,455.79,stable sinusoid,1014.91877,176.66,stable sinusoid,1014.91917,21.22,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1015.1079195408032,1,0.0,violin (quad),1015.10792,2.74,low-SNR noise-like excess,,1.0,absent,,1.27,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1015.9224675076348,1,0.0,violin (quad),,0.97,absent,,7.44,absent,1015.92247,6.49,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1015.9456721546201,1,0.0,violin (quad),,0.9,absent,1015.94567,7.44,stochastic / broadened,,5.79,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1015.9903564650867,1,0.0,violin (quad),,0.85,absent,1015.99036,7.98,stochastic / broadened,,5.18,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.0342482455023,1,0.0,violin (quad),,0.86,absent,,5.87,absent,1016.03425,5.08,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.0777652105911,1,0.0,violin (quad),,0.77,absent,,10.22,absent,1016.07777,3.45,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.0807040463204,1,0.0,violin (quad),,0.77,absent,1016.0807,10.22,stochastic / broadened,,3.45,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.1385286507115,1,0.0,violin (quad),,0.63,absent,1016.13853,12.8,stochastic / broadened,,4.96,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.1443807405568,1,0.0,violin (quad),,0.63,absent,,12.8,absent,1016.14438,4.96,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.2729053781756,3,0.5863778166030897,violin (quad),1016.27261,7217.65,stable sinusoid,1016.27292,171540.9,stable sinusoid,1016.27319,219089.52,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.4073843911968,1,0.0,violin (quad),,4.75,absent,1016.40738,9.96,stochastic / broadened,,4.27,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.4114471283583,2,0.6413623151502179,violin (quad),1016.41113,4.75,stable sinusoid,,9.96,absent,1016.41177,4.27,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.4651506286605,1,0.0,violin (quad),,0.68,absent,1016.46515,5.61,stochastic / broadened,,2.9,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.5027663306009,1,0.0,violin (quad),,0.74,absent,,4.06,absent,1016.50277,3.05,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.5468188585601,1,0.0,violin (quad),,0.71,absent,1016.54682,3.51,stochastic / broadened,,2.62,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1016.6239038592078,1,0.0,violin (quad),,0.81,absent,,2.66,absent,1016.6239,3.95,stochastic / broadened,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.4419917807438,1,0.0,violin (quad),1017.44199,2.37,low-SNR noise-like excess,,4.23,absent,,1.58,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.4913594423623,1,0.0,violin (quad),,2.15,absent,1017.49136,7.44,stochastic / broadened,,1.71,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.5299343118451,1,0.0,violin (quad),,2.5,absent,1017.52993,7.45,stochastic / broadened,,1.02,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.5871834338554,1,0.0,violin (quad),1017.58718,3.47,wandering frequency,,9.99,absent,,0.98,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.6190123937578,1,0.0,violin (quad),,2.91,absent,1017.61901,9.99,stochastic / broadened,,1.01,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.6781036079709,1,0.0,violin (quad),,2.76,absent,1017.6781,15.47,stochastic / broadened,,1.09,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.7579038771328,1,0.0,violin (quad),,39.96,absent,1017.7579,18.93,wandering frequency,,1.89,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.8123414993421,3,0.3304485773014676,violin (quad),1017.81216,2460773.42,stable sinusoid,1017.81249,336760.45,stable sinusoid,1017.81237,35924.01,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.8783392329352,1,0.0,violin (quad),,13.0,absent,1017.87834,20.44,stochastic / broadened,,1.36,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1017.9469173952349,1,0.0,violin (quad),,3.09,absent,1017.94692,26.69,stochastic / broadened,,1.22,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1018.0055737222573,3,0.3295800545402017,violin (quad),1018.00539,544.18,stable sinusoid,1018.00572,90.59,partially coherent,1018.00561,19.25,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1018.0864291922155,1,0.0,violin (quad),,2.0,absent,1018.08643,14.23,stochastic / broadened,,1.5,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1018.1416467799514,1,0.0,violin (quad),,2.52,absent,1018.14165,12.87,stochastic / broadened,,1.44,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1018.2582170504207,3,1.3077883658070277,violin (quad),1018.25756,83215.35,stable sinusoid,1018.25823,31999.01,stable sinusoid,1018.25886,3615.51,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1018.4023215244213,1,0.0,violin (quad),,1.23,absent,1018.40232,3.89,partially coherent,,1.05,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1018.4724600838447,1,0.0,violin (quad),,1.08,absent,1018.47246,2.44,low-SNR noise-like excess,,1.08,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1018.540854275657,1,0.0,violin (quad),,1.24,absent,1018.54085,2.45,low-SNR noise-like excess,,0.83,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1019.6693780519428,1,0.0,violin (quad),,0.8,absent,1019.66938,3.21,stable sinusoid,,1.34,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1020.5991230768885,3,0.5232911967141263,violin (quad),1020.59937,158747.87,stable sinusoid,1020.59885,15053.73,stable sinusoid,1020.59915,12263.71,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1020.8282406642351,3,0.5191612879116292,violin (quad),1020.8285,11.23,stable sinusoid,1020.82798,11.95,stable sinusoid,1020.82824,3.79,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1020.9730624173045,1,0.0,violin (quad),,1.28,absent,1020.97306,7.31,stable sinusoid,,1.35,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1021.7312452507057,1,0.0,violin (quad),,1.08,absent,1021.73125,6.07,stable sinusoid,,1.38,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1022.0076737651922,3,0.6566399829353031,violin (quad),1022.00799,19884.48,stable sinusoid,1022.00733,5528.17,stable sinusoid,1022.0077,1092.17,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1022.1641326004351,2,0.6582131740060504,violin (quad),1022.16446,122.91,stable sinusoid,1022.1638,8.54,stable sinusoid,,1.04,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1022.4639080362408,1,0.0,violin (quad),,0.86,absent,1022.46391,2.86,low-SNR noise-like excess,,1.08,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1022.5237576292303,1,0.0,violin (quad),,1.0,absent,1022.52376,2.15,low-SNR noise-like excess,,1.46,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1022.663362232607,1,0.0,violin (quad),,0.97,absent,1022.66336,3.5,stochastic / broadened,,0.88,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1022.7980336169368,3,0.655215584401958,violin (quad),1022.79841,32797.24,stable sinusoid,1022.79776,59667.39,stable sinusoid,1022.79793,8224.14,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1022.9323302282174,1,0.0,violin (quad),,1.04,absent,1022.93233,5.59,stochastic / broadened,,1.21,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1023.0508129461514,3,0.9942638685060956,violin (quad),1023.05025,202038.97,stable sinusoid,1023.05094,7541.65,stable sinusoid,1023.05125,4415.23,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1023.2322968004014,3,0.9854226276502231,violin (quad),1023.23174,11.67,stable sinusoid,1023.23242,214.72,stable sinusoid,1023.23273,52.45,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.2978089907135,1,0.0,violin (quad),1024.29781,2.03,low-SNR noise-like excess,,1.04,absent,,0.75,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.3611503539414,1,0.0,violin (quad),1024.36115,2.62,low-SNR noise-like excess,,1.58,absent,,1.09,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.5100408445558,3,0.20656946890085237,violin (quad),1024.51,1157506.71,stable sinusoid,1024.51017,16374.76,stable sinusoid,1024.50996,7706.57,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.723051674849,2,0.15722921057204076,violin (quad),1024.72297,144.15,stable sinusoid,1024.72313,3.67,wandering frequency,,1.16,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.7985196631014,1,0.0,violin (quad),1024.79852,2.63,weak (unclassifiable),,5.2,absent,,1.84,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.8264850320058,1,0.0,violin (quad),,2.63,absent,1024.82649,6.58,stochastic / broadened,,1.77,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.8943709861692,1,0.0,violin (quad),,4.21,absent,1024.89437,6.48,stochastic / broadened,,1.31,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.918641661788,1,0.0,violin (quad),1024.91864,4.21,weak (unclassifiable),,6.36,absent,,1.3,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1024.976093015357,1,0.0,violin (quad),,3.89,absent,1024.97609,7.17,stochastic / broadened,,1.5,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.0244022485522,1,0.0,violin (quad),,5.02,absent,1025.0244,14.77,stochastic / broadened,,2.36,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.0318955067605,1,0.0,violin (quad),,5.02,absent,,14.77,absent,1025.0319,2.36,weak (unclassifiable),"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.1504502584378,1,0.0,violin (quad),1025.15045,2420555.88,stable sinusoid,,237262.02,absent,,50097.51,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.1683563206614,2,0.1958444704541762,violin (quad),,2420555.88,absent,1025.16826,237262.02,stable sinusoid,1025.16845,50097.51,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.336371205329,3,0.4976503782927466,violin (quad),1025.33664,336.87,stable sinusoid,1025.33614,86.53,partially coherent,1025.33634,17.48,partially coherent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.4421063165266,1,0.0,violin (quad),,3.19,absent,1025.44211,6.8,stochastic / broadened,,1.32,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.50670772494,1,0.0,violin (quad),,2.53,absent,1025.50671,5.67,stochastic / broadened,,1.45,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.522903330401,1,0.0,violin (quad),1025.5229,2.53,low-SNR noise-like excess,,5.67,absent,,1.57,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1025.5939111415187,1,0.0,violin (quad),1025.59391,2.31,weak (unclassifiable),,2.07,absent,,1.14,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1026.459746767152,1,0.0,violin (quad),,1.08,absent,,1.21,absent,1026.45975,4.91,stable sinusoid,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1026.888399776193,1,0.0,violin (quad),,1.31,absent,1026.8884,4.02,stable sinusoid,,1.26,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1026.9660547923472,1,0.0,violin (quad),,1.23,absent,,1.18,absent,1026.96605,2.58,wandering frequency,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1027.4626702055639,1,0.0,violin (quad),,1.23,absent,1027.46267,2.1,stable sinusoid,,1.37,absent,"O1: Quad violin mode 2nd harmonic region [single, 1019.0000]"
+L1,1028.8000000480654,3,0.005925862069489085,violin (quad),1028.8,39.47,stable sinusoid,1028.8,41.8,stable sinusoid,1028.8,36.93,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1028.8000]"
+L1,1031.88950226713,1,0.0,violin (quad),1031.8895,4.2,wandering frequency,,1.07,absent,,1.08,absent,
+L1,1077.0999933644653,3,0.010454021321493201,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1077.09999,16.16,stable sinusoid,1077.1,16.55,stable sinusoid,1077.1,18.39,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1077.1000]"
+L1,1102.700005027689,3,0.06492557236015273,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1102.7,6.42,stable sinusoid,1102.69997,5.6,stable sinusoid,1102.70004,4.96,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1102.7000]"
+L1,1151.0000021146425,3,0.006284307573878323,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1151.0,9.17,stable sinusoid,1151.0,8.08,stable sinusoid,1151.00001,8.84,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1151.0000]"
+L1,1176.599999895244,3,0.047572509402016294,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1176.60003,2.09,stable sinusoid,1176.59998,2.61,stable sinusoid,1176.59999,3.42,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1176.6000]"
+L1,1220.4614387888917,1,0.0,unidentified,1220.46144,2.2,stable sinusoid,,1.58,absent,,1.28,absent,
+L1,1220.5021566641894,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),,1.26,absent,1220.50216,4.39,"stable, slow drift",,1.22,absent,
+L1,1224.8999971122046,3,0.03229142225791293,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1224.90001,7.24,stable sinusoid,1224.89998,7.22,stable sinusoid,1224.9,6.11,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1224.9000]"
+L1,1273.1999998720828,3,0.008304175025841687,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1273.2,136.94,stable sinusoid,1273.2,136.39,stable sinusoid,1273.19999,126.6,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1273.2000]"
+L1,1298.8000093301268,3,0.027767644951381953,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1298.80001,6.15,stable sinusoid,1298.79999,6.51,stable sinusoid,1298.80002,4.46,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1298.8000]"
+L1,1347.0999879439025,3,0.023700876681687078,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1347.09999,11.1,stable sinusoid,1347.1,11.24,stable sinusoid,1347.09997,11.7,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1347.1000]"
+L1,1369.7999999049664,1,0.0,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),,1.47,absent,1369.8,2.14,"deterministic, modulated",,1.36,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1369.8000]"
+L1,1395.4000035547367,3,0.029286264634720283,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1395.40002,6.81,stable sinusoid,1395.39999,5.77,stable sinusoid,1395.4,5.97,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1395.4000]"
+L1,1457.588088581528,2,0.699658834037109,violin (quad),1457.58774,190.56,stable sinusoid,1457.58844,774.75,stable sinusoid,,140.68,absent,"O1: Quad violin mode 3rd harmonic region [single, 1457.5900]"
+L1,1457.5901452722264,1,0.0,violin (quad),,190.56,absent,,774.75,absent,1457.59015,140.68,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1457.5900]"
+L1,1457.8621889213123,2,0.7229679683860013,violin (quad),1457.86183,3.26,stable sinusoid,1457.86255,3.37,stable sinusoid,,5.3,absent,"O1: Quad violin mode 3rd harmonic region [single, 1457.8600]"
+L1,1457.8642206197817,1,0.0,violin (quad),,3.26,absent,,3.37,absent,1457.86422,5.3,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1457.8600]"
+L1,1469.300000220883,3,0.0040632432956044795,violin (quad),1469.3,95.56,stable sinusoid,1469.3,95.96,stable sinusoid,1469.3,87.04,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1469.3000]"
+L1,1470.7381752554356,3,1.5820131957298145,violin (quad),1470.73727,2039.66,stable sinusoid,1470.7384,602.32,stable sinusoid,1470.73885,1372.89,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1470.7400]"
+L1,1492.2824324316878,3,0.6677167830275721,violin (quad),1492.28213,224.04,stable sinusoid,1492.28236,600.38,stable sinusoid,1492.2828,2894.46,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1492.7569495772489,3,0.6438674736273242,violin (quad),1492.75666,2.14,stable sinusoid,1492.75689,7.54,stable sinusoid,1492.7573,3.62,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1492.9463448130793,3,0.5862033203811734,violin (quad),1492.94599,384.89,stable sinusoid,1492.94658,34.39,stable sinusoid,1492.94647,3217.0,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1493.380550511961,2,0.44936888616575743,violin (quad),1493.38033,5.15,stable sinusoid,,1.13,absent,1493.38078,2.8,"stable, slow drift","O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1494.8745866606328,2,1.010868634466533,violin (quad),1494.87408,2001.39,stable sinusoid,1494.87509,3033.45,stable sinusoid,,1766.34,absent,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1494.876140246929,1,0.0,violin (quad),,2001.39,absent,,3033.45,absent,1494.87614,1766.34,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1495.3870677381935,3,0.5578183854595409,violin (quad),1495.38674,1539.8,stable sinusoid,1495.38729,2949.14,stable sinusoid,1495.38717,4474.12,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1495.7747606619682,2,0.5618871857677732,violin (quad),1495.77448,29.88,stable sinusoid,1495.77504,5.26,stable sinusoid,,2.23,absent,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1496.1099213094992,3,0.47007298780954443,violin (quad),1496.10993,56942.75,stable sinusoid,1496.11015,320.51,stable sinusoid,1496.10968,448.99,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1496.5188391730412,1,0.0,violin (quad),1496.51884,2.83,stable sinusoid,,1.91,absent,,1.38,absent,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1497.7914808737996,3,1.0762489096123318,violin (quad),1497.79097,45805.48,stable sinusoid,1497.79142,1201.93,stable sinusoid,1497.79205,2928.08,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1498.1827570832843,2,0.4600514494086383,violin (quad),1498.18253,7.17,stable sinusoid,1498.18299,2.81,stable sinusoid,,1.15,absent,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1499.0320748630159,3,0.9783407140275813,violin (quad),1499.03157,1823.13,stable sinusoid,1499.03211,71.96,stable sinusoid,1499.03254,6475.22,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1496.0000]"
+L1,1503.2445957248526,3,0.7620559504175617,violin (quad),1503.24492,4323.01,stable sinusoid,1503.24416,695.85,stable sinusoid,1503.24471,1097.59,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1504.0000]"
+L1,1503.6680844296425,3,0.8010248723167024,violin (quad),1503.66842,7.18,stable sinusoid,1503.66762,2.39,stable sinusoid,1503.6682,7.67,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1504.0000]"
+L1,1504.419445637933,3,0.987514222288155,violin (quad),1504.41997,7888.79,stable sinusoid,1504.41898,1564.15,stable sinusoid,1504.41939,6079.72,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1504.0000]"
+L1,1505.240763241207,3,1.5485094461382687,violin (quad),1505.23992,1326.37,stable sinusoid,1505.24091,1623.4,stable sinusoid,1505.24146,653.97,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1504.0000]"
+L1,1505.5635998873893,3,0.9718023627556249,violin (quad),1505.56401,1046.07,stable sinusoid,1505.56304,2017.8,stable sinusoid,1505.56375,3846.15,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1504.0000]"
+L1,1505.837849646147,1,0.0,violin (quad),,1.31,absent,,1.4,absent,1505.83785,21.72,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1504.0000]"
+L1,1510.6782201956742,3,1.0794597046697163,violin (quad),1510.67773,23328.15,partially coherent,1510.67812,2918.08,partially coherent,1510.67881,2420.46,partially coherent,"O1: Quad violin mode 3rd harmonic region [single, 1511.1000]"
+L1,1510.7607985106506,3,0.7366987722434715,violin (quad),1510.76115,733.83,stable sinusoid,1510.76041,287.86,stable sinusoid,1510.76084,3206.11,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1511.1000]"
+L1,1510.9256948750344,1,0.0,violin (quad),1510.92569,14.89,stable sinusoid,,1.3,absent,,1.38,absent,"O1: Quad violin mode 3rd harmonic region [single, 1511.1000]"
+L1,1511.0721863343117,3,0.726053792050152,violin (quad),1511.07254,10.31,stable sinusoid,1511.07181,23.77,stable sinusoid,1511.07221,54.09,stable sinusoid,"O1: Quad violin mode 3rd harmonic region [single, 1511.1000]"
+L1,1543.1999988017296,3,0.004798570444108918,violin (quad),1543.2,9.87,stable sinusoid,1543.2,9.48,stable sinusoid,1543.2,9.24,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1543.2000]"
+L1,1591.5000237558168,3,0.07724722513557936,violin (quad),1591.5,8.25,stable sinusoid,1591.5,8.51,stable sinusoid,1591.50007,7.77,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1591.5000]"
+L1,1617.100005013861,2,0.0028196013772685546,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1617.10001,2.11,stable sinusoid,1617.1,2.29,stable sinusoid,,2.21,absent,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1617.1000]"
+L1,1639.80002017925,3,0.05196129586693132,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1639.79999,3.07,stable sinusoid,1639.80004,2.63,stable sinusoid,1639.80003,3.12,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1639.8000]"
+L1,1665.399999971797,3,0.0023350373794528423,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1665.4,238.38,stable sinusoid,1665.4,242.04,stable sinusoid,1665.4,249.47,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1665.4000]"
+L1,1713.6999951776727,3,0.002730206460910267,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1713.69999,17.15,stable sinusoid,1713.7,15.13,stable sinusoid,1713.7,16.39,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1713.7000]"
+L1,1739.3000081803993,3,0.020826957324970863,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1739.30001,7.8,stable sinusoid,1739.3,8.56,stable sinusoid,1739.30002,5.21,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1739.3000]"
+L1,1787.599988597048,3,0.03076516804867424,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1787.59997,3.42,stable sinusoid,1787.6,2.92,stable sinusoid,1787.59999,2.97,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1787.6000]"
+L1,1861.5000136537492,3,0.014110803476796718,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1861.50002,9.43,stable sinusoid,1861.5,8.03,stable sinusoid,1861.50002,7.41,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1861.5000]"
+L1,1884.2000030768647,3,0.0436545101365482,0.1 Hz grid (22.7/25.6 Hz OMC-dither family),1884.2,2.82,"stable, slow drift",1884.19998,3.11,stable sinusoid,1884.20002,2.52,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1884.2000]"
+L1,1909.8000104514695,3,0.015224674143610173,violin (quad),1909.80002,9.1,stable sinusoid,1909.8,7.26,stable sinusoid,1909.80001,9.11,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1909.8000]"
+L1,1922.3394609188254,2,0.9721642459226132,violin (quad),1922.33897,55.42,stable sinusoid,1922.33995,278.81,stable sinusoid,,68.97,absent,"O1: Quad violin mode 4th harmonic region [single, 1922.3400]"
+L1,1922.3423821332788,1,0.0,violin (quad),,55.42,absent,,278.81,absent,1922.34238,68.97,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1922.3400]"
+L1,1941.0252489134243,2,1.4413222916118684,violin (quad),1941.02453,140.52,stable sinusoid,1941.02597,263.22,stable sinusoid,,516.63,absent,"O1: Quad violin mode 4th harmonic region [single, 1941.0250]"
+L1,1941.0268180337741,1,0.0,violin (quad),,140.52,absent,,263.22,absent,1941.02682,516.63,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1941.0250]"
+L1,1953.877498212201,3,0.8966134489583055,violin (quad),1953.87694,198.82,stable sinusoid,1953.87784,202.52,stable sinusoid,1953.87771,254.69,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1953.8800]"
+L1,1954.6036492077715,2,0.8844746889735688,violin (quad),1954.60321,2.48,stable sinusoid,1954.60409,2.56,stable sinusoid,,1.02,absent,"O1: Quad violin mode 4th harmonic region [single, 1954.6050]"
+L1,1958.1607718298717,3,1.0543994451381877,violin (quad),1958.16028,28.64,stable sinusoid,1958.16069,135.47,stable sinusoid,1958.16134,395.04,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1958.1600]"
+L1,1962.2023879045794,3,0.5649315128266608,violin (quad),1962.20231,6186.96,stable sinusoid,1962.20271,914.84,stable sinusoid,1962.20215,229.0,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1962.2000]"
+L1,1966.088886256886,3,1.551825245087457,violin (quad),1966.08814,2400.99,stable sinusoid,1966.08882,45.14,stable sinusoid,1966.0897,116.48,stable sinusoid,
+L1,1966.6705992342588,3,0.8515328049725213,violin (quad),1966.67007,348.02,stable sinusoid,1966.67092,1375.65,stable sinusoid,1966.67081,350.36,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1966.6700]"
+L1,1967.0600589435692,3,1.4786837641622697,violin (quad),1967.05929,9.05,"stable, slow drift",1967.06011,339.94,stable sinusoid,1967.06077,961.1,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1967.0600]"
+L1,1967.322364516772,3,0.8165345600446017,violin (quad),1967.32184,4.4,stable sinusoid,1967.32266,4.16,"stable, slow drift",1967.32259,5.6,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1967.3200]"
+L1,1973.2228760213607,2,1.3769643758223538,violin (quad),1973.22219,517.62,stable sinusoid,1973.22356,38.99,stable sinusoid,,79.12,absent,"O1: Quad violin mode 4th harmonic region [single, 1973.2200]"
+L1,1973.225106805469,1,0.0,violin (quad),,517.62,absent,,38.99,absent,1973.22511,79.12,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1973.2200]"
+L1,1977.9152931494252,3,0.9842913925695029,violin (quad),1977.91565,308.97,stable sinusoid,1977.91467,19.85,stable sinusoid,1977.91556,9.2,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1977.9100]"
+L1,1982.5170336651984,3,1.3600245767975139,violin (quad),1982.51769,560.3,stable sinusoid,1982.51633,14.08,"stable, slow drift",1982.51708,442.32,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1982.5200]"
+L1,1983.6999821838624,3,0.09380770438838226,violin (quad),1983.70001,3.61,stable sinusoid,1983.70001,3.23,stable sinusoid,1983.69992,2.76,stable sinusoid,"O1: Line in the weird comb [22.7/25.6 Hz OMC-dither combination, 1983.7000]"
+L1,1985.4631446223073,3,1.5562260402930406,violin (quad),1985.46243,1779.99,stable sinusoid,1985.46301,21.26,stable sinusoid,1985.46399,41.31,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1985.4600]"
+L1,1986.2092584557788,3,1.2754050494550029,violin (quad),1986.20973,563.04,stable sinusoid,1986.20846,30.07,stable sinusoid,1986.20958,164.17,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1986.2100]"
+L1,1986.644519064961,2,1.3511259776350926,violin (quad),1986.64519,2.29,stable sinusoid,1986.64384,3.28,stable sinusoid,,1.25,absent,"O1: Quad violin mode 4th harmonic region [single, 1986.6400]"
+L1,1988.1502613269802,3,0.4601069717864448,violin (quad),1988.15004,3696.88,stable sinusoid,1988.1505,279.81,stable sinusoid,1988.15024,272.87,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1988.1500]"
+L1,1988.363205670039,2,1.3569464117608732,violin (quad),1988.36253,1169.21,stable sinusoid,1988.36388,163.22,stable sinusoid,,68.59,absent,"O1: Quad violin mode 4th harmonic region [single, 1988.3600]"
+L1,1988.3647936404475,1,0.0,violin (quad),,1169.21,absent,,163.22,absent,1988.36479,68.59,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1988.3600]"
+L1,1988.8851499288207,1,0.0,violin (quad),,1.2,absent,1988.88515,2.64,stable sinusoid,,1.24,absent,"O1: Quad violin mode 4th harmonic region [single, 1988.8800]"
+L1,1989.8389618326873,3,0.9594442142315529,violin (quad),1989.83937,304.0,stable sinusoid,1989.83841,81.42,stable sinusoid,1989.83911,374.88,stable sinusoid,"O1: Quad violin mode 4th harmonic region [single, 1989.8400]"
+L1,1990.1000005722296,3,0.04604642163030803,violin (quad),1990.09998,5.83,stable sinusoid,1990.10003,7.06,stable sinusoid,1990.09999,6.3,stable sinusoid,
