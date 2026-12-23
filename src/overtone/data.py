@@ -2,6 +2,7 @@
 from pathlib import Path
 import urllib.request
 
+import numpy as np
 from gwpy.timeseries import TimeSeries
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -27,6 +28,27 @@ def load_strain(event: str, ifo: str, start: float, end: float) -> TimeSeries:
         print(f"downloading {path.name} ...")
         urllib.request.urlretrieve(url, path)
     return TimeSeries.read(path, format="hdf5.gwosc").crop(start, end)
+
+
+def load_event(name: str = "GW150914", t0: float = 1126256896, duration: float = 3840,
+               protect: tuple[float, float] = (-4.0, 1.0)):
+    """H1 and L1 :class:`~overtone.core.Event` with the merger window ``gps + protect`` marked protected.
+
+    Raises ``ValueError`` (naming the detector) if the strain contains NaN samples.
+    """
+    from overtone.core.segment import Event, Interval, Segment
+
+    gps = EVENTS[name]
+    mask = Interval(gps + protect[0], gps + protect[1], "protected")
+    segments = {}
+    for ifo in ("H1", "L1"):
+        ts = load_strain(name, ifo, t0, t0 + duration)
+        data = np.asarray(ts.value, dtype=np.float64)
+        k = int(np.sum(np.isnan(data)))
+        if k:
+            raise ValueError(f"{ifo}: {k} NaN samples in [{t0}, {t0+duration}]")
+        segments[ifo] = Segment(data, float(ts.sample_rate.value), float(t0), ifo, name, (mask,))
+    return Event(name, gps, segments)
 
 
 # ------------------------------------------------------------------ GW170814 auxiliary-channel release
