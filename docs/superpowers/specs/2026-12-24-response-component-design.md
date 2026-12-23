@@ -1,6 +1,6 @@
 # Response component: the detector-gain wobble as a shared modulation
 
-Status: draft, awaiting approval
+Status: approved
 Research behind it: docs/research/2026-12-24-gain-track.md (prototype code in docs/research/gain-track/code/)
 
 ## Intent

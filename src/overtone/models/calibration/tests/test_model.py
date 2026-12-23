@@ -275,3 +275,32 @@ def test_template_holds_g_constant_outside_its_grid():
     before, after = ts < 10.0, ts > 49.0
     np.testing.assert_allclose(tpl[before], (1 + g[0]) * carrier[before], atol=1e-12)
     np.testing.assert_allclose(tpl[after], (1 + g[-1]) * carrier[after], atol=1e-12)
+
+
+def test_old_tuple_lines_load():
+    seg = _synthetic(noise=0.0)
+    new = CalibrationComponent().template(CalibrationState([CalibrationLine(36.7, 0.05 + 0.02j)]), seg)
+    old = CalibrationComponent().template(CalibrationState([(36.7, 0.05 + 0.02j)]), seg)
+    np.testing.assert_array_equal(old, new)
+
+
+def test_gate_ignores_unmeasured_stretch():
+    # A wrong g in a stretch flagged unmeasured must not reach the gate. The wrong g is a smooth 100 s bump of
+    # 10 x g_rms (it survives the 0.016 Hz low-pass and does not leak out of the stretch). Control: with the stretch
+    # flagged measured the bump moves c by > 0.05; flagged unmeasured, c is unchanged to < 0.05 (the tolerance
+    # covers the bump's small low-pass leakage past the stretch edges).
+    seg = _gain_segment(0)
+    comp = _gain_comp()
+
+    def coupling(measured, bump):
+        resp = _response(0)
+        resp.measured[1000:1100] = measured
+        if bump:
+            resp.g[1000:1100] += 10 * G_RMS * np.hanning(100)
+        st = comp.fit(seg, context={"response": resp})
+        assert st.lines[0].gate.passed
+        return st.lines[0].coupling
+
+    base = coupling(False, False)
+    assert abs(coupling(False, True) - base) < 0.05
+    assert abs(coupling(True, True) - coupling(True, False)) > 0.05

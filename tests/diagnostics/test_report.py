@@ -39,3 +39,13 @@ def test_response_summary_columns(seed):
 def test_response_summary_absent():
     df = response_summary(_dec({}))
     assert isinstance(df, pd.DataFrame) and df.empty and list(df.columns) == COLUMNS
+
+
+def test_response_summary_no_measured_samples_is_nan_without_warning():
+    import warnings
+    st = _state(0)
+    st.measured[:] = False
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        df = response_summary(_dec({"response": {"H1": st}}))
+    assert np.isnan(df.g_rms[0])

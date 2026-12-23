@@ -293,3 +293,42 @@ def test_save_load_round_trip_with_response(tmp_path):
         back = Decomposition.load(p)
     np.testing.assert_array_equal(back.residual("L1"), dec.residual("L1"))
     np.testing.assert_array_equal(back.templates["calibration"]["L1"], dec.templates["calibration"]["L1"])
+
+
+def test_requires_itself_raises():
+    class Selfish(Needs):
+        requires = ("needs",)
+
+    with pytest.raises(ValueError, match=r"(?s)needs.*itself or a later"):
+        refine(make_event(), [Selfish()])
+
+
+def test_calibration_gate_round_trip_with_nonzero_coupling(tmp_path):
+    from overtone.models.calibration.model import CalibrationComponent
+    from overtone.models.response.model import ResponseComponent
+    fs, dur, f_cal = 2048, 3840, 331.3
+    rng = np.random.default_rng(3)
+    t = np.arange(fs * dur) / fs
+    g = np.zeros(t.size)
+    for fi, ai in zip(rng.uniform(0.003, 0.012, 30), rng.standard_normal(30)):
+        g += ai * np.cos(2 * np.pi * fi * t + rng.uniform(0, 2 * np.pi))
+    g *= 0.01 / g.std()
+    x = rng.standard_normal(t.size)
+    for f in ResponseComponent.default_settings()["reference_lines"]["L1"]:
+        x += 4.0 * (1 + g) * np.cos(2 * np.pi * (f + 0.002) * t + rng.uniform(0, 2 * np.pi))
+    x += 2.0 * (1 + g) * np.cos(2 * np.pi * (f_cal + 0.0007) * t + 0.8)
+    gps = 1e9 + 1900.0
+    seg = Segment(x, fs, 1e9, "L1", "synthetic", masks=(Interval(gps - 4, gps + 1),))
+    event = Event("synthetic", gps, {"L1": seg})
+    cal = CalibrationComponent({"frequencies": {"L1": (f_cal,)}})
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        dec = refine(event, [ResponseComponent(), cal], max_passes=2)
+    ln = dec.states["calibration"]["L1"].lines[0]
+    assert ln.gate.passed and ln.coupling != 0
+    # c error: same derivation as the calibration tests (sigma_c ~ 0.03 per component); tolerance 0.2 > 6 sigma
+    assert abs(ln.coupling - 1) < 0.2
+    p = tmp_path / "dec.pkl"
+    dec.save(p)
+    back = Decomposition.load(p)
+    np.testing.assert_array_equal(back.residual("L1"), dec.residual("L1"))

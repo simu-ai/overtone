@@ -170,8 +170,9 @@ def refine(event: Event, components: list[Component], max_passes: int = 5, tol: 
         for r in c.requires:
             if r not in names:
                 problem = f"component {c.name!r} requires {r!r}, which is not in the component list"
-            elif names.index(r) > i:
-                problem = f"component {c.name!r} requires {r!r}, which must come earlier in the component list"
+            elif names.index(r) >= i:
+                problem = (f"component {c.name!r} requires {r!r}, which is itself or a later component; "
+                           f"it must come earlier in the component list")
             else:
                 continue
             raise ValueError(f"{problem}. {c.requires_help}" if c.requires_help else problem)

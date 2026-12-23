@@ -79,7 +79,7 @@ def response_summary(dec: Decomposition) -> pd.DataFrame:
     run has no ``response`` component. A sibling of ``report`` so that its table keeps one schema."""
     rows = []
     for ifo, st in dec.states.get("response", {}).items():
-        rows.append({"ifo": ifo, "g_rms": float(np.sqrt(np.mean(st.g[st.measured] ** 2))),
+        rows.append({"ifo": ifo, "g_rms": float(np.sqrt(np.mean(st.g[st.measured] ** 2))) if st.measured.any() else float("nan"),
                      "g_merger": st.g_merger, "g_merger_err": st.g_merger_err,
                      "inpaint_rms": st.inpaint_rms, "n_lines": len(st.lines), "lines": tuple(st.lines)})
     return pd.DataFrame(rows, columns=_RESPONSE_COLUMNS)

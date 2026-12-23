@@ -8,7 +8,7 @@ from overtone.dsp import bandlimit, line_excess
 ev = sys.argv[1]; with_signal = "--nosignal" not in sys.argv
 d = evdir(ev); e = EV[ev]
 event = load_event(ev)
-comps = [registry.get("mains")(), registry.get("calibration")()]
+comps = [registry.get("mains")(), registry.get("calibration")({"gain_aware": False})]
 if with_signal:
     comps.append(registry.get("signal")({"mass_grid": e["mass_grid"]}))
 fit_seconds = {c.name: [] for c in comps}

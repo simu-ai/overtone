@@ -102,9 +102,11 @@ class CalibrationComponent(Component):
             gain_t = np.array(response.t, dtype=float)
             gain_g = _lowpass(np.asarray(response.g, dtype=float), float(gain_t[1] - gain_t[0]), COUPLING_LOWPASS)
             g_dec = _gain_at(gain_t, gain_g, td)
-            # gate samples: unprotected, away from the tapered ends and from the zero-fill's ringing
+            # gate samples: unprotected, measured by response, away from the tapered ends and from the zero-fill's ringing
             dist = _distance_to_false(okd, step / segment.fs)
-            gate_ok = okd & (td >= edge) & (td <= segment.duration - edge) & (dist >= GATE_GUARD / w)
+            meas = np.asarray(response.measured, bool)[
+                np.clip(np.rint((td - gain_t[0]) / (gain_t[1] - gain_t[0])).astype(int), 0, len(gain_t) - 1)]
+            gate_ok = okd & meas & (td >= edge) & (td <= segment.duration - edge) & (dist >= GATE_GUARD / w)
 
         lines = []
         for f0 in self._frequencies(segment.ifo):
@@ -149,6 +151,8 @@ class CalibrationComponent(Component):
         out = np.zeros(segment.n)
         g = None
         for ln in state.lines:
+            if isinstance(ln, tuple):       # pre-v1.1 states hold (frequency, amplitude) tuples
+                ln = CalibrationLine(*ln)
             if ln.coupling == 0:
                 out += np.real(ln.amplitude * np.exp(2j * np.pi * ln.frequency * t))
             else:
