@@ -34,12 +34,14 @@ src/overtone/
                         (refine, Decomposition), model registry, save/load
   models/               one folder per model, named after the source (never numbered)
     _template/          copy this to start a new model
+    response/           common detector-gain wobble g(t) from the violin lines (no template)
     mains/              60/120/180 Hz power mains (Kalman phase tracker)
-    calibration/        calibration lines
+    calibration/        calibration lines, modulated by g(t) where a shared-cause gate passes
     signal/             joint H1+L1 compact-binary waveform
                         each model: MODEL.md (model card and stage), model.py, research/, tests/
   diagnostics/          residual suite: whiteness, Gaussianity, time-frequency excess, cross-detector
-                        coherence, line finder; report() and footprint_check() for a decomposition
+                        coherence, line finder; report(), footprint_check() and
+                        response_summary() for a decomposition
   dsp.py                shared DSP helpers (baseband, bandlimit, fade_gaps, line_excess)
   data.py               GWOSC loading (load_strain, load_event) and the GW170814 auxiliary release
 Notebooks/

@@ -68,3 +68,18 @@ def footprint_check(dec: Decomposition, min_ratio: float = 20.0) -> pd.DataFrame
                                  "excess_before": line_excess(before, seg.fs, p.f),
                                  "excess_after": line_excess(res, seg.fs, p.f)})
     return pd.DataFrame(rows, columns=["component", "ifo", "f", "ratio", "excess_before", "excess_after"])
+
+
+_RESPONSE_COLUMNS = ["ifo", "g_rms", "g_merger", "g_merger_err", "inpaint_rms", "n_lines", "lines"]
+
+
+def response_summary(dec: Decomposition) -> pd.DataFrame:
+    """One row per ifo of the ``response`` component: rms of g(t) over the measured samples, g at the merger
+    (with its in-paint error), the in-paint rms and the reference lines used. Empty (same columns) when the
+    run has no ``response`` component. A sibling of ``report`` so that its table keeps one schema."""
+    rows = []
+    for ifo, st in dec.states.get("response", {}).items():
+        rows.append({"ifo": ifo, "g_rms": float(np.sqrt(np.mean(st.g[st.measured] ** 2))),
+                     "g_merger": st.g_merger, "g_merger_err": st.g_merger_err,
+                     "inpaint_rms": st.inpaint_rms, "n_lines": len(st.lines), "lines": tuple(st.lines)})
+    return pd.DataFrame(rows, columns=_RESPONSE_COLUMNS)
