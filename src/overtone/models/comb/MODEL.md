@@ -101,6 +101,18 @@ docs/research/2026-12-24-combs.md:
 - presence test: 0 of 120 false presences on Gaussian noise; 0 of 29 control combs present on three O1 hours;
 - fit 44 s (H1) / 29 s (L1) on the hour; template 0.7 / 2.6 s.
 
+In the framework (`Notebooks/smart_filters.ipynb`, order response, mains, calibration, comb, signal; converged
+in 3 passes), every default candidate is present in the GW150914 hour:
+- H1 16 Hz (111 teeth kept), 8 Hz-odd (stacked z 17, 76 kept), 1 Hz + 0.5 Hz (25 significant, 124 kept, 15-300 Hz;
+  its folded waveform is a pulse at the full second);
+- L1 1 Hz + 0.25 Hz (39 kept), 1.9464 Hz (21) with sidebands +1, +2, -1 (23, 21, 17), the grid (94) and the
+  11.985 Hz comb by the loud test with exactly 2 teeth (23.970 Hz SNR^2 51, 71.909 Hz SNR^2 9.3 vs threshold 8.7;
+  5 tiny teeth kept). The census had this comb in GW151226 only: treat it as a weak, unconfirmed detection.
+- BNS range +0.21 % (H1, 71.86 -> 72.01 Mpc) and +0.37 % (L1, 61.06 -> 61.29 Mpc); sigma(36+36) +0.21 % / +0.38 %.
+- Fit 80 s per pass for both detectors (the most expensive component).
+- The H1 1 Hz + 0.5 Hz tooth at 27.5 Hz sits in the H1 stochastic 27.4-28.2 Hz lines and is only partly removed
+  (ratio 24 -> 20); an `exclude` band there may be better.
+
 Tests (`tests/test_model.py`, simulated white noise): recovery of teeth and a sideband with derived tolerances,
 absent comb, sideband needs its parent, stacked weak comb, decimated = exact, lattice selection, footprint, the
 default catalogue, a save/load round trip through the driver, and the protected-window test: a hard-edged
