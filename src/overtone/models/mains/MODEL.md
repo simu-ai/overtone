@@ -2,7 +2,7 @@
 name: mains
 stage: fit
 kind: noise
-version: 1.1
+version: 1.2
 ---
 
 # Mains model
@@ -17,9 +17,18 @@ Each harmonic n is `Re[a_n(t) exp(i n phi(t)) exp(2 pi i n 60 t)]` with a comple
 `a_n(t)` (cubic splines, 64 s knots) and one shared grid phase `phi(t)`. The grid frequency deviation
 `d phi/dt / 2 pi` is a Matern-3/2 process (sigma, ell) plus a slow Ornstein-Uhlenbeck wander.
 
+Harmonics 1-3 drive the tracker. Harmonics 4-20 are template-only: their couplings are least-squared on the
+tracked phase n*phi(t), each with its own basis (constant, Legendre-2, or cubic splines with 1920...64 s knots)
+chosen by blocked 5-fold cross-validation, jointly with a fixed sinusoid at exactly 60n Hz that is not part of
+the template (it keeps comb teeth, e.g. the H1 16 Hz comb at 240/480/720/960 Hz, out of the mains model). A
+harmonic is kept only if its tracked-phase coupling is significant (chi2 of Legendre-0/-2 couplings against
+the noise measured 2.5-4.5 Hz away, p < extra_alpha / number of harmonics) and its CV gain is positive.
+
 ## Parameters
 Settings (per detector where noted): `sigma`, `ell`, `slow` (per detector); `band` (50, 190) Hz,
-`bandwidth` 2 Hz, `knot_spacing` 64 s, `harmonics` (1, 2, 3), `fade` 0.5 s. Settings for a detector with no entry raise
+`bandwidth` 2 Hz, `knot_spacing` 64 s, `harmonics` (1, 2, 3), `fade` 0.5 s, `extra_harmonics` 4-20,
+`extra_alpha` 0.01, `cv_block` 16 s. The template-only fits are stored in `state.params["extra"]`
+(`HarmonicFit`: n, basis, coefficients, p-value, CV gain, nuisance amplitude). Settings for a detector with no entry raise
 `KeyError`. The fitted state is a `MainsTrack` (phase, frequency, couplings, log-likelihood).
 
 ## Fitting method
@@ -45,8 +54,13 @@ with Nelder-Mead (2 refit iterations, data prepared as in `fit`), one detector a
   180 Hz 1162 -> 1.90 (L1 has no 120 Hz line). Measured on the strain band-limited to 50-190 Hz, as in the
   research (notebook 5, commit `54e547a`): H1 60 Hz 2983 -> 1.06, L1 180 Hz 1032 -> 1.01. The band-limited
   measure reads lower because the band-limiting mask changes the local noise floor around the lines.
+- Template-only harmonics (docs/research/2026-12-24-mains-harmonics.md): L1 300 Hz 34.7 -> 1.14, 420 Hz
+  3.2 -> 1.01, 240/360/540 Hz 1.5-1.6 -> 1.03; H1 300 Hz 3.4 -> 1.07. Kept: H1 n = 4-9, 15, 16, 18; L1
+  n = 4-16, 18, 20. sigma(36+36) +0.001 % (H1), +0.009 % (L1). Hard-edged burst in the protected window: template
+  identical to the bit.
 - Known gap: L1 60 Hz stays at about 4.1 (3.4 band-limited), from +-0.2 Hz amplitude-modulation sidebands
-  the model does not describe.
+  the model does not describe. They are a stochastic amplitude modulation (peak 0.204-0.226 Hz, Q ~ 3, 8 % rms),
+  not a deterministic one; a carrier-locked fixed-frequency sideband model has negative cross-validated gain.
 
 ## References
 Research history in commit `54e547a`: `Notebooks/04_mains_wobble.ipynb`,
