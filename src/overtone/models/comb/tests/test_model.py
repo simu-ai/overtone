@@ -234,7 +234,7 @@ def test_protected_window_does_not_change_the_fit(seed, path):
 def test_registry_shape():
     assert COMPONENT is CombComponent
     assert get("comb") is CombComponent
-    assert CombComponent.kind == "noise" and CombComponent.version == "0.2"
+    assert CombComponent.kind == "noise" and CombComponent.version == "0.3"
     with pytest.raises(KeyError):
         CombComponent().footprint("V1")
 
@@ -264,7 +264,7 @@ def test_default_catalogue():
     combs = CombComponent.default_settings()["combs"]
     l1 = {c["name"]: c for c in combs["L1"]}
     h1 = {c["name"]: c for c in combs["H1"]}
-    assert tuple(sorted(l1["1.9464Hz"]["sideband_orders"])) == (-1, 1, 2)       # the marginal -2 sideband dropped
+    assert l1["1.9464Hz"]["track_phase"] and not l1["1.9464Hz"].get("sideband_orders")   # tracked timing
     assert {"16Hz", "8Hz-odd", "1Hz+0.5"} <= set(h1)
     assert {"1Hz+0.25", "1.9464Hz", "0.1Hz-grid", "11.985Hz"} <= set(l1)
 

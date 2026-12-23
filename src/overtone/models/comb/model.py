@@ -15,6 +15,11 @@ any of its rigidly shifted copies; or if its stacked excess beats all shifted co
 teeth and clips the rest at the loud-test threshold (comb and copies alike), so one unrelated line on one tooth
 cannot carry it. A sideband also needs its main comb. Several O1 combs come
 and go between hours (docs/research/2026-12-24-o1-census.md), so the candidate list is a prior, not a model.
+
+A comb with ``track_phase`` set (the L1 1.9464 Hz comb) is one waveform whose timing and gain are modulated: a
+periodic delay and gain over its modulation cycle (what its sidebands were) plus a slowly wandering delay
+(``track.py``; research: docs/research/2026-12-24-comb-phase.md). Its presence is tested on the fixed fold first;
+only a present tracked comb is refitted with the track.
 """
 from __future__ import annotations
 
@@ -26,6 +31,8 @@ from scipy.signal import czt
 from overtone.core.component import Component, Footprint
 from overtone.core.segment import Segment
 from overtone.dsp import fade_gaps
+
+from . import track as _track
 
 # local noise per tooth: the same comb shifted rigidly by these many 1/T bins (integer: orthogonal on the hour)
 NULL_OFFSETS = (-23, -19, -17, -13, -11, -7, 7, 11, 13, 17, 19, 23)
@@ -45,6 +52,7 @@ class CombFit:
     n_null: int = 0           # the most such teeth in any rigidly shifted copy of the comb
     stack_z: float = 0.0      # sum(snr2 - 1) over allowed teeth, robust z against the shifted copies
     threshold: float = 0.0    # that threshold on snr2
+    track: dict | None = None # phase tracking (track.py): f_mod, tau_p, g_p, knot, tau_s and diagnostics; None: fixed
 
 
 @dataclass
@@ -146,7 +154,11 @@ def _comb_spec(c):
     d.setdefault("fmax", None)
     d.setdefault("lattice", None)        # (g1, g2) Hz: only teeth at a*g1 + b*g2 with integers a, b >= 0
     d.setdefault("select", "shrink")     # "shrink": all teeth, James-Stein shrunk; "significant": only teeth
-    return d                             # above the presence threshold (shrunk)
+    #                                      above the presence threshold (shrunk)
+    d.setdefault("track_phase", None)    # None, True or a dict of track.DEFAULTS overrides: modulated timing
+    if d["track_phase"] and d["sideband_orders"]:
+        raise ValueError(f"comb {d['name']!r}: track_phase replaces the sidebands; set sideband_orders=()")
+    return d
 
 
 def lattice_mask(f, gens, tol):
@@ -175,7 +187,7 @@ def _stack(snr2, Zc, thr, n_drop):
 
 class CombComponent(Component):
     name = "comb"
-    version = "0.2"
+    version = "0.3"
     kind = "noise"
 
     @classmethod
@@ -192,8 +204,10 @@ class CombComponent(Component):
                 ),
                 "L1": (
                     dict(name="1Hz+0.25", spacing=0.999974419, offset=0.250694, fmax=60.0),
+                    # timing wanders: a 37.70 s periodic delay/gain cycle (its former sidebands at +-m 26.525 mHz)
+                    # plus a slow random-walk delay (docs/research/2026-12-24-comb-phase.md)
                     dict(name="1.9464Hz", spacing=1.946428155, offset=0.0, fmax=60.0,
-                         sideband_spacing=0.026525, sideband_orders=(1, 2, -1)),   # -2: marginal, dropped
+                         sideband_spacing=0.026525, track_phase=dict(n_phase=32, q=1e-7, knot=4.0)),
                     # OMC-dither family: one-sided lattice a*22.7 + b*25.6 Hz (a, b >= 0) on the 0.1 Hz grid
                     dict(name="0.1Hz-grid", spacing=0.1, offset=0.0, fmax=2000.0, lattice=(22.7, 25.6),
                          select="significant"),
@@ -235,7 +249,8 @@ class CombComponent(Component):
         for c in map(_comb_spec, combs[ifo]):
             lo = self.settings["fmin"] if c["fmin"] is None else c["fmin"]
             hi = self.settings["fmax"] if c["fmax"] is None else c["fmax"]
-            extra = dict(lattice=c["lattice"], select=c["select"])
+            extra = dict(lattice=c["lattice"], select=c["select"],
+                         track=_track.settings(c["track_phase"], c["sideband_spacing"]))
             out.append((c["name"], c["spacing"], c["offset"], lo, hi, None, extra))
             for m in c["sideband_orders"]:
                 out.append((f"{c['name']}{m:+d}sb", c["spacing"], c["offset"] + m * c["sideband_spacing"], lo, hi,
@@ -247,9 +262,11 @@ class CombComponent(Component):
         fit, i.e. inside its band, on its lattice, outside the ``exclude`` bands and the mains bands (a tooth
         exactly at n*60 Hz is kept). Which teeth are kept depends on the fit. Overlapping bands are merged; with
         ``fs`` given, teeth at or above Nyquist are dropped."""
-        h = self.settings["footprint_halfwidth"]
-        f_all = []
+        h0 = self.settings["footprint_halfwidth"]
+        f_all, h_all = [], []
         for _, sp, off, lo, hi, _, extra in self._combs(ifo):
+            # a tracked comb's teeth are spread by its timing modulation
+            h = max(h0, extra["track"]["halfwidth"]) if extra["track"] else h0
             if fs is not None:
                 hi = min(hi, fs / 2 - h)
             K = int(np.floor((hi - off) / sp)) + 1
@@ -260,13 +277,15 @@ class CombComponent(Component):
             if extra["lattice"] is not None:
                 ok &= lattice_mask(f, extra["lattice"], 1e-6)
             f_all.append(f[ok])
-        f = np.sort(np.concatenate(f_all)) if f_all else np.array([])
+            h_all.append(np.full(int(ok.sum()), h))
+        f = np.concatenate(f_all) if f_all else np.array([])
+        hw = np.concatenate(h_all) if h_all else np.array([])
         bands = []
-        for x in f:
-            if bands and x - h <= bands[-1][1]:
-                bands[-1][1] = x + h
+        for a, b in sorted(zip(f - hw, f + hw)):
+            if bands and a <= bands[-1][1]:
+                bands[-1][1] = max(bands[-1][1], b)
             else:
-                bands.append([x - h, x + h])
+                bands.append([a, b])
         return Footprint(bands=tuple((float(a), float(b)) for a, b in bands))
 
     def _allowed(self, f, ifo, T, lo, hi):
@@ -280,9 +299,11 @@ class CombComponent(Component):
         ok &= (dist > h) | (dist < 0.5 / T)
         return ok
 
-    def _prepare(self, segment: Segment):
+    def _prepare(self, segment: Segment, zero: bool = True):
         """Zero the protected samples (before any filtering), fade the usable samples next to them, taper the
-        ends, high-pass. Returns the data and the samples used (full weight only)."""
+        ends, high-pass. Returns the data and the samples used (full weight only). With zero=False the faded
+        samples next to the gaps are kept (smooth edges, for filtering: a tracked comb whitens the data); the
+        protected samples are zero either way, from before the high-pass."""
         fs = segment.fs
         ok = segment.fit_mask()
         # protected samples are replaced by zeros before anything else touches the data
@@ -296,12 +317,14 @@ class CombComponent(Component):
         use = w == 1.0
         use[:2 * r] = False
         use[-2 * r:] = False
-        return np.where(use, x, 0.0), use
+        return (np.where(use, x, 0.0) if zero else x), use
 
     def fit(self, segment: Segment, previous=None, context=None) -> CombState:
-        z, use = self._prepare(segment)
+        xf, use = self._prepare(segment, zero=False)
+        z = np.where(use, xf, 0.0)
         n_used, fs, T = int(use.sum()), segment.fs, segment.duration
         tr = _Transform(z, n_used, fs, self.settings["decimate"])
+        tr_faded = None                           # smooth-edged copy, for tracked combs (made when needed)
         state = CombState()
         present = {}
         taken = np.array([])                      # tooth frequencies already claimed by an earlier comb
@@ -345,17 +368,36 @@ class CombComponent(Component):
             keep = ok & (snr2 > floor) if is_present else np.zeros(K, bool)
             # a kept tooth must be a local peak of the hour's spectrum: if the DFT half a bin away is larger, the
             # power belongs to a line off the tooth (leakage), not to the comb
-            keep &= np.abs(a) ** 2 >= np.maximum(np.abs(a_lo) ** 2, np.abs(a_hi) ** 2)
+            peak = np.abs(a) ** 2 >= np.maximum(np.abs(a_lo) ** 2, np.abs(a_hi) ** 2)
+            keep &= peak
+            trk = None
+            if extra["track"] and is_present:
+                # modulated timing (presence was tested on the fixed fold above): refit all allowed teeth with a
+                # tracked delay and gain, on data whitened in the comb's band so that the common delay weights the
+                # teeth by their SNR. The data are filtered from the faded, not the zeroed, copy: a hard edge at
+                # the end of each fade would ring into the usable samples (the protected samples are zero in both)
+                if tr_faded is None:
+                    tr_faded = _Transform(xf, n_used, fs, self.settings["decimate"])
+                xz, fz, q = tr_faded._decimated(hi + 3.0)
+                use_z = use if q == 1 else use.reshape(-1, q).all(1)
+                kk = np.nonzero(ok)[0]
+                zw, uw, fw, Wk = _track.whiten(xz, use_z, fz, lo, hi, f[kk])
+                a_t, trk = _track.fit(zw, uw, fw, 2 * np.pi * f[kk], T, extra["track"])
+                a = np.zeros(K, complex)
+                a[kk] = a_t / Wk                        # back to strain
+                snr2 = np.abs(a) ** 2 / noise           # against the fold's local noise (mean |G|^2 = 1)
+                keep = ok & (snr2 > floor) & peak
             shrink = 1 - 1 / snr2[keep]               # positive-part James-Stein weight
             k = np.nonzero(keep)[0]
             state.combs.append(CombFit(name, sp, off, k, a[keep] * shrink, snr2[keep], is_present, n_ok, n_sig,
-                                       n_null, stack_z, thr))
+                                       n_null, stack_z, thr, trk))
             taken = np.sort(np.r_[taken, f[keep]])
         return state
 
     def template(self, state: CombState, segment: Segment) -> np.ndarray:
         """Each comb is a periodic waveform g(t/P) times exp(2 pi i offset t): tabulated once on an oversampled
-        phase grid (inverse FFT) and interpolated linearly, so the cost is O(n) per comb, not O(n * teeth)."""
+        phase grid (inverse FFT) and interpolated linearly, so the cost is O(n) per comb, not O(n * teeth).
+        A tracked comb is G(t) g((t - tau(t))/P) exp(2 pi i offset (t - tau(t)))."""
         t = segment.times
         out = np.zeros(segment.n)
         for c in state.combs:
@@ -371,12 +413,18 @@ class CombComponent(Component):
             chunk = 1 << 20
             for s in range(0, segment.n, chunk):
                 tt = t[s:s + chunk]
+                G = None
+                if c.track is not None:
+                    tau, G = _track.evaluate(c.track, tt)
+                    tt = tt - tau
                 q = np.mod(tt / P, 1.0) * L
                 j = np.minimum(q.astype(np.int64), L - 1)
                 r = q - j
                 v = g[j] * (1 - r) + g[j + 1] * r
                 if c.offset:
                     v = v * np.exp(2j * np.pi * c.offset * tt)
+                if G is not None:
+                    v = v * G
                 out[s:s + chunk] += np.real(v)
         return out
 

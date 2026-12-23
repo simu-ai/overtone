@@ -2,7 +2,7 @@
 name: comb
 stage: research
 kind: noise
-version: 0.2
+version: 0.3
 ---
 
 # Comb model
@@ -14,8 +14,11 @@ k * spacing + offset. On GW150914 (docs/research/2026-12-24-combs.md):
   1.6 ppb and it is stable over the hour; the folded waveform is a sharp pulse train. The odd 8 Hz teeth are
   present but weak (only a stacked detection).
 - L1: the 0.99997 Hz comb with a +0.2507 Hz offset (a ~40 Hz wavelet once per 1.000026 s; not GPS-locked) and the
-  1.9464 Hz comb (one short pulse per 0.5138 s) with sidebands at +-1, +-2 x 26.525 mHz (a 37.70 s modulation,
-  asymmetric, growing with frequency: timing/FM-like). Both live below 60 Hz.
+  1.9464 Hz comb (one short pulse per 0.5138 s), whose timing wanders (docs/research/2026-12-24-comb-phase.md):
+  a 37.70 s cycle (the delay drifts slowly by ~5 ms, falls to ~-12 ms, resets by ~+25 ms within ~1.2 s and
+  relaxes; the gain drops to ~0.45 at the reset) plus a slow random walk (rms 3 ms over the hour). In a fixed fold
+  the cycle shows as asymmetric sidebands at +-1, +-2 x 26.525 mHz that grow with frequency (a sawtooth-like delay
+  ramps each tooth's phase, like single-sideband modulation). Both combs live below 60 Hz.
 - L1: the "0.1 Hz grid" (OMC dither family): its lines sit at a*22.7 + b*25.6 Hz with a, b >= 0 only.
 - Presence changes between hours: in three O1 hours the L1 1.9464 Hz comb is seen only in GW150914, the
   0.99997 Hz comb in GW150914 and GW151012 (not GW151226), the 0.1 Hz grid in all three. Hence the presence test.
@@ -25,6 +28,14 @@ k * spacing + offset. On GW150914 (docs/research/2026-12-24-combs.md):
 - A comb with sidebands is the same sum repeated at offset + m * sideband_spacing.
 - With offset 0 the comb is a real periodic waveform g(t/P).
 - With an offset it is g(t/P) times a carrier exp(2 pi i offset t).
+- A comb with `track_phase` (v0.3; the L1 1.9464 Hz comb) has modulated timing and gain:
+  `Re[ G(t) g((t - tau(t))/P) exp(2 pi i offset (t - tau(t))) ]` with `tau(t) = tau_p(phi(t)) + tau_s(t)`,
+  `G(t) = g_p(phi(t))`, `phi(t) = frac(f_mod t)`.
+  - `tau_p`, `g_p`: periodic tables over the modulation cycle (`n_phase` knots, linear interpolation). They replace
+    the sideband combs.
+  - `tau_s`: a slow delay, a linear spline with knots every `knot` s and a random-walk prior of rate `q` (s^2/s).
+  - Across the protected window `tau_s` is in-painted by its prior (a straight line between the neighbouring
+    knots) and the periodic part is predicted from the cycle.
 
 The template is evaluated from a tabulated g (inverse FFT, oversampled 32x, linear interpolation), so it costs
 O(n) per comb rather than O(n * teeth).
@@ -35,10 +46,14 @@ Settings:
   `fmin`/`fmax` (fold only where the comb lives) and optional `sideband_spacing` + `sideband_orders`.
   The list is a prior: every comb is tested for presence in every segment. Defaults (GW150914 hour):
   - H1 `16Hz` (15-2000 Hz) and `8Hz-odd` (16 Hz spacing, +8 Hz offset; 15-2000 Hz);
-  - L1 `1Hz+0.25` (0.999974419 Hz, +0.250694 Hz; 15-60 Hz), `1.9464Hz` (1.946428155 Hz; 15-60 Hz; sidebands
-    at +1, +2 and -1 x 26.525 mHz) and `0.1Hz-grid` (0.1 Hz; 15-2000 Hz).
-  - The -2 sideband of the 1.9464 Hz comb is dropped: in the research it was marginal (2 teeth, stack z 6.1,
-    in-window prediction gain -4 +- 2).
+  - L1 `1Hz+0.25` (0.999974419 Hz, +0.250694 Hz; 15-60 Hz), `1.9464Hz` (1.946428155 Hz; 15-60 Hz; tracked:
+    `track_phase=dict(n_phase=32, q=1e-7, knot=4.0)`, modulation at its `sideband_spacing` 26.525 mHz, no
+    sideband combs) and `0.1Hz-grid` (0.1 Hz; 15-2000 Hz).
+  - `track_phase` (per comb; None, True or a dict overriding `track.DEFAULTS`): `mod_spacing` (Hz; default the
+    comb's `sideband_spacing`), `n_phase` (32; 0 = no periodic part), `q` (1e-7 s^2/s; 0 = no slow delay),
+    `knot` (4 s), `gain` (True: fit the periodic complex gain), `iters` (8), `tau_sd` (0.03 s, weak prior on the
+    periodic delays), `halfwidth` (0.5 Hz: footprint around each tracked tooth, whose power the modulation
+    spreads). `track_phase` and `sideband_orders` exclude each other (ValueError).
   - Census candidates (docs/research/2026-12-24-o1-census.md), not cross-validated like the combs above:
     - H1 `1Hz+0.5` (1 Hz, +0.5 Hz, 15-50 Hz): the timing-LED comb, census z 3.1 / 2.9 / 8.7 in GW150914 /
       GW151012 / GW151226. On GW150914 all its significant teeth lie at or below 48.5 Hz; above 50 Hz a fold
@@ -72,8 +87,10 @@ Settings:
   a local spectral peak, while the footprint (which has no T) uses exact lattice points and +-0.05 Hz bands.
 
 State: `CombState.combs`, a list of `CombFit` per comb and sideband: name, spacing, offset, kept tooth indices,
-shrunk complex amplitudes, SNR^2 before shrinkage, and the presence diagnostics (`present`, `n_allowed`,
-`n_sig`, `n_null`, `stack_z`, `threshold`).
+shrunk complex amplitudes, SNR^2 before shrinkage, the presence diagnostics (`present`, `n_allowed`,
+`n_sig`, `n_null`, `stack_z`, `threshold`), and `track`: None for a fixed (or absent) comb, else a dict with
+`f_mod`, `tau_p`, `g_p` (complex), `knot`, `tau_s` (961 knots on the hour) and diagnostics (`cost_fixed`,
+`cost_tracked`, `sigma2`, `hist`). Amplitudes stay in strain; the state pickles.
 
 ## Fitting method
 1. Prepare the data:
@@ -112,6 +129,21 @@ shrunk complex amplitudes, SNR^2 before shrinkage, and the presence diagnostics 
 7. Leakage guard: a kept tooth must be a local peak of the hour's spectrum. If the DFT half a bin (1/2T) away on
    either side is larger, the power belongs to a line off the tooth (a sidelobe), and the tooth is dropped.
 8. A tooth within `min_separation`/T of a tooth an earlier comb kept is not fitted (the earlier comb has it).
+9. Tracked comb. **Presence is tested on the fixed fold first** (steps 3-5, unchanged): the tracked fit runs only
+   for a present comb; an absent tracked comb keeps no teeth and no track. A wandering comb loses coherence in a
+   fixed fold, so the test is conservative for it (the 1.9464 Hz comb still passes easily on GW150914: 18
+   significant teeth). Then, on all its allowed teeth:
+   - data: the prepared data with the faded samples kept (not hard-zeroed: a hard edge at the end of each fade
+     rings through any filter into the usable samples; the protected samples are zero in both, from before the
+     high-pass), band-limited and decimated, whitened in [fmin - 3, fmax + 3] Hz (16 s Welch PSD of the used
+     samples, 4 Hz running median, raised-cosine band edges), decimated to 128 Hz, unit variance;
+   - fit on the used samples only, block coordinate descent, 8 iterations: a | (tau, G) per-tooth
+     demodulation; g_p | (a, tau) linear least squares; (tau_p, tau_s) | (a, G) one Gauss-Newton step with step
+     halving (sparse normal equations; priors: random walk on tau_s, weak ridge on tau_p, mean of tau_p pinned
+     to 0); initialised by a fold over the modulation cycle (grid search of delay, then gain, per phase bin);
+   - amplitudes de-whitened per tooth; SNR^2 against the fold's local noise (the gain is normalised to mean
+     |G|^2 = 1); the shrinkage, the SNR^2 cut and the leakage guard of steps 6-7 as for a fixed comb.
+   Fit ~10 s on the hour, template 0.5 s.
 
 ## Evidence
 docs/research/2026-12-24-combs.md:
@@ -136,13 +168,55 @@ in 3 passes), every default candidate is present in the GW150914 hour:
 - BNS range +0.17 % (H1, 71.86 -> 71.99 Mpc) and +0.36 % (L1, 61.06 -> 61.29 Mpc); sigma(36+36) +0.18 % / +0.37 %.
 - Fit about 11-14 s per pass for both detectors (on-grid combs read off one FFT; 80 s with chirp-z transforms).
 
+Phase tracking of the L1 1.9464 Hz comb (docs/research/2026-12-24-comb-phase.md):
+- the fold at the 37.70 s cycle (32 bins, one delay and complex gain each) explains the comb's time variation:
+  chi2 2360 -> 764, noise expectation 736;
+- the tracked model reproduces the measured asymmetric sidebands without sideband parameters (median
+  |sb|/|main| over 18 strong teeth, data vs model): +1 0.59 vs 0.68, +2 0.47 vs 0.45, -1 0.21 vs 0.20,
+  -2 0.14 vs 0.17; ratio vs tooth index r = 0.99 / 1.00 for +1 / +2;
+- one-window prediction (64 held-out 5 s windows, whitened gain in their 4 s interiors):
+
+  | Model | Predicted | In-sample | vs v0.2 (paired sd) |
+  |---|---|---|---|
+  | fixed waveform | 397 | 404 | -131 (31) |
+  | v0.2, fixed + +-1, +-2 sidebands | 527 | 574 | 0 |
+  | v0.2 as integrated (+1, +2, -1) | 525 | 564 | -2 (4) |
+  | slow delay only | 554 | 771 | +26 (44) |
+  | periodic delay + gain only | 548 | 577 | +21 (15) |
+  | periodic delay (no gain) + slow | 895 | 1007 | +368 (45) |
+  | **periodic + slow (v0.3 settings)** | **940** | 1056 | **+412 (43)**, better in 80 % of windows |
+
+  q 3e-8 / 3e-7: -29 (9) / +12 (8); 16 or 64 knots: within +-9. The Laplace evidence prefers q ~ 1e-6, which
+  predicts worse (the L1 15-60 Hz noise is non-Gaussian), so q is set by prediction;
+- residual main teeth with 64 s line ratio > 2: 6 (v0.2) -> 2 (25.30 Hz, ratio 4.3, unchanged by any model: another
+  line; 33.09 Hz 3.8 -> 2.3); sidebands with ratio > 2: 6 / 3 / 3 -> 1 / 1 / 1; L1 BNS range +0.17 % over v0.2;
+- burst test (1e-17, hard edges, real data): state and template identical to the bit.
+
+Caveats: one hour only (the comb is present in GW150914 only among three O1 hours), so the cycle's period, shape
+and stability are known for this hour; `mod_spacing` is a setting, not fitted per segment. The physical origin
+is unknown (one hypothesis: a timing source that drifts and resynchronises every 37.7 s). The gain dip at the
+reset may partly be a knot-resolution effect (the delay moves ~25 ms within about one 1.2 s knot; 64 knots did
+not predict better). The cycle is coherent but evolves over the hour (a profile from three quarters explains
+44-79 % of the fourth's excess); the slow track absorbs part of that.
+
 Tests (`tests/test_model.py`, simulated white noise): recovery of teeth and a sideband with derived tolerances,
 absent comb, sideband needs its parent, stacked weak comb, a lone line on one tooth does not make a comb present
 (5 seeds), FFT fold = direct DFT (to float64 rounding), decimated = exact, leakage guard, near-coincident teeth,
 lattice selection, footprint, the default catalogue, a save/load round trip through the driver, and the
 protected-window test: a hard-edged
 x1000 burst filling the window leaves every array of the state and the template identical to the bit
-(seeds 0, 1, 2).
+(seeds 0, 1, 2). `tests/test_track.py` (a simulated comb with a 16 s delay cycle and a slow wander; thresholds
+derived from the parameter count and the Cramer-Rao delay error): tracked waveform and delay recovery, the
+fixed comb's loss matches the decoherence predicted from the truth, an absent tracked comb has no teeth and no
+track, prediction inside a protected window, the burst test through the tracked path (every state array, the
+track included, and the template identical to the bit, seeds 0-2), each part alone is worse, a save/load round
+trip through the driver, settings and footprint.
+
+Version history:
+- 0.1-0.2: presence-tested exact epoch fold (FFT on the 1/T grid, chirp-z off it), lattice grid, leakage guard,
+  `min_separation`; the 1.9464 Hz comb with sideband combs +1, +2, -1.
+- 0.3: `track_phase`: the 1.9464 Hz comb as one waveform with a periodic (37.70 s) delay and gain and a slow
+  random-walk delay, replacing its sideband combs; `_prepare(zero=False)`; per-comb footprint half-width.
 
 Open items:
 - The leakage guard also drops weak real teeth: in a synthetic SNR^2 ~ 3 regime it keeps 38 % of the true teeth
