@@ -23,6 +23,16 @@ chosen by blocked 5-fold cross-validation, jointly with a fixed sinusoid at exac
 the template (it keeps comb teeth, e.g. the H1 16 Hz comb at 240/480/720/960 Hz, out of the mains model). A
 harmonic is kept only if its tracked-phase coupling is significant (chi2 of Legendre-0/-2 couplings against
 the noise measured 2.5-4.5 Hz away, p < extra_alpha / number of harmonics) and its CV gain is positive.
+The gate uses only the Legendre-0 and -2 couplings, so it is conservative: a harmonic whose coupling is
+mostly fast amplitude modulation can fail it and is then left out of the template.
+
+Inside a protected window the template is extrapolated on the tracked phase, whose uncertainty is amplified
+n-fold at harmonic n. Each template-only term is therefore multiplied by exp(-n^2 sigma_phi(t)^2 / 2)
+(sigma_phi = `phi_std`, the posterior phase std), which costs nothing where the phase is well known. Tested:
+for a 32 s window (on seeds where the fit keeps the harmonic) the residual power at a high harmonic inside it is within 15% of the v1.1 (no extra harmonics)
+value, against a factor 2.2-2.4 without the shrinkage. Spline coupling bases that collapse to the same knots on
+a short segment are deduplicated. `footprint(ifo, fs=None)` lists harmonics 1-3 and 4-20 (the maximum set: which
+extra harmonics are kept depends on the fit); with `fs` given, bands at or above Nyquist are dropped.
 
 ## Parameters
 Settings (per detector where noted): `sigma`, `ell`, `slow` (per detector); `band` (50, 190) Hz,

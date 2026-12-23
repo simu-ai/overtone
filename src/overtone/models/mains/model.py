@@ -68,9 +68,11 @@ class MainsComponent(Component):
             out[key] = value
         return out
 
-    def footprint(self, ifo: str) -> Footprint:
+    def footprint(self, ifo: str, fs: float | None = None) -> Footprint:
+        # the maximum set (which extra harmonics are kept depends on the fit); with ``fs`` given, those at or above Nyquist are dropped
         ns = tuple(self.settings["harmonics"]) + tuple(self.settings.get("extra_harmonics", ()))
-        return Footprint(bands=tuple((60.0 * n - 1.0, 60.0 * n + 1.0) for n in ns))
+        return Footprint(bands=tuple((60.0 * n - 1.0, 60.0 * n + 1.0) for n in ns
+                                     if fs is None or 60.0 * n + 1.0 < fs / 2))
 
     def _prepare(self, segment: Segment) -> tuple[np.ndarray, np.ndarray]:
         """The data the fit may see, and where it may be used. Protected samples are zeroed BEFORE any
@@ -118,7 +120,13 @@ class MainsComponent(Component):
             raise ValueError("mains: extra harmonics need the tracker's sample grid")
         blocks = (t // s["cv_block"]).astype(int)
         folds = np.random.default_rng(0).permutation(blocks.max() + 1)[blocks] % 5
-        bases = [coupling_basis(t, span, o, ks) for o, ks in EXTRA_BASES]
+        # spline bases whose knot spacing exceeds T/2 collapse to the same span: keep one per knot count
+        cands, seen = [], set()
+        for o, ks in EXTRA_BASES:
+            key = None if ks is None else max(1, int(round((span[1] - span[0]) / ks)))
+            if (o, key) not in seen:
+                seen.add((o, key)); cands.append((o, ks))
+        bases = [coupling_basis(t, span, o, ks) for o, ks in cands]
         one = np.ones((len(t), 1))
         alpha = s["extra_alpha"] / len(ns)
         out = []
@@ -154,7 +162,7 @@ class MainsComponent(Component):
             if gains[j] <= 0:
                 continue
             c, *_ = np.linalg.lstsq(design(bases[j])[use], y[use], rcond=None)
-            o, ks = EXTRA_BASES[j]
+            o, ks = cands[j]
             out.append(HarmonicFit(n=n, order=o, knot_spacing=ks, span=span, coeffs=c[:-1], p_value=float(p),
                                    cv_gain=float(gains[j]), fixed_amp=float(np.abs(c[-1]))))
         return out
@@ -171,7 +179,10 @@ class MainsComponent(Component):
             for h in sorted(extra, key=lambda h: h.n):     # e^{i n ph} by successive products (no exp per n)
                 wn = wn * w ** (h.n - n); n = h.n
                 a = coupling_function(h.coeffs, h.span, h.order, h.knot_spacing)(t)
-                out[s0:s0 + chunk] += np.real(a * wn)
+                # MMSE shrinkage: the phase error is amplified n-fold, so inside a long protected window the
+                # extrapolated line is scaled by E[exp(i n dphi)] = exp(-n^2 sigma_phi^2 / 2)
+                shrink = np.exp(-0.5 * (h.n * np.interp(t, state.t, state.phi_std)) ** 2)
+                out[s0:s0 + chunk] += np.real(a * wn) * shrink
         return out
 
     def calibrate(self, segments: list[Segment], maxiter: int = 200) -> dict:
