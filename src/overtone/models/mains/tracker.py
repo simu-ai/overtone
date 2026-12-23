@@ -260,7 +260,7 @@ def _start(phi, t, use, span=10.0):
 
 
 def track_mains(x, fs, harmonics=(1, 2, 3), sigma=13e-3, ell=21.0, phase_diffusion=0.0, slow=None,
-                bandwidth=2.0, coupling_order=0, knot_spacing=None, iterations=4, taper=2.0, trim=None, noise_offsets=(-1.5, 1.5)):
+                bandwidth=2.0, coupling_order=0, knot_spacing=None, iterations=4, taper=2.0, trim=None, noise_offsets=(-1.5, 1.5), exclude=None):
     """Track the mains phase in x (any channel containing the lines) and return a MainsTrack.
 
     σ (Hz) and ℓ (s): Matérn-3/2 prior of the grid frequency (notebook 4: σ ≈ 13 mHz, ℓ ≈ 21 s).
@@ -273,6 +273,10 @@ def track_mains(x, fs, harmonics=(1, 2, 3), sigma=13e-3, ell=21.0, phase_diffusi
     Iteration: (1) initial φ, from two guesses (unwrapped phase of the cleanest harmonic; best constant
     frequency), (2) least-squares couplings, (3) EKF + RTS smoother for φ, back to (2). Of the two
     guesses the one with the higher final likelihood is kept.
+
+    exclude: optional boolean mask at the full rate of x, True = do not use. A decimated sample is dropped
+    from ``use`` (no EKF update, no coupling fit) if any full-rate sample in its 1/bandwidth window
+    (centred on the sample) is excluded.
     """
     harmonics = tuple(harmonics)
     bw = bandwidth
@@ -280,6 +284,14 @@ def track_mains(x, fs, harmonics=(1, 2, 3), sigma=13e-3, ell=21.0, phase_diffusi
     t, Z, noise = harmonic_bands(x, fs, harmonics, bw, taper, offsets=offs)
     trim = taper + 1 / bw if trim is None else trim
     use = (t >= trim) & (t <= t[-1] - trim)
+    if exclude is not None:
+        exclude = np.asarray(exclude, bool)
+        if exclude.shape != np.shape(x):
+            raise ValueError("exclude must have the same shape as x")
+        c = np.concatenate([[0], np.cumsum(exclude)])
+        lo = np.clip(np.round((t - 0.5 / bw) * fs).astype(int), 0, len(x))
+        hi = np.clip(np.round((t + 0.5 / bw) * fs).astype(int), 0, len(x))
+        use &= (c[hi] - c[lo]) == 0
     R = np.array([np.median([np.mean(np.abs(nz[use]) ** 2) for nz in nb]) for nb in noise])
 
     basis = coupling_basis(t, (t[0], t[-1]), coupling_order, knot_spacing)
