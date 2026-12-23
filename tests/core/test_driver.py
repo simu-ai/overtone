@@ -248,3 +248,48 @@ def test_no_requires_unchanged():
             tmpl[c.name] = c.template(prev[c.name], seg)
     for c in comps:
         np.testing.assert_array_equal(dec.templates[c.name]["H1"], tmpl[c.name])
+
+
+def _gain_event():
+    """512 s of L1-like data: the five L1 reference violins and the five L1 calibration lines, a protected window."""
+    from overtone.models.calibration.model import CalibrationComponent
+    from overtone.models.response.model import ResponseComponent
+    fs, dur = 4096, 512
+    rng = np.random.default_rng(0)
+    t = np.arange(fs * dur) / fs
+    g = 0.005 * np.sin(2 * np.pi * 0.01 * t)
+    x = rng.standard_normal(t.size)
+    for f in ResponseComponent.default_settings()["reference_lines"]["L1"]:
+        x += 4.0 * (1 + g) * np.cos(2 * np.pi * (f + 0.002) * t + rng.uniform(0, 2 * np.pi))
+    for f in CalibrationComponent.default_settings()["frequencies"]["L1"]:
+        x += 0.5 * (1 + g) * np.cos(2 * np.pi * (f + 0.001) * t + rng.uniform(0, 2 * np.pi))
+    gps = 1e9 + 300.0
+    seg = Segment(x, fs, 1e9, "L1", "synthetic", masks=(Interval(gps - 4, gps + 1),))
+    return Event("synthetic", gps, {"L1": seg})
+
+
+def test_refine_without_response_raises():
+    from overtone.models.calibration.model import CalibrationComponent
+    event = make_event()
+    with pytest.raises(ValueError, match=r"(?s)response.*gain_aware=False"):
+        refine(event, [CalibrationComponent()])
+    dec = refine(event, [CalibrationComponent({"gain_aware": False, "frequencies": {"H1": (1.5,)},
+                                               "band_halfwidth": 0.5})], max_passes=1)
+    assert dec.states["calibration"]["H1"].lines[0].coupling == 0j
+
+
+def test_save_load_round_trip_with_response(tmp_path):
+    from overtone.models.calibration.model import CalibrationComponent
+    from overtone.models.response.model import ResponseComponent
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")      # response may warn about weak candidate lines
+        dec = refine(_gain_event(), [ResponseComponent(), CalibrationComponent()], max_passes=2)
+    state = dec.states["calibration"]["L1"]
+    assert state.gain_t is not None and all(ln.gate is not None for ln in state.lines)
+    p = tmp_path / "dec.pkl"
+    dec.save(p)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        back = Decomposition.load(p)
+    np.testing.assert_array_equal(back.residual("L1"), dec.residual("L1"))
+    np.testing.assert_array_equal(back.templates["calibration"]["L1"], dec.templates["calibration"]["L1"])
