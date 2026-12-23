@@ -2,13 +2,18 @@
 
 Research note: docs/research/2026-12-24-combs.md. The fit is the exact epoch fold: every tooth's complex
 amplitude is the least-squares (= DFT) projection at its exact frequency over the usable samples, computed for
-all teeth at once with a chirp-z transform. Teeth are shrunk towards zero by their local signal-to-noise ratio
-(positive-part James-Stein), which keeps the strong teeth, keeps part of the sub-threshold ones and drops noise.
+all teeth at once: read off the FFT of the hour when the comb sits on the 1/T grid (spacing*T and offset*T
+integers: exact and fast), else a chirp-z transform on a band-limited decimated copy. Teeth are shrunk towards
+zero by their local signal-to-noise ratio (positive-part James-Stein), which keeps the strong teeth, keeps part
+of the sub-threshold ones and drops noise. A kept tooth must also be a local peak of the hour's spectrum (no
+larger DFT half a bin away), so a line just off a tooth does not leak into it.
 
 Presence is tested, not assumed: a comb (or one of its sidebands) contributes only if at least
 ``min_sig_teeth`` of its allowed teeth pass a Bonferroni threshold against the local noise, and more than in
-any of its rigidly shifted copies; or if its stacked excess sum(snr2 - 1) beats all shifted copies by a robust
-z of ``stack_z`` (many weak teeth, e.g. the H1 odd 8 Hz teeth). A sideband also needs its main comb. Several O1 combs come
+any of its rigidly shifted copies; or if its stacked excess beats all shifted copies by a robust z of
+``stack_z`` (many weak teeth, e.g. the H1 odd 8 Hz teeth). The stack leaves out the loudest ``min_sig_teeth``
+teeth and clips the rest at the loud-test threshold (comb and copies alike), so one unrelated line on one tooth
+cannot carry it. A sideband also needs its main comb. Several O1 combs come
 and go between hours (docs/research/2026-12-24-o1-census.md), so the candidate list is a prior, not a model.
 """
 from __future__ import annotations
@@ -61,33 +66,70 @@ def tooth_amplitudes(z, n_used, fs, spacing, offset, K, q=1):
     return 2 * q * A / n_used
 
 
+def _on_grid(x, T, tol=1e-6):
+    return abs(x * T - round(x * T)) < tol
+
+
+class _Transform:
+    """Tooth amplitudes of the prepared data z (n_used samples in use), at k*spacing + offset for k = 0..K-1, and
+    the same at extra offsets (null copies, half-bin neighbours). On the 1/T grid they are read off one FFT of z by
+    index (exact); off the grid, a chirp-z transform of a band-limited decimated copy (cut >= 10 Hz above the
+    highest tooth)."""
+
+    def __init__(self, z, n_used, fs, decimate=True):
+        self.z, self.n_used, self.fs, self.n = z, n_used, fs, len(z)
+        self.T = self.n / fs
+        self.decimate = decimate
+        self._X = None       # rfft(z)
+        self._Xh = None      # DFT of z at the half bins j + 1/2
+        self._dec = {}
+
+    @property
+    def X(self):
+        if self._X is None:
+            self._X = np.fft.rfft(self.z)
+        return self._X
+
+    @property
+    def Xh(self):
+        if self._Xh is None:
+            n = np.arange(self.n)
+            self._Xh = np.fft.fft(self.z * np.exp(-1j * np.pi * n / self.n))[: self.n // 2 + 1]
+        return self._Xh
+
+    def _decimated(self, fmax, margin=10.0):
+        q = 1
+        if self.decimate:
+            while self.n % (2 * q) == 0 and self.fs / (4 * q) >= fmax + margin:
+                q *= 2
+        if q == 1:
+            return self.z, self.fs, 1
+        if q not in self._dec:
+            m = self.n // q
+            self._dec[q] = np.fft.irfft(self.X[:m // 2 + 1], m) / q
+        return self._dec[q], self.fs / q, q
+
+    def teeth(self, spacing, offset, K, shifts=(0.0,)):
+        """Amplitudes, one row per shift (in 1/T bins; integers or halves)."""
+        T = self.T
+        if _on_grid(spacing, T) and _on_grid(offset, T):
+            j0 = np.arange(K) * int(round(spacing * T)) + int(round(offset * T))
+            last = self.n // 2
+            out = []
+            for s in shifts:          # integers, or halves: X(j + s) = Xh[j + s - 1/2]
+                X, j = (self.X, j0 + int(s)) if float(s).is_integer() else (self.Xh, j0 + int(np.floor(s)))
+                # copies past 0 Hz or Nyquist are clipped; they only serve teeth outside any allowed band
+                out.append(X[np.clip(j, 0, last)])
+            return 2 * np.array(out) / self.n_used
+        hi = offset + (K - 1) * spacing + max(abs(s) for s in shifts) / T
+        zz, fz, q = self._decimated(hi)
+        return np.array([tooth_amplitudes(zz, self.n_used, fz, spacing, offset + s / T, K, q) for s in shifts])
+
+
 def _noise(null):
     """Local noise variance per tooth from the shifted copies: the median (exponential: / ln 2), but not below
     the mean of all but the loudest copy (robust to one neighbouring line)."""
     return np.maximum(np.median(null, 0) / np.log(2), np.sort(null, 0)[:-1].mean(0))
-
-
-class _Decimator:
-    """Band-limited, decimated copies of the prepared data, made from one FFT and cached per factor. Exact for
-    the teeth up to small leakage from beyond the cut (the cut is >= `margin` Hz above the highest tooth)."""
-
-    def __init__(self, z, fs):
-        self.z, self.fs, self.n = z, fs, len(z)
-        self._X = None
-        self._cache = {}
-
-    def get(self, fmax, margin=10.0):
-        q = 1
-        while self.n % (2 * q) == 0 and self.fs / (4 * q) >= fmax + margin:
-            q *= 2
-        if q == 1:
-            return self.z, self.fs, 1
-        if q not in self._cache:
-            if self._X is None:
-                self._X = np.fft.rfft(self.z)
-            m = self.n // q
-            self._cache[q] = np.fft.irfft(self._X[:m // 2 + 1], m) / q
-        return self._cache[q], self.fs / q, q
 
 
 def _comb_spec(c):
@@ -117,6 +159,20 @@ def lattice_mask(f, gens, tol):
     return ok
 
 
+def _stack(snr2, Zc, thr, n_drop):
+    """Stacked evidence for many weak teeth, robust to a few loud ones: leave out the n_drop loudest teeth, clip the
+    rest at the loud-test threshold, and sum (snr2 - 1); the same for every shifted copy (rows of Zc). The z uses
+    the copies' robust spread, but not below sqrt(n), the sd of a sum of n unit-exponential noise teeth (12 copies
+    can scatter little by chance). Returns (stack, copies' stacks, z)."""
+    def total(x):
+        x = np.sort(x, axis=-1)[..., :max(x.shape[-1] - n_drop, 0)]
+        return np.sum(np.minimum(x, thr) - 1, axis=-1), x.shape[-1]
+    stack, n = total(snr2)
+    stack_c, _ = total(Zc)
+    sd = max(1.4826 * np.median(np.abs(stack_c - np.median(stack_c))), np.sqrt(max(n, 1)))
+    return float(stack), stack_c, float((stack - np.median(stack_c)) / sd)
+
+
 class CombComponent(Component):
     name = "comb"
     version = "0.2"
@@ -131,8 +187,8 @@ class CombComponent(Component):
                 "H1": (
                     dict(name="16Hz", spacing=16.0, offset=0.0, fmax=2000.0),
                     dict(name="8Hz-odd", spacing=16.0, offset=8.0, fmax=2000.0),
-                    # census candidate (timing LEDs; weak in GW150914, 30 teeth in GW151226): band as in the census
-                    dict(name="1Hz+0.5", spacing=1.0, offset=0.5, fmax=300.0),
+                    # census candidate (timing LEDs, 30 teeth in GW151226); in GW150914 significant only up to 48.5 Hz
+                    dict(name="1Hz+0.5", spacing=1.0, offset=0.5, fmax=50.0),
                 ),
                 "L1": (
                     dict(name="1Hz+0.25", spacing=0.999974419, offset=0.250694, fmax=60.0),
@@ -141,16 +197,20 @@ class CombComponent(Component):
                     # OMC-dither family: one-sided lattice a*22.7 + b*25.6 Hz (a, b >= 0) on the 0.1 Hz grid
                     dict(name="0.1Hz-grid", spacing=0.1, offset=0.0, fmax=2000.0, lattice=(22.7, 25.6),
                          select="significant"),
-                    # census candidate (GW151226 only; teeth n = 2, 3, 5, 6, 7 seen at 1/64 Hz resolution)
-                    dict(name="11.985Hz", spacing=11.98486, offset=0.0, fmax=100.0),
+                    # census candidate (strong in GW151226). Spacing from a fine scan of the GW150914 lines at
+                    # 23.96980 and 35.95474 Hz; teeth 2 and 3 only (fmax 40 Hz): an exact fold needs the spacing
+                    # to << 1/(2 k_max T), which the census (1/64 Hz spectra) did not give for higher teeth
+                    dict(name="11.985Hz", spacing=11.98490, offset=0.0, fmax=40.0),
                 ),
             },
             "fmin": 15.0,              # Hz, default lowest tooth
             "fmax": 2000.0,            # Hz, default highest tooth
-            # bands never fitted: violin modes, and +-10 mHz around calibration lines (narrow: a comb tooth
-            # 50 mHz from a calibration line, e.g. L1 35.2498 Hz next to 35.3 Hz, is a real tooth)
+            # bands never fitted: violin modes, the H1 stochastic lines at 27.4-28.2 Hz, and +-10 mHz around
+            # calibration lines (narrow: a comb tooth 50 mHz from a calibration line, e.g. L1 35.2498 Hz next to
+            # 35.3 Hz, is a real tooth)
             "exclude": {
-                "H1": ((299, 304), (484, 509), (598, 607), (906, 908), (987, 1011), (1455, 1500), (1919, 1973),
+                "H1": ((27.4, 28.2), (299, 304), (484, 509), (598, 607), (906, 908), (987, 1011), (1455, 1500),
+                       (1919, 1973),
                        (35.89, 35.91), (36.69, 36.71), (37.29, 37.31), (331.89, 331.91), (1083.69, 1083.71)),
                 "L1": ((305, 316), (498, 518), (611, 631), (918, 920), (990, 1033), (1456, 1512), (1908, 1991),
                        (33.69, 33.71), (34.69, 34.71), (35.29, 35.31), (331.29, 331.31), (1083.09, 1083.11)),
@@ -162,7 +222,8 @@ class CombComponent(Component):
             "presence_p": 0.01,        # per-comb false-alarm probability of one tooth passing (Bonferroni)
             "min_sig_teeth": 2,        # present if at least this many teeth pass (and more than in any shifted copy)
             "stack_z": 6.0,            # or if its stacked excess beats every shifted copy by this robust z
-            "footprint_halfwidth": 0.05,   # Hz around each possible tooth in the footprint
+            "min_separation": 3.0,     # 1/T bins: a tooth this close to one kept by an earlier comb is left to it
+            "footprint_halfwidth": 0.05,   # Hz around each possible tooth in the footprint (a superset)
             "decimate": True,          # fit low-fmax combs on a band-limited decimated copy (same answer, faster)
         }
 
@@ -240,18 +301,19 @@ class CombComponent(Component):
     def fit(self, segment: Segment, previous=None, context=None) -> CombState:
         z, use = self._prepare(segment)
         n_used, fs, T = int(use.sum()), segment.fs, segment.duration
-        dec = _Decimator(z, fs)
+        tr = _Transform(z, n_used, fs, self.settings["decimate"])
         state = CombState()
         present = {}
         taken = np.array([])                      # tooth frequencies already claimed by an earlier comb
+        sep = self.settings["min_separation"] / T
+        n_drop = self.settings["min_sig_teeth"]
         for name, sp, off, lo, hi, parent, extra in self._combs(segment.ifo):
             K = int(np.floor((hi - off) / sp)) + 1
             if K < 1:
                 continue
-            zz, fz, q = dec.get(hi) if self.settings["decimate"] else (z, fs, 1)
-            a = tooth_amplitudes(zz, n_used, fz, sp, off, K, q)
-            null = np.array([np.abs(tooth_amplitudes(zz, n_used, fz, sp, off + o / T, K, q)) ** 2
-                             for o in NULL_OFFSETS])
+            rows = tr.teeth(sp, off, K, (0.0, -0.5, 0.5) + NULL_OFFSETS)
+            a, a_lo, a_hi = rows[0], rows[1], rows[2]
+            null = np.abs(rows[3:]) ** 2
             # robust to a neighbouring line in one offset, but not below the mean of the quieter offsets
             noise = _noise(null)
             f = np.arange(K) * sp + off
@@ -259,8 +321,10 @@ class CombComponent(Component):
             if extra["lattice"] is not None:
                 ok &= lattice_mask(f, extra["lattice"], 0.25 / T)
             if len(taken):
+                # a tooth within min_separation/T of one an earlier comb kept would share its power (the DFTs of
+                # sinusoids 1-3 bins apart are not orthogonal over the used samples): leave it to that comb
                 j = np.searchsorted(taken, f).clip(1, len(taken) - 1)
-                ok &= np.minimum(np.abs(f - taken[j - 1]), np.abs(f - taken[j])) > 0.5 / T
+                ok &= np.minimum(np.abs(f - taken[j - 1]), np.abs(f - taken[j])) > sep
             snr2 = np.abs(a) ** 2 / noise
             n_ok = int(ok.sum())
             # P(tooth > thr | noise) = p / n_ok, allowing for the noise being estimated from 11-12 copies:
@@ -272,16 +336,16 @@ class CombComponent(Component):
             # unrelated lines and non-Gaussian noise near the comb, which a fixed count cannot
             Zc = np.array([null[i] / _noise(np.delete(null, i, 0)) for i in range(len(null))])[:, ok]
             n_null = int((Zc > thr).sum(1).max())
-            # stacked evidence for many weak teeth: sum(snr2 - 1) against the same sum for the shifted copies
-            stack, stack_c = float(np.sum(snr2[ok] - 1)), np.sum(Zc - 1, 1)
-            mad = 1.4826 * np.median(np.abs(stack_c - np.median(stack_c))) + 1e-12
-            stack_z = float((stack - np.median(stack_c)) / mad)
+            stack, stack_c, stack_z = _stack(snr2[ok], Zc, thr, n_drop)
             loud = n_sig >= self.settings["min_sig_teeth"] and n_sig > n_null
             weak = stack_z > self.settings["stack_z"] and stack > stack_c.max()
             is_present = (loud or weak) and present.get(parent, True)
             present[name] = is_present
             floor = thr if extra["select"] == "significant" else self.settings["min_snr2"]
             keep = ok & (snr2 > floor) if is_present else np.zeros(K, bool)
+            # a kept tooth must be a local peak of the hour's spectrum: if the DFT half a bin away is larger, the
+            # power belongs to a line off the tooth (leakage), not to the comb
+            keep &= np.abs(a) ** 2 >= np.maximum(np.abs(a_lo) ** 2, np.abs(a_hi) ** 2)
             shrink = 1 - 1 / snr2[keep]               # positive-part James-Stein weight
             k = np.nonzero(keep)[0]
             state.combs.append(CombFit(name, sp, off, k, a[keep] * shrink, snr2[keep], is_present, n_ok, n_sig,
