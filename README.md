@@ -12,14 +12,46 @@ uv add <package>             # add a dependency
 ```
 
 Core packages: `gwpy`, `gwosc`, `pycbc` (+ LALSuite waveforms), `numpy`, `scipy`, `matplotlib`, `astropy`, `h5py`, `pandas`.
-Dev: `jupyterlab`, `ipykernel`, `nbconvert`.
+Dev: `jupyterlab`, `ipykernel`, `nbconvert`, `pytest`.
+
+## Usage
+```bash
+uv run pytest                # core, diagnostics and every model's tests (no network or data files needed)
+uv run jupyter nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.timeout=1800 Notebooks/smart_filters.ipynb   # run the framework on GW150914
+```
+
+The smart-filters framework splits the strain into known noise (one physical model per noise source),
+signal, and residual. The models are fitted jointly by iterative refinement (backfitting): each one refits to
+the data minus all the others' templates until nothing changes. See
+`docs/superpowers/specs/2026-12-23-smart-filters-design.md` for the design, and `docs/CONTRIBUTING.md` for
+how to add a model.
 
 ## Layout
-- `Notebooks/` — Jupyter notebooks
-  - `01_example_gw_event.ipynb` — GW150914 strain + Q-transform/STFT spectrograms (env smoke test; needs network to fetch GWOSC data)
-  - `02_processing_steps.ipynb` — GW150914 step by step: raw → 60 Hz notch → 30–500 Hz band-pass → matched-filter template → residual, each with strain + dynamic spectrum
-  - `03_deterministic_components.ipynb` — find, test (envelope CV / phase / autocorrelation) and iteratively peel deterministic spectral lines; saves the fitted components to `data/`
-  - `04_mains_wobble.ipynb` — 60 Hz grid-frequency wobble measured with magnetometer witnesses (GW170814 auxiliary release, 10 × 64 s per detector spread over 3 h): statistics, Matérn-3/2 model, harmonic locking, witness-template subtraction
-  - `05_kalman_mains_tracker.ipynb` — witness-free Kalman tracker of the mains phase (EKF + RTS smoother, Matérn-3/2 wobble, 60/120/180 Hz jointly): validated against magnetometers on GW170814, then applied to the GW150914 hour (line removal, wobble re-fit, grid frequency at the merger); saves tracks to `data/`
-- `src/overtone/` — shared code (`data.py`: strain loading/caching + range-request access to the GW170814 aux tar, `lines.py`: line finding, determinism test, sinusoid templates, peeling loop, `mains.py`: witness phase tracking, wobble statistics, phasor templates, `tracker.py`: Kalman mains-phase tracker and line template)
-- `data/` — local strain files (gitignored); notebooks download what they need on first run
+```
+src/overtone/
+  core/                 framework: Segment, Event, protected masks, Component base, refit driver
+                        (refine, Decomposition), model registry, save/load
+  models/               one folder per model, named after the source (never numbered)
+    _template/          copy this to start a new model
+    mains/              60/120/180 Hz power mains (Kalman phase tracker)
+    calibration/        calibration lines
+    signal/             joint H1+L1 compact-binary waveform
+                        each model: MODEL.md (model card and stage), model.py, research/, tests/
+  diagnostics/          residual suite: whiteness, Gaussianity, time-frequency excess, cross-detector
+                        coherence, line finder; report() and footprint_check() for a decomposition
+  dsp.py                shared DSP helpers (baseband, bandlimit, line_excess)
+  data.py               GWOSC loading (load_strain, load_event) and the GW170814 auxiliary release
+Notebooks/
+  01_example_gw_event.ipynb   GW150914 strain and spectrograms (environment smoke test; needs network)
+  smart_filters.ipynb         runs the framework on GW150914 (H1 + L1)
+tests/                  core and diagnostics tests
+docs/                   design documents, contributor guide (CONTRIBUTING.md)
+data/                   local strain files and saved runs (gitignored); downloaded on first use
+```
+
+Each model's stage (`research` → `fit` → `validated`) is in its `MODEL.md`.
+
+The earlier research notebooks 02–05 (processing steps, deterministic line peeling, mains wobble from
+witnesses, Kalman mains tracker) were removed in the reorganisation; they live in commit `54e547a`. Their
+findings are carried by the model cards (`models/mains/MODEL.md`, `models/calibration/MODEL.md`).
