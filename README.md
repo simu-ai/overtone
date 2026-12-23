@@ -18,7 +18,7 @@ Dev: `jupyterlab`, `ipykernel`, `nbconvert`, `pytest`.
 ```bash
 uv run pytest                # core, diagnostics and every model's tests (no network or data files needed)
 uv run jupyter nbconvert --to notebook --execute --inplace \
-    --ExecutePreprocessor.timeout=1800 Notebooks/smart_filters.ipynb   # run the framework on GW150914
+    --ExecutePreprocessor.timeout=2400 Notebooks/smart_filters.ipynb   # run the framework on GW150914
 ```
 
 The smart-filters framework splits the strain into known noise (one physical model per noise source),
@@ -37,6 +37,7 @@ src/overtone/
     response/           common detector-gain wobble g(t) from the violin lines (no template)
     mains/              60/120/180 Hz power mains (Kalman phase tracker)
     calibration/        calibration lines, modulated by g(t) where a shared-cause gate passes
+    comb/               combs (periodic disturbances): exact epoch fold per candidate comb, presence-tested
     signal/             joint H1+L1 compact-binary waveform
                         each model: MODEL.md (model card and stage), model.py, research/, tests/
   diagnostics/          residual suite: whiteness, Gaussianity, time-frequency excess, cross-detector

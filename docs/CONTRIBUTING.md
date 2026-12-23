@@ -25,7 +25,8 @@ list. A contribution is one folder.
      empty `requires` never see `context`.
    - `template(state, segment)`: the real `float64` array (length `segment.n`) that this component
      contributes to the data. It is evaluated across the protected window too.
-   - `footprint(ifo)`: the frequency bands (and times) the model touches.
+   - `footprint(ifo)`: the frequency bands (and times) the model touches (the maximum set). Mains and comb also
+     accept `fs=None` and then drop what lies at or above Nyquist.
    - `default_settings()` for shared settings, and `calibrate(segments)` if they are fitted across
      segments.
 
