@@ -162,11 +162,16 @@ In the framework (`Notebooks/smart_filters.ipynb`, order response, mains, calibr
 in 3 passes), every default candidate is present in the GW150914 hour:
 - H1 16 Hz (75 significant, 104 teeth kept), 8 Hz-odd (stacked z 15.7, 52 kept), 1 Hz + 0.5 Hz (28 significant,
   32 kept, 15-50 Hz; its folded waveform is a pulse at the full second);
-- L1 1 Hz + 0.25 Hz (36 kept), 1.9464 Hz (21) with sidebands +1, +2, -1 (22, 19, 12), the grid (94) and the
+- L1 1 Hz + 0.25 Hz (36 kept), 1.9464 Hz (22, phase-tracked; 18 significant on the fixed fold), the grid (94) and the
   11.985 Hz comb on teeth 2 and 3 (23.970 and 35.955 Hz, both significant; at most 1 in a shifted copy). The
   census had this comb in GW151226 only; here it is weak (<= 2.2e-23).
-- BNS range +0.17 % (H1, 71.86 -> 71.99 Mpc) and +0.36 % (L1, 61.06 -> 61.29 Mpc); sigma(36+36) +0.18 % / +0.37 %.
-- Fit about 11-14 s per pass for both detectors (on-grid combs read off one FFT; 80 s with chirp-z transforms).
+- BNS range +0.17 % (H1, 71.86 -> 71.99 Mpc) and +0.55 % (L1, 61.06 -> 61.40 Mpc; +0.36 % with v0.2);
+  sigma(36+36) +0.18 % / +0.55 %.
+- L1 1.9464 Hz teeth with line ratio > 2: 17 -> 2 (v0.2: 17 -> 9); max ratio 8.3 -> 4.3. The track: slow delay
+  rms 2.9 ms, periodic delay range 26.5 ms, gain minimum 0.43.
+- One-window prediction of the integrated v0.3 (64 windows, as in the table above): 927 (research fitter 940).
+- Fit about 14 s per pass for both detectors (on-grid combs read off one FFT; the tracked comb ~4-10 s; 80 s with
+  chirp-z transforms).
 
 Phase tracking of the L1 1.9464 Hz comb (docs/research/2026-12-24-comb-phase.md):
 - the fold at the 37.70 s cycle (32 bins, one delay and complex gain each) explains the comb's time variation:
