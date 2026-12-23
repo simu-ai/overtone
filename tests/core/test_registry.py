@@ -20,7 +20,7 @@ def extra_models(monkeypatch, tmp_path):
 
 
 def test_discovers_real_models():
-    assert {"mains", "calibration", "signal"} <= set(registry.available())
+    assert {"mains", "calibration", "signal", "response"} <= set(registry.available())
 
 
 def test_broken_model_reported(extra_models):
