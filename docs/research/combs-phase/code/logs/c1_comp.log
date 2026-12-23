@@ -1,0 +1,2 @@
+fit 11.5 s, template 0.6 s; teeth kept 23; cost fixed 484641 -> tracked 475660; hist [(481232.8, 1.0), (476193.8, 1.0), (475713.6, 1.0), (475677.2, 1.0), (475670.4, 1.0), (475666.5, 1.0), (475663.4, 1.0), (475660.8, 1.0)]
+in-sample whitened gain: component 15117; research fit 15044; |comp - research|^2 2 vs |research|^2 14957

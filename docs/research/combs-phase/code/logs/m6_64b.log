@@ -1,0 +1,4 @@
+fixed                  in-window gain pred    396.6  full    404.1  power    334.7  |pred-full|^2    0.01; full-hour in-sample gain   5131.3  (458 s)
+both:32:3e-7:4         in-window gain pred    951.7  full   1103.6  power   1052.9  |pred-full|^2   44.23; full-hour in-sample gain  16027.2  (1456 s)
+bothng:32:1e-7:4       in-window gain pred    895.1  full   1007.0  power    956.5  |pred-full|^2   20.83; full-hour in-sample gain  14395.0  (1176 s)
+per:32                 in-window gain pred    548.1  full    577.3  power    553.5  |pred-full|^2    0.12; full-hour in-sample gain   8587.8  (1288 s)

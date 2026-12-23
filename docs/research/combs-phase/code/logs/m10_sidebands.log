@@ -1,0 +1,10 @@
+both:32:1e-7:4: 18 strong teeth
+  m=-2: median ratio data 0.14, template 0.17; corr across teeth 0.40; corr(ratio_template, k) 0.97
+  m=-1: median ratio data 0.21, template 0.20; corr across teeth 0.58; corr(ratio_template, k) 0.65
+  m=+1: median ratio data 0.59, template 0.68; corr across teeth 0.77; corr(ratio_template, k) 0.99
+  m=+2: median ratio data 0.47, template 0.45; corr across teeth 0.92; corr(ratio_template, k) 1.00
+per:32: 18 strong teeth
+  m=-2: median ratio data 0.14, template 0.15; corr across teeth 0.39; corr(ratio_template, k) 0.93
+  m=-1: median ratio data 0.21, template 0.22; corr across teeth 0.57; corr(ratio_template, k) -0.28
+  m=+1: median ratio data 0.59, template 0.63; corr across teeth 0.79; corr(ratio_template, k) 0.99
+  m=+2: median ratio data 0.47, template 0.45; corr across teeth 0.93; corr(ratio_template, k) 1.00

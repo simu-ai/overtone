@@ -1,0 +1,4 @@
+sigma2 0.06856393576402338
+nb 32 ds 2.0 q 3e-06 s^2/s (sd per 4 s 3.46 ms): log evidence -486833.7; in-sample gain 18088; tau_s rms 3.61 ms (22 s)
+nb 32 ds 2.0 q 1e-05 s^2/s (sd per 4 s 6.32 ms): log evidence -487253.8; in-sample gain 18686; tau_s rms 3.82 ms (21 s)
+nb 32 ds 2.0 q 3e-05 s^2/s (sd per 4 s 10.95 ms): log evidence -487904.2; in-sample gain 18990; tau_s rms 4.06 ms (21 s)

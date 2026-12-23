@@ -1,0 +1,5 @@
+proto                  in-window gain pred    113.3  full    124.7  power    138.3  |pred-full|^2    3.22; full-hour in-sample gain   8581.2  (155 s)
+proto_nosb             in-window gain pred     77.1  full     78.7  power     84.5  |pred-full|^2    0.22; full-hour in-sample gain   5124.2  (39 s)
+fixed                  in-window gain pred     76.7  full     78.7  power     83.8  |pred-full|^2    0.00; full-hour in-sample gain   5131.3  (127 s)
+
+[exited with code 0]
