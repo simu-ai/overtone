@@ -66,3 +66,19 @@ def test_stage_parsed(extra_models):
     (pkg / "MODEL.md").write_text("---\nname: staged\nstage: fit\nkind: noise\n---\n# Staged\n")
     registry.discover(refresh=True)
     assert registry.stage("staged") is Stage.FIT
+
+
+def test_duplicate_name_reported_first_kept(extra_models):
+    from overtone.models.mains.model import MainsComponent
+    pkg = extra_models / "copycat"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text(textwrap.dedent("""
+        from overtone.models._template.model import TemplateComponent
+        class Copycat(TemplateComponent):
+            name = "mains"
+        COMPONENT = Copycat
+    """))
+    registry.discover(refresh=True)
+    assert registry.get("mains") is MainsComponent
+    err = registry.errors()["copycat"]
+    assert "'mains'" in err and "'copycat'" in err

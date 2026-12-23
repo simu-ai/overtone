@@ -28,6 +28,9 @@ def _scan() -> tuple[dict[str, type[Component]], dict[str, str]]:
                 raise AttributeError("package defines no COMPONENT")
             if not (isinstance(comp, type) and issubclass(comp, Component)):
                 raise TypeError("COMPONENT is not a Component subclass")
+            if comp.name in found:
+                raise ValueError(f"component name {comp.name!r} is already used by model folder "
+                                 f"{_folders[comp.name]!r}; keeping that one, ignoring {info.name!r}")
             found[comp.name] = comp
             _folders[comp.name] = info.name
         except Exception as exc:  # a broken contribution must not hide the others

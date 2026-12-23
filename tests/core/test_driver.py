@@ -1,9 +1,10 @@
+import pickle
 import warnings
 
 import numpy as np
 import pytest
 
-from overtone.core import Component, Event, Segment, refine, Decomposition
+from overtone.core import Component, Decomposition, Event, Interval, Segment, refine
 
 F0 = 0.3
 
@@ -53,12 +54,12 @@ class Bad(Component):
         return np.full(segment.n, np.nan)
 
 
-def make_event():
+def make_event(masks=(), noise_seed=0):
     fs = 10.0
     t = np.arange(int(20 * fs)) / fs
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(noise_seed)
     x = 1.0 + 0.2 * t + 2 * np.sin(2 * np.pi * F0 * t + 0.5) + rng.normal(0, 0.01, t.size)
-    return Event("toy", 0.0, {"H1": Segment(x, fs, 0.0, "H1", "toy")})
+    return Event("toy", 0.0, {"H1": Segment(x, fs, 0.0, "H1", "toy", masks=masks)})
 
 
 def slope(dec):
@@ -97,16 +98,56 @@ def test_save_load_roundtrip(tmp_path):
     dec = refine(make_event(), [Trend(), Tone()], max_passes=5)
     p = tmp_path / "dec.pkl"
     dec.save(p)
+    with open(p, "rb") as f:
+        blob = pickle.load(f)
+    assert "templates" not in blob and not any(isinstance(c, Component) for c in blob["components"])
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         back = Decomposition.load(p)
     assert np.array_equal(back.residual("H1"), dec.residual("H1"))
+    assert np.array_equal(back.signal("H1"), dec.signal("H1"))
+    assert [type(c) for c in back.components] == [Trend, Tone]
+    assert back.converged == dec.converged and len(back.history) == len(dec.history)
     Tone.version = "2"
     try:
         with pytest.warns(UserWarning, match="tone"):
             Decomposition.load(p)
     finally:
         Tone.version = "1"
+
+
+def test_save_without_data_reloads_event(tmp_path, monkeypatch):
+    import overtone.data as data
+    masks = (Interval(9.0, 11.0),)
+    calls = []
+
+    def fake_load_event(**kwargs):
+        calls.append(kwargs)
+        return make_event(masks)
+
+    monkeypatch.setitem(data.EVENTS, "toy", 0.0)
+    monkeypatch.setattr(data, "load_event", fake_load_event)
+    dec = refine(make_event(masks), [Trend(), Tone()], max_passes=5)
+    p = tmp_path / "dec.pkl"
+    dec.save(p, include_data=False)
+    back = Decomposition.load(p)
+    assert calls == [{"name": "toy", "t0": 0.0, "duration": 20.0, "protect": (9.0, 11.0)}]
+    assert np.array_equal(back.residual("H1"), dec.residual("H1"))
+    monkeypatch.setattr(data, "load_event", lambda **kw: make_event(masks, noise_seed=1))
+    with pytest.raises(ValueError, match="H1: reloaded strain differs"):
+        Decomposition.load(p)
+    with pytest.raises(ValueError, match="include_data=False"):
+        refine(make_event(), [Trend()], max_passes=1).save(p, include_data=False)
+
+
+def test_diagnostics_recorded_per_pass():
+    seen = []
+    dec = refine(make_event(), [Trend(), Tone()], max_passes=3, tol=1e-12,
+                 diagnostics=lambda d: {"rms": float(np.sqrt(np.mean(d.residual("H1") ** 2)))},
+                 callback=lambda r: seen.append(r.diagnostics))
+    rms = [r.diagnostics["rms"] for r in dec.history]
+    assert len(rms) == 3 and rms[-1] <= rms[0] and seen == [r.diagnostics for r in dec.history]
+    assert refine(make_event(), [Trend()], max_passes=1).history[0].diagnostics is None
 
 
 @pytest.mark.parametrize("make", [lambda n: np.zeros(n + 1), lambda n: np.zeros((n, 1)),

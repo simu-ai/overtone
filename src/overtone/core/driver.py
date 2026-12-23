@@ -1,6 +1,8 @@
 """Iterative refit driver: backfitting of components against each other's residuals."""
 from __future__ import annotations
 
+import hashlib
+import importlib
 import pickle
 import time
 import warnings
@@ -13,12 +15,15 @@ import numpy as np
 from .component import Component
 from .segment import Event
 
+_FORMAT = 2
+
 
 @dataclass
 class PassRecord:
     index: int
     changes: dict[str, dict[str, float]]   # component -> ifo -> relative template change
-    seconds: float
+    seconds: float                          # fitting time of the pass (diagnostics not included)
+    diagnostics: dict | None = None         # result of refine(..., diagnostics=...) after this pass
 
 
 @dataclass
@@ -46,22 +51,93 @@ class Decomposition:
     def signal(self, ifo: str) -> np.ndarray:
         return self._sum(ifo, "signal")
 
-    def save(self, path) -> None:
-        versions = {c.name: c.version for c in self.components}
+    def save(self, path, include_data: bool = True) -> None:
+        """Pickle the fitted states, the run history and how to rebuild each component (class path, version,
+        settings). Templates are not stored; :meth:`load` recomputes them from the states.
+
+        With ``include_data=False`` the strain is not stored either, only the :func:`overtone.data.load_event`
+        arguments that reproduce it (plus a checksum per detector, checked on load). That needs an event
+        loaded by ``load_event`` with a single protected interval.
+        """
+        blob = {
+            "format": _FORMAT,
+            "components": [{"name": c.name, "module": type(c).__module__, "qualname": type(c).__qualname__,
+                            "version": type(c).version, "settings": c.settings} for c in self.components],
+            "states": self.states,
+            "history": self.history,
+            "converged": self.converged,
+            "event": self.event if include_data else None,
+            "event_source": None if include_data else _event_source(self.event),
+        }
         with open(Path(path), "wb") as f:
-            pickle.dump({"decomposition": self, "versions": versions}, f)
+            pickle.dump(blob, f, protocol=pickle.HIGHEST_PROTOCOL)
 
     @classmethod
     def load(cls, path) -> Decomposition:
+        """Rebuild a saved run: re-instantiate each component from its class path (falling back to the model
+        registry), warn about version mismatches, then recompute the templates from the saved states.
+
+        This unpickles the file: only load run files from a trusted source.
+        """
         with open(Path(path), "rb") as f:
             blob = pickle.load(f)
-        dec = blob["decomposition"]
-        for c in dec.components:
-            stored = blob["versions"].get(c.name)
-            if stored != type(c).version:
-                warnings.warn(f"component {c.name!r}: saved with version {stored}, "
-                              f"installed version is {type(c).version}", UserWarning)
-        return dec
+        if not isinstance(blob, dict) or blob.get("format") != _FORMAT:
+            raise ValueError(f"{path}: not a run file of format {_FORMAT} (older runs must be re-run)")
+        components = []
+        for spec in blob["components"]:
+            comp_cls = _component_class(spec)
+            if spec["version"] != comp_cls.version:
+                warnings.warn(f"component {spec['name']!r}: saved with version {spec['version']}, "
+                              f"installed version is {comp_cls.version}", UserWarning)
+            components.append(comp_cls(spec["settings"]))
+        if blob["event"] is not None:
+            event = blob["event"]
+        else:
+            event = _event_from_source(blob["event_source"])
+        states = blob["states"]
+        templates = {c.name: {ifo: _validate(c.name, ifo, c.template(states[c.name][ifo], seg), seg.n)
+                              for ifo, seg in event.segments.items()}
+                     for c in components}
+        return cls(event, components, states, templates, blob["history"], blob["converged"])
+
+
+def _component_class(spec: dict) -> type[Component]:
+    try:
+        obj = importlib.import_module(spec["module"])
+        for part in spec["qualname"].split("."):
+            obj = getattr(obj, part)
+    except (ImportError, AttributeError):
+        from .registry import get
+        obj = get(spec["name"])
+    if not (isinstance(obj, type) and issubclass(obj, Component)):
+        raise TypeError(f"{spec['module']}.{spec['qualname']} is not a Component subclass")
+    return obj
+
+
+def _checksum(data: np.ndarray) -> str:
+    return hashlib.sha256(np.ascontiguousarray(data, dtype=np.float64).tobytes()).hexdigest()
+
+
+def _event_source(event: Event) -> dict:
+    from overtone.data import EVENTS
+    seg = next(iter(event.segments.values()))
+    protected = [m for m in seg.masks if m.purpose == "protected"]
+    if event.name not in EVENTS or len(protected) != 1 or any(m.purpose != "protected" for m in seg.masks):
+        raise ValueError("include_data=False needs an event from overtone.data.load_event "
+                         "(a known event with exactly one protected interval)")
+    m = protected[0]
+    return {"load_event": {"name": event.name, "t0": seg.t0, "duration": seg.duration,
+                           "protect": (m.start - event.gps, m.end - event.gps)},
+            "checksums": {ifo: _checksum(s.data) for ifo, s in event.segments.items()}}
+
+
+def _event_from_source(source: dict) -> Event:
+    from overtone.data import load_event
+    event = load_event(**source["load_event"])
+    for ifo, digest in source["checksums"].items():
+        if ifo not in event.segments or _checksum(event.segments[ifo].data) != digest:
+            raise ValueError(f"{ifo}: reloaded strain differs from the strain this run was fitted on")
+    return event
 
 
 def _validate(name: str, ifo: str, arr, n: int) -> np.ndarray:
@@ -79,8 +155,13 @@ def _validate(name: str, ifo: str, arr, n: int) -> np.ndarray:
 
 
 def refine(event: Event, components: list[Component], max_passes: int = 5, tol: float = 1e-3,
-           callback: Callable[[PassRecord], None] | None = None) -> Decomposition:
-    """Backfitting: each component refits to the data minus every other component's template."""
+           callback: Callable[[PassRecord], None] | None = None,
+           diagnostics: Callable[[Decomposition], dict] | None = None) -> Decomposition:
+    """Backfitting: each component refits to the data minus every other component's template.
+
+    ``diagnostics``, if given, is called with the decomposition after every pass; its result is stored in
+    that pass's :attr:`PassRecord.diagnostics` (before ``callback`` sees the record).
+    """
     names = [c.name for c in components]
     dups = sorted({n for n in names if names.count(n) > 1})
     if dups:
@@ -108,6 +189,8 @@ def refine(event: Event, components: list[Component], max_passes: int = 5, tol: 
                     for ifo in new}
             templates[c.name] = new
         record = PassRecord(p, changes, time.perf_counter() - t_start)
+        if diagnostics is not None:
+            record.diagnostics = diagnostics(dec)
         dec.history.append(record)
         if callback is not None:
             callback(record)
