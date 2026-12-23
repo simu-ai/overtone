@@ -13,7 +13,7 @@ from pycbc.filter import highpass, matched_filter, sigma
 from pycbc.psd import interpolate, inverse_spectrum_truncation
 from pycbc.types import FrequencySeries, TimeSeries
 from pycbc.waveform import get_td_waveform
-from scipy.ndimage import maximum_filter1d
+from scipy.ndimage import maximum_filter1d, median_filter
 
 from overtone.core.component import Component, Footprint
 from overtone.core.segment import Event, Segment
@@ -23,6 +23,8 @@ EDGE = 2.0          # s cropped from each end after the high-pass (filter transi
 SNR_EDGE = 4.0      # s cropped from each end of the SNR series (template wrap-around)
 PSD_GAP = 16.0      # s between the end of the PSD data and the start of the protected window
 MIN_PSD = 16.0      # s; less data than this for the PSD span triggers the fallback
+FLOOR_HZ = 4.0      # Hz, running-median width of the PSD floor
+PSD_FLOOR = 0.8     # the PSD is floored at this fraction of its running median (3 sigma of a 512 s, 4 s Welch bin)
 
 
 @dataclass
@@ -48,6 +50,14 @@ def _condition(ts: TimeSeries) -> TimeSeries:
     return highpass(ts, HIGHPASS).crop(EDGE, EDGE)
 
 
+def _floored(psd: FrequencySeries) -> FrequencySeries:
+    """max(psd, PSD_FLOOR x running median over FLOOR_HZ): no bin below the smooth floor (notches from over-subtracted
+    lines). A median-Welch bin of 512 s in 4 s segments scatters by ~7 %, so 0.8 only catches real notches."""
+    p = np.asarray(psd)
+    floor = median_filter(p, size=int(FLOOR_HZ / psd.delta_f) | 1, mode="nearest")
+    return FrequencySeries(np.maximum(p, PSD_FLOOR * floor), delta_f=psd.delta_f, epoch=psd.start_time)
+
+
 def _protected_start(seg: Segment, gps: float) -> float:
     starts = [m.start for m in seg.masks if m.purpose == "protected"]
     return min(starts) if starts else gps
@@ -66,7 +76,7 @@ def _sliding_max(x: np.ndarray, half: int) -> np.ndarray:
 
 class SignalComponent(Component):
     name = "signal"
-    version = "1.0"
+    version = "1.1"
     kind = "signal"
 
     @classmethod
@@ -103,7 +113,11 @@ class SignalComponent(Component):
         Fallback: if the segment holds less than MIN_PSD s of that span (short synthetic segments), use the
         segment's data outside the protected window instead: the duration-weighted mean of the PSDs of each
         unprotected stretch of at least MIN_PSD s. Using all of it, not just the longest stretch, matters:
-        with few Welch averages 1/PSD is biased high, which inflates the matched-filter SNR."""
+        with few Welch averages 1/PSD is biased high, which inflates the matched-filter SNR.
+
+        Each Welch PSD is floored at PSD_FLOOR x its running median over FLOOR_HZ (`_floored`): a noise model that
+        over-subtracts (a notch below the floor in a line core) must not make the matched filter trust those
+        bins more than the noise floor."""
         end = _protected_start(seg, gps) - PSD_GAP
         pieces = [_series(seg, end - self.settings["psd_span"], end)]
         if pieces[0].duration < MIN_PSD:
@@ -111,7 +125,7 @@ class SignalComponent(Component):
             if not pieces:
                 raise ValueError(f"signal: {seg.ifo} has no {MIN_PSD:g} s of unprotected data for the PSD")
         weights = np.array([ts.duration for ts in pieces])
-        psds = [interpolate(_condition(ts).psd(4), delta_f, length=length) for ts in pieces]
+        psds = [interpolate(_floored(_condition(ts).psd(4)), delta_f, length=length) for ts in pieces]
         psd = sum(w * p for w, p in zip(weights / weights.sum(), psds))
         return inverse_spectrum_truncation(psd, int(4 * seg.fs), low_frequency_cutoff=HIGHPASS)
 

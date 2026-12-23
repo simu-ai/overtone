@@ -2,7 +2,7 @@
 name: signal
 stage: research
 kind: signal
-version: 1.0
+version: 1.1
 ---
 
 # Signal model
@@ -30,6 +30,12 @@ high-passed at 15 Hz and matched-filtered as in notebook 2 (commit 54e547a).
   `inverse_spectrum_truncation`. When the segment holds less than 16 s of that span (short synthetic
   segments), the PSD is the duration-weighted mean over the segment's unprotected stretches. Later passes
   reuse the PSD from `previous`.
+- **PSD floor (v1.1).** Each Welch PSD is floored at 0.8 × its running median over 4 Hz before use. A noise model that
+  over-subtracts a line (a notch below the floor in the line core of the residual) must not make the matched filter
+  trust those bins more than the noise floor. On real data this matters most when a signal analysis keeps lines in
+  its data but takes the PSD from cleaned data: a quick-look ringdown study
+  (`docs/research/2026-12-24-ringdown.md`) found amplitude biases of +3.4σ (H1) and +11σ (L1) then. A 512 s, 4 s
+  median-Welch bin scatters by ~7 %, so 0.8 (3σ) only catches real notches.
 - **Masses, once per run.** First pass: grid search maximising the joint network statistic. Later passes keep
   the masses from `previous`. Why fixed: with a free waveform, the fit could absorb a real deviation from the
   template (exactly what the residual is meant to show), and the backfitting loop could trade structure
