@@ -1,0 +1,366 @@
+diff -ruN a/src/overtone/models/mains/MODEL.md b/src/overtone/models/mains/MODEL.md
+--- a/src/overtone/models/mains/MODEL.md	2026-12-23 16:20:55
++++ b/src/overtone/models/mains/MODEL.md	2026-12-23 16:20:55
+@@ -2,7 +2,7 @@
+ name: mains
+ stage: fit
+ kind: noise
+-version: 1.2
++version: 1.3
+ ---
+ 
+ # Mains model
+@@ -26,6 +26,17 @@
+ The gate uses only the Legendre-0 and -2 couplings, so it is conservative: a harmonic whose coupling is
+ mostly fast amplitude modulation can fail it and is then left out of the template.
+ 
++Carrier envelope (v1.3, per detector, opt-in per tracked harmonic; on by default for L1 60 Hz only). In the model's
++own frame the harmonic's band is u = |a_n| (1 + m(t)) e^{i d(t)} + noise: the in-phase part carries a stochastic
++amplitude modulation m(t), the quadrature part a phase error d(t) of this harmonic relative to the shared grid phase.
++Each is an Ornstein-Uhlenbeck term plus a damped oscillator (L1 60 Hz: AM 3 % rms / 15 s + 8.4 % at 0.219 Hz, Q 2.5;
++PM 0.050 rad / 7 s + 0.043 rad at 0.216 Hz, Q 3.3; maximum likelihood on GW150914), estimated by a Kalman
++smoother. What is subtracted is not the smoother mean (that would leave a hole of depth W = S/(S+N) where the line is
++strong) but the "square-root Wiener" estimate G = 1 - sqrt(N/S_c) of the complex channel's own hour-averaged
++spectrum S_c, so the residual stays at the noise floor N; samples the tracker does not use (protected window, fades,
++ends) are filled with the smoother's prediction before that filter. The term added to the template is
++Re[a_n e^{i n (phi + 2 pi 60 t)} ((1 + m) e^{i d} - 1)].
++
+ Inside a protected window the template is extrapolated on the tracked phase, whose uncertainty is amplified
+ n-fold at harmonic n. Each template-only term is therefore multiplied by exp(-n^2 sigma_phi(t)^2 / 2)
+ (sigma_phi = `phi_std`, the posterior phase std), which costs nothing where the phase is well known. Tested:
+@@ -37,13 +48,16 @@
+ ## Parameters
+ Settings (per detector where noted): `sigma`, `ell`, `slow` (per detector); `band` (50, 190) Hz,
+ `bandwidth` 2 Hz, `knot_spacing` 64 s, `harmonics` (1, 2, 3), `fade` 0.5 s, `extra_harmonics` 4-20,
+-`extra_alpha` 0.01, `cv_block` 16 s. The template-only fits are stored in `state.params["extra"]`
++`extra_alpha` 0.01, `cv_block` 16 s, `envelope` (per detector: harmonic -> {"am": {...}, "pm": {...}} with `ss`,
++`ts`, `so`, `f0`, `Q`, `kappa`; `{}` = none). `envelope.ml_hyperparameters` gives the maximum-likelihood values. The template-only fits are stored in `state.params["extra"]`
+ (`HarmonicFit`: n, basis, coefficients, p-value, CV gain, nuisance amplitude). Settings for a detector with no entry raise
+ `KeyError`. The fitted state is a `MainsTrack` (phase, frequency, couplings, log-likelihood).
+ 
+ ## Fitting method
+ `fit` first zero-fills the protected samples and fades the usable samples next to them to zero with a
+-raised-cosine ramp of `fade` seconds. Then it band-limits the strain to `band` and runs the witness-free
++raised-cosine ramp of `fade` seconds. Then it band-limits the strain to `band` (FFT mask with a 2 s end taper; v1.2
++used `overtone.dsp.bandlimit`, whose `tukey(n, 0.1)` scales the strain down over 192 s at each end of an hour, so
++the tracker lost the phase there and the first/last minute kept up to 114 Hz-eq of H1 60 Hz) and runs the witness-free
+ extended Kalman filter and RTS smoother alternated with least-squares coupling refits (`track_mains`). The
+ zero-fill comes before any filtering because the sharp 2 Hz bands spread whatever sits in the protected window
+ over many seconds (1/t tails): the protected samples cannot influence the fit at all. The fade is needed
+@@ -68,9 +82,18 @@
+   3.2 -> 1.01, 240/360/540 Hz 1.5-1.6 -> 1.03; H1 300 Hz 3.4 -> 1.07. Kept: H1 n = 4-9, 15, 16, 18; L1
+   n = 4-16, 18, 20. sigma(36+36) +0.001 % (H1), +0.009 % (L1). Hard-edged burst in the protected window: template
+   identical to the bit.
+-- Known gap: L1 60 Hz stays at about 4.1 (3.4 band-limited), from +-0.2 Hz amplitude-modulation sidebands
+-  the model does not describe. They are a stochastic amplitude modulation (peak 0.204-0.226 Hz, Q ~ 3, 8 % rms),
+-  not a deterministic one; a carrier-locked fixed-frequency sideband model has negative cross-validated gain.
++- v1.3 edge fix (docs/research/2026-12-24-uniform-r2b.md): line residue in the first + last 64 s (Hz-eq s) H1 60 Hz
++  710 -> 1, H1 180 Hz 202 -> 33, L1 180 Hz 1294 -> 28 (mid-segment level per 64 s: 12 / 1 / 13); unchanged elsewhere.
++- v1.3 L1 60 Hz envelope: 64 s hour-mean excess at the carrier 0.40 -> -0.02, sidebands 0.39 / 0.53 -> -0.02 / 0.01
++  Hz-eq; mean PSD in 59.7-60.3 Hz / reference 4.1-4.6 -> 0.87-0.91; held-out 8 s gaps 1.20 -> 0.73 Hz-eq; slow
++  (3-60 mHz) phase error 0.28 -> 0.01 Hz-eq. The slow phase error is a differential phase of the 60 Hz line against
++  180 Hz (0.045 rad rms on 16-300 s scales; the shared tracker follows 180 Hz), not mis-tuned process noise (an ML
++  retune of the wobble prior changes the likelihood by 0.4). sigma(36+36) +0.25 %, BNS range 61.29 -> 61.46 Mpc (L1).
++  Hard-edged burst in the protected window: template identical to the bit.
++- Known gaps: the envelope filter G is time-invariant (hour-averaged), so in hours where the modulation strength
++  changes it over-/under-subtracts locally (median PSD at 59.9-60.1 Hz 0.74 of the reference, mean 0.87). A strain
++  witness (0.04-0.45 Hz) explains 15-17 % of the AM out of fold but adds only ~2 % on top of the stochastic model and
++  needs in-painting across the protected window; it is not used.
+ 
+ ## References
+ Research history in commit `54e547a`: `Notebooks/04_mains_wobble.ipynb`,
+diff -ruN a/src/overtone/models/mains/envelope.py b/src/overtone/models/mains/envelope.py
+--- a/src/overtone/models/mains/envelope.py	1970-01-01 01:00:00
++++ b/src/overtone/models/mains/envelope.py	2026-12-23 16:20:55
+@@ -0,0 +1,187 @@
++"""Carrier-envelope stage of the mains model: stochastic amplitude and phase modulation of one tracked harmonic.
++
++In the model's own frame (tracked phase phi, raw-strain coupling a_n(t)) the harmonic's band is
++
++    u(t) = z_n e^{-i n phi} conj(a_n)/|a_n| = |a_n| (1 + m(t)) e^{i d(t)} + v  ~  |a_n| (1 + m + i d) + v,
++
++so Re u - |a_n| = |a_n| m + v_re carries the amplitude modulation m(t) and Im u = |a_n| d + v_im the phase error d(t)
++(the part of the harmonic's phase that the shared grid phase does not follow). Each channel is a real linear-Gaussian
++state-space model: a slow Ornstein-Uhlenbeck term (rms ``ss``, time ``ts``) plus a damped oscillator (rms ``so``,
++frequency ``f0``, quality ``Q``), observed through |a_n| in noise of variance ``kappa`` R/2 (R from the bands 3 Hz
++away). The Kalman filter + RTS smoother gives m and d at the tracker's sample times; samples the tracker does not use
++(protected window and its fade, the tapered ends) are only predicted, so the protected samples cannot enter.
++
++Research: docs/research/2026-12-24-uniform-r2b.md (L1 60 Hz: the 60 +- 0.21 Hz sidebands and the slow phase error).
++"""
++from __future__ import annotations
++
++import numpy as np
++from scipy.interpolate import CubicSpline
++from scipy.linalg import expm, solve_discrete_lyapunov
++from scipy.optimize import minimize
++
++from .tracker import F_NOM, coupling_function, harmonic_bands
++
++TWO_PI = 2 * np.pi
++NOISE_OFFSETS = (-3.0, 3.0)      # Hz, bands that measure the noise next to the harmonic
++
++
++def _ss(p: dict, dt: float):
++    """Discrete transition, process covariance, observation vector and stationary covariance of OU + damped oscillator."""
++    blocks = []
++    if p.get("ss", 0) > 0:
++        blocks.append((np.array([[-1 / p["ts"]]]), np.array([2 * p["ss"] ** 2 / p["ts"]])))
++    if p.get("so", 0) > 0:
++        w0 = TWO_PI * p["f0"]
++        g = w0 / p["Q"]
++        blocks.append((np.array([[0.0, 1.0], [-w0 ** 2, -g]]), np.array([0.0, 2 * g * w0 ** 2 * p["so"] ** 2])))
++    d = sum(len(q) for _, q in blocks)
++    F, qc, h = np.zeros((d, d)), np.zeros(d), np.zeros(d)
++    i = 0
++    for Fb, qb in blocks:
++        k = len(qb)
++        F[i:i + k, i:i + k], qc[i:i + k], h[i] = Fb, qb, 1.0
++        i += k
++    M = np.zeros((2 * d, 2 * d))
++    M[:d, :d], M[:d, d:], M[d:, d:] = -F, np.diag(qc), F.T
++    E = expm(M * dt)
++    A = E[d:, d:].T
++    Q = A @ E[:d, d:]
++    Q = (Q + Q.T) / 2
++    return A, Q, h, solve_discrete_lyapunov(A, Q)
++
++
++def _kalman(r, H, A, Q, h, P0, Rv, use, smooth=True):
++    """Scalar observations r_k = H_k h.x_k + e_k, e ~ N(0, Rv). Returns (loglik, smoothed h.x_k or None)."""
++    K, d = len(r), len(h)
++    xp, Pp = np.zeros((K, d)), np.zeros((K, d, d))
++    xf, Pf = np.zeros((K, d)), np.zeros((K, d, d))
++    x, P, ll = np.zeros(d), P0.copy(), 0.0
++    for k in range(K):
++        if k:
++            x = A @ x
++            P = A @ P @ A.T + Q
++        xp[k], Pp[k] = x, P
++        if use[k]:
++            hk = H[k] * h
++            Ph = P @ hk
++            S = hk @ Ph + Rv
++            e = r[k] - hk @ x
++            ll -= 0.5 * (np.log(TWO_PI * S) + e * e / S)
++            g = Ph / S
++            x = x + g * e
++            P = P - np.outer(g, Ph)
++        xf[k], Pf[k] = x, P
++    if not smooth:
++        return ll, None
++    xs = xf.copy()
++    for k in range(K - 2, -1, -1):
++        G = Pf[k] @ A.T @ np.linalg.inv(Pp[k + 1])
++        xs[k] = xf[k] + G @ (xs[k + 1] - xp[k + 1])
++    return ll, xs @ h
++
++
++def _spectrum(A, Q, h, K):
++    """Discrete-time spectral density of h.x for the model (A, Q) on the K-point FFT grid (same units as a white
++    noise of variance R having density R)."""
++    w = 2 * np.pi * np.fft.fftfreq(K)
++    d = len(h)
++    I = np.eye(d)
++    M = I[None] - A[None] * np.exp(-1j * w)[:, None, None]
++    v = np.linalg.solve(np.transpose(M, (0, 2, 1)).conj(), np.broadcast_to(h, (K, d))[..., None])[..., 0]
++    # h' M^-1 Q M^-H h = v^H Q v with v = M^-H h
++    return np.real(np.einsum("ki,ij,kj->k", v.conj(), Q, v))
++
++
++def _flatten(c, noise, use, fill, nperseg=512):
++    """Noise-preserving estimate of the modulation in the complex channel c = AM + i PM: the 'square-root Wiener'
++    filter G(nu) = 1 - sqrt(N / S_c(nu)) (two-sided: the lower and upper sidebands differ when AM and PM are
++    correlated), with S_c the channel's own hour-averaged Welch spectrum and N = ``noise`` its white floor, applied to
++    the channel with the unused samples replaced by ``fill`` (the smoother's mean: no protected sample enters).
++    Subtracting the smoother mean (G = W = 1 - N/S_c) would leave (1 - W) N, a hole wherever the line is strong;
++    subtracting G c leaves N: the residual spectrum stays flat at the noise floor. The data's spectrum is used, not
++    the parametric model's, because the OU + oscillator model is only a rough fit of the shape (on GW150914 it is
++    30-50 % high at 0.05-0.1 Hz, which would over-subtract by the same amount). Returns G c."""
++    from scipy.signal import welch
++    K = len(c)
++    cf = np.where(use, c, fill)
++    nu, S = welch(cf, fs=1.0, nperseg=min(nperseg, K), detrend=False, return_onesided=False)
++    o = np.argsort(nu)
++    nu, S = nu[o], np.convolve(S[o], np.ones(5) / 5, mode="same")
++    S = np.interp(np.fft.fftfreq(K), nu, S)
++    G = np.clip(1 - np.sqrt(noise / np.maximum(S, noise)), 0.0, 1.0)
++    return np.fft.ifft(G * np.fft.fft(cf))
++
++
++def carrier_frame(track, x, fs, n, coeffs):
++    """(t, AM channel, PM channel, |a| in noise units) of harmonic n on the tracker's grid; x: the strain the
++    couplings ``coeffs`` (raw-strain couplings of harmonic n) were fitted on."""
++    p = track.params
++    t, Z, noise = harmonic_bands(x, fs, (n,), p["bandwidth"], p["taper"], offsets=NOISE_OFFSETS)
++    use = p["use"]
++    a = coupling_function(coeffs, (track.t[0], track.t[-1]), p["coupling_order"], p["knot_spacing"])(t)
++    u = Z[0] * np.exp(-1j * n * track.phi) * np.conj(a) / np.maximum(np.abs(a), 1e-300)
++    R = np.median([np.mean(np.abs(nb[use]) ** 2) for nb in noise[0]])
++    sc = np.sqrt(R / 2)
++    return t, (u.real - np.abs(a)) / sc, u.imag / sc, np.abs(a) / sc
++
++
++def fit_envelope(track, x, fs, n, coeffs, params: dict, flatten: bool = True) -> dict:
++    """m(t) (fractional amplitude modulation) and d(t) (phase, rad) of harmonic n on the tracker's grid, with fixed
++    hyperparameters ``params = {"am": {...}, "pm": {...}}`` (either may be absent). ``flatten``: noise-preserving
++    (square-root Wiener) estimate instead of the smoother mean, so the residual keeps a flat spectrum."""
++    t, rA, rP, H = carrier_frame(track, x, fs, n, coeffs)
++    use = track.params["use"]
++    dt = t[1] - t[0]
++    sig = {"am": np.zeros(len(t)), "pm": np.zeros(len(t))}
++    noise = 0.0
++    for key, r in (("am", rA), ("pm", rP)):
++        p = params.get(key)
++        if not p:
++            continue                                  # channel not modelled: no data, no noise in the filter
++        A, Q, h, P0 = _ss(p, dt)
++        _, s = _kalman(r, H, A, Q, h, P0, p.get("kappa", 1.0), use)
++        sig[key] = H * s
++        noise += p.get("kappa", 1.0)
++    c = sig["am"] + 1j * sig["pm"]
++    if flatten and noise > 0:
++        c = _flatten(rA * bool(params.get("am")) + 1j * rP * bool(params.get("pm")), noise, use, c)
++    return {"t": t, "m": c.real / H, "d": c.imag / H}
++
++
++def envelope_template(track, n, coeffs, env: dict, times, chunk=1 << 20):
++    """What the envelope adds to harmonic n's template: Re[a_n e^{i n (phi + 2 pi F_NOM t)} ((1 + m) e^{i d} - 1)]."""
++    p, span = track.params, (track.t[0], track.t[-1])
++    cm, cd = CubicSpline(env["t"], env["m"]), CubicSpline(env["t"], env["d"])
++    out = np.zeros(len(times))
++    for s0 in range(0, len(times), chunk):
++        t = times[s0:s0 + chunk]
++        tc = np.clip(t, env["t"][0], env["t"][-1])
++        a = coupling_function(coeffs, span, p["coupling_order"], p["knot_spacing"])(t)
++        ph = n * (track.phase_at(t) + TWO_PI * F_NOM * t)
++        out[s0:s0 + chunk] = np.real(a * np.exp(1j * ph) * ((1 + cm(tc)) * np.exp(1j * cd(tc)) - 1))
++    return out
++
++
++def ml_hyperparameters(track, x, fs, n, coeffs, channel="am", p0=None, maxiter=300) -> tuple[dict, float]:
++    """Maximum-likelihood hyperparameters of one channel ("am" or "pm") by Nelder-Mead on log(ss, ts, so, f0, Q,
++    kappa). Returns (params, log-likelihood gain over a noise-only model with its own ML noise level)."""
++    t, rA, rP, H = carrier_frame(track, x, fs, n, coeffs)
++    r = rA if channel == "am" else rP
++    use = track.params["use"]
++    dt = t[1] - t[0]
++    keys = ("ss", "ts", "so", "f0", "Q", "kappa")
++    p0 = p0 or dict(ss=0.01, ts=60.0, so=0.05, f0=0.215, Q=3.0, kappa=1.0)
++
++    def nll(v):
++        p = dict(zip(keys, np.exp(v)))
++        if p["f0"] > 0.9 or p["Q"] < 0.3 or not 1.0 <= p["ts"] <= 5000:
++            return 1e30
++        A, Q, h, P0 = _ss(p, dt)
++        return -_kalman(r, H, A, Q, h, P0, p["kappa"], use, smooth=False)[0]
++
++    res = minimize(nll, np.log([p0[k] for k in keys]), method="Nelder-Mead",
++                   options={"maxiter": maxiter, "xatol": 1e-3, "fatol": 0.05})
++    k0 = np.mean(r[use] ** 2)
++    ll0 = -0.5 * np.sum(np.log(TWO_PI * k0) + r[use] ** 2 / k0)
++    return {k: float(v) for k, v in zip(keys, np.exp(res.x))}, float(-res.fun - ll0)
+diff -ruN a/src/overtone/models/mains/model.py b/src/overtone/models/mains/model.py
+--- a/src/overtone/models/mains/model.py	2026-12-23 16:20:55
++++ b/src/overtone/models/mains/model.py	2026-12-23 16:20:55
+@@ -12,8 +12,9 @@
+ 
+ from overtone.core.component import Component, Footprint
+ from overtone.core.segment import Segment
+-from overtone.dsp import bandlimit, fade_gaps
++from overtone.dsp import fade_gaps
+ 
++from .envelope import envelope_template, fit_envelope
+ from .tracker import MainsTrack, coupling_basis, coupling_function, harmonic_bands, refit_coupling, track_mains
+ from .witness import F_NOM
+ 
+@@ -22,6 +23,31 @@
+ NOISE_OFFSETS = (-4.5, -3.5, -2.5, 2.5, 3.5, 4.5)   # Hz, bands that measure the noise next to each harmonic
+ 
+ 
++def _bandlimit(x, fs, lo, hi, taper=2.0):
++    """Real band-pass lo-hi Hz (smooth cos^2 FFT mask, zero phase) with a ``taper`` s raised-cosine end taper.
++
++    Not ``overtone.dsp.bandlimit``: that tapers with ``tukey(n, 0.1)``, i.e. over 5 % of the segment at each end
++    (192 s of an hour). The tracker then sees the lines scaled down to a few % near the ends and loses the phase
++    there, which left the strongest mains lines un-subtracted in the first/last minutes. The tracker itself ignores
++    the first/last ``taper`` + 1/bandwidth s, so a taper of that length is enough."""
++    n = len(x)
++    m = max(1, min(n // 2, int(round(taper * fs))))
++    w = np.ones(n)
++    ramp = 0.5 * (1 - np.cos(np.pi * np.arange(m) / m))
++    w[:m], w[-m:] = ramp, ramp[::-1]
++    fc, bw = (lo + hi) / 2, hi - lo
++    X = np.fft.fft((x - x.mean()) * w)
++    d = np.fft.fftfreq(n, 1 / fs) - fc
++    mask = np.where(np.abs(d) < bw / 2, np.cos(np.pi * d / bw) ** 2, 0.0)
++    return np.real(np.fft.ifft(2 * X * mask))
++
++
++# L1 60 Hz carrier envelope (docs/research/2026-12-24-uniform-r2b.md): maximum-likelihood OU + damped-oscillator
++# hyperparameters of the amplitude (am) and phase (pm) modulation on GW150914, 3840 s
++L1_ENVELOPE = {1: {"am": {"ss": 0.0300, "ts": 14.65, "so": 0.0836, "f0": 0.2189, "Q": 2.513, "kappa": 1.005},
++                   "pm": {"ss": 0.0498, "ts": 7.127, "so": 0.0432, "f0": 0.2163, "Q": 3.277, "kappa": 1.004}}}
++
++
+ @dataclass
+ class HarmonicFit:
+     """A template-only harmonic: Re[a(t) exp(i n (phi(t) + 2 pi F_NOM t))], a(t) on (order, knot_spacing)."""
+@@ -37,7 +63,7 @@
+ 
+ class MainsComponent(Component):
+     name = "mains"
+-    version = "1.2"
++    version = "1.3"
+     kind = "noise"
+ 
+     @classmethod
+@@ -56,6 +82,8 @@
+             "extra_harmonics": tuple(range(4, 21)),
+             "extra_alpha": 0.01,
+             "cv_block": 16.0,    # s, block length of the 5-fold cross-validation that picks each basis
++            # per detector: tracked harmonic -> stochastic envelope hyperparameters ({} = none); see envelope.py
++            "envelope": {"H1": {}, "L1": L1_ENVELOPE},
+         }
+ 
+     def _ifo_settings(self, ifo: str) -> dict:
+@@ -65,6 +93,8 @@
+                 if ifo not in value:
+                     raise KeyError(f"mains: no '{key}' setting for detector {ifo!r}")
+                 value = value[ifo]
++            elif key == "envelope":
++                value = value.get(ifo, {})
+             out[key] = value
+         return out
+ 
+@@ -84,7 +114,7 @@
+         return x, w == 1.0
+ 
+     def _track(self, data: np.ndarray, fs: float, s: dict, exclude=None, iterations=4) -> MainsTrack:
+-        x = bandlimit(data, fs, *s["band"])
++        x = _bandlimit(data, fs, *s["band"])
+         return track_mains(x, fs, harmonics=tuple(s["harmonics"]), sigma=s["sigma"], ell=s["ell"],
+                            slow=s["slow"], bandwidth=s["bandwidth"], knot_spacing=s["knot_spacing"],
+                            iterations=iterations, exclude=exclude)
+@@ -99,7 +129,11 @@
+         # so that the template can be subtracted from the strain itself.
+         coeffs = np.array([refit_coupling(track, x, segment.fs, n)[0] for n in track.harmonics])
+         extra = self._fit_extra(track, x, segment.fs, s)
+-        return replace(track, coeffs=coeffs, params={**track.params, "extra": extra})
++        # stochastic carrier envelope (amplitude/phase modulation) of selected tracked harmonics; uses only the
++        # samples the tracker uses, the protected window is predicted by the smoother
++        envelope = {n: fit_envelope(track, x, segment.fs, n, coeffs[track.harmonics.index(n)], p)
++                    for n, p in s.get("envelope", {}).items() if n in track.harmonics}
++        return replace(track, coeffs=coeffs, params={**track.params, "extra": extra, "envelope": envelope})
+ 
+     def _fit_extra(self, track: MainsTrack, x: np.ndarray, fs: float, s: dict) -> list[HarmonicFit]:
+         """Couplings of the template-only harmonics, by least squares on the tracked phase n*phi.
+@@ -170,6 +204,8 @@
+     def template(self, state: MainsTrack, segment: Segment) -> np.ndarray:
+         times = segment.times
+         out = state.template(times)
++        for n, env in state.params.get("envelope", {}).items():
++            out += envelope_template(state, n, state.coeffs[state.harmonics.index(n)], env, times)
+         extra = state.params.get("extra", [])
+         chunk = 1 << 20
+         for s0 in range(0, len(times) if extra else 0, chunk):
