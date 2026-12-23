@@ -21,46 +21,53 @@ OFFSETS = (0.003, -0.002, 0.004, -0.004, 0.001)        # true line frequency - n
 G_RMS = 0.005
 G_BAND = (0.005, 0.1)             # Hz; below the L1 low-pass of 0.12 Hz
 K = 6                             # envelope_order
+# H1: the five H1 reference lines; A/sigma = 3 gives ~0.19 % per line at 16 s (0.066 % for the mean of 8,
+# gain-track report §1); g of 0.4 % rms below the H1 low-pass of 0.03 Hz
+H1 = dict(lines=(991.75, 995.65, 998.81, 1472.45, 1484.08), amps=(3.0,) * 5,
+          offsets=(0.002, -0.003, 0.001, 0.004, -0.002), g_rms=0.004, g_band=(0.008, 0.025))
+L1 = dict(lines=LINES, amps=AMPS, offsets=OFFSETS, g_rms=G_RMS, g_band=G_BAND)
 
 
-def _g_true(seed):
+def _g_true(seed, n=N, band=G_BAND, rms=G_RMS):
     rng = np.random.default_rng(1000 + seed)
-    nu = np.fft.rfftfreq(N, 1 / FS)
-    G = np.where((nu >= G_BAND[0]) & (nu <= G_BAND[1]),
+    nu = np.fft.rfftfreq(n, 1 / FS)
+    G = np.where((nu >= band[0]) & (nu <= band[1]),
                  rng.standard_normal(len(nu)) + 1j * rng.standard_normal(len(nu)), 0)
-    g = np.fft.irfft(G, N)
-    return g * G_RMS / g.std()
+    g = np.fft.irfft(G, n)
+    return g * rms / g.std()
 
 
 @functools.lru_cache(maxsize=None)
-def _data(seed, present=LINES):
-    """White noise + the given lines, each modulated by (1 + g_true); 499.60 Hz has a weaker neighbour 0.07 Hz
-    away (also modulated), as in the real L1 data."""
+def _data(seed, present=LINES, ifo="L1", dur=T):
+    """White noise + the given lines, each modulated by (1 + g_true); in L1, 499.60 Hz has a weaker neighbour
+    0.07 Hz away (also modulated), as in the real data."""
+    cfg = {"L1": L1, "H1": H1}[ifo]
+    n = FS * dur
     rng = np.random.default_rng(seed)
-    t = np.arange(N) / FS
-    g = _g_true(seed)
-    x = rng.standard_normal(N)
-    for f, a, d in zip(LINES, AMPS, OFFSETS):
+    t = np.arange(n) / FS
+    g = _g_true(seed, n, cfg["g_band"], cfg["g_rms"])
+    x = rng.standard_normal(n)
+    for f, a, d in zip(cfg["lines"], cfg["amps"], cfg["offsets"]):
         if f in present:
             x += a * (1 + g) * np.cos(2 * np.pi * (f + d) * t + rng.uniform(0, 2 * np.pi))
-    if 499.60 in present:
+    if ifo == "L1" and 499.60 in present:
         x += 1.5 * (1 + g) * np.cos(2 * np.pi * (499.60 + 0.0708) * t + 1.0)
     x.setflags(write=False)
     return x, g
 
 
-def _event(x, windows=((GPS - 4, GPS + 1),)):
-    seg = Segment(np.array(x), FS, 1e9, "L1", "synthetic",
+def _event(x, windows=((GPS - 4, GPS + 1),), ifo="L1", gps=GPS):
+    seg = Segment(np.array(x), FS, 1e9, ifo, "synthetic",
                   masks=tuple(Interval(a, b) for a, b in windows))
-    return Event("synthetic", GPS, {"L1": seg})
+    return Event("synthetic", gps, {ifo: seg})
 
 
-def _fit(x, settings=None, windows=((GPS - 4, GPS + 1),), quiet=True):
+def _fit(x, settings=None, windows=((GPS - 4, GPS + 1),), quiet=True, ifo="L1", gps=GPS):
     comp = COMPONENT(settings)
     with warnings.catch_warnings():
         if quiet:
             warnings.simplefilter("ignore")
-        return comp.fit_event(_event(x, windows))["L1"]
+        return comp.fit_event(_event(x, windows, ifo, gps))[ifo]
 
 
 def _noise_bound(amps, fc):
@@ -76,17 +83,21 @@ def _noise_bound(amps, fc):
     return 2.0 * np.sqrt(s * 2.375 * fc)
 
 
-def _check_recovery(st, g_true, amps):
+def _check_recovery(st, g_true, amps, factor=1.0):
     m = st.measured
     gt = g_true[(st.t * FS).round().astype(int)]
+    dur = st.t[-1] + (st.t[1] - st.t[0])
     # the estimator measures g relative to each line's own Legendre-K envelope, so the part of g_true that a
     # Legendre-K polynomial explains over the segment is unobservable: compare with g_true minus that part
-    u = 2 * st.t / T - 1
+    u = 2 * st.t / dur - 1
     V = legendre.legvander(u, K)
     ref = gt - V @ np.linalg.lstsq(V[m], gt[m], rcond=None)[0]
     err = st.g[m] - ref[m]
+    # corr = r / sqrt(r^2 + e^2) for signal rms r and independent error rms e. Expected: L1 r ~0.47 %,
+    # e ~0.12 % -> 0.97; H1 r ~0.35 %, e ~0.09 % -> 0.97. corr > 0.9 means e < 0.48 r (~0.23 % L1, ~0.17 % H1),
+    # i.e. just inside the 2x noise bound below; it fails if g is lost or mis-scaled, not on noise.
     assert np.corrcoef(st.g[m], ref[m])[0, 1] > 0.9
-    assert np.sqrt(np.mean(err ** 2)) < _noise_bound(amps, st.lowpass_hz)
+    assert np.sqrt(np.mean(err ** 2)) < factor * _noise_bound(amps, st.lowpass_hz)
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2])
@@ -189,3 +200,58 @@ def test_template_zero_and_metadata():
     assert comp.footprint("L1") == Footprint(bands=())
     assert (comp.name, comp.version, comp.kind, comp.requires) == ("response", "1.0", "noise", ())
     assert get("response") is ResponseComponent
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_h1_configuration(seed):
+    x, g = _data(seed, H1["lines"], "H1")
+    st = _fit(x, ifo="H1")
+    assert st.lowpass_hz == 0.03 and len(st.lines) == 5
+    assert np.allclose(sorted(st.lines), np.array(H1["lines"]) + np.array(H1["offsets"]), atol=5e-4)
+    _check_recovery(st, g, H1["amps"])
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_short_clean_stretch_no_sidelobe_neighbours(seed):
+    """T = 256 s with a protected window in the middle: the longest clean stretch is ~126 s, where the Hann
+    sidelobes of a line reach ~0.01 Hz. No neighbour may be fitted within 0.02 Hz of a line."""
+    dur, gps = 256, 1e9 + 128.0
+    win = ((gps - 4, gps + 1),)
+    x, g = _data(seed, LINES, "L1", dur)
+    st = _fit(x, windows=win, gps=gps)
+    seg = _event(x, win, gps=gps).segments["L1"]
+    from overtone.dsp import fade_gaps
+    from overtone.models.response import model as M
+    y, w = fade_gaps(seg.data, seg.fit_mask(), FS, 0.5)
+    y = np.where(w > 0, y, 0.0)
+    y -= y.mean()
+    P = np.abs(np.fft.rfft(y * np.hanning(len(y)))) ** 2
+    i0, i1 = max(M._runs(w == 1), key=lambda r: r[1] - r[0])
+    Ts = (i1 - i0) / FS
+    assert Ts < 150
+    Q = np.abs(np.fft.rfft(y[i0:i1] * np.hanning(i1 - i0))) ** 2
+    for f in st.lines:
+        nb = M._neighbours(Q, Ts, P, dur, f, 0.5, 4)
+        assert all(abs(fn - f) > 0.02 for fn in nb)
+    # same bound as for 512 s: the noise per measured sample does not depend on the duration
+    _check_recovery(st, g, AMPS)
+
+
+def test_weak_candidate_lines_silent_and_missing_ifo_setting():
+    x, _ = _data(0)
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter("always")
+        st = _fit(x, {"candidate_lines": {"L1": (700.30,)}}, quiet=False)
+    assert rec == [] and len(st.lines) == 5
+    with pytest.raises(ValueError, match="lowpass_hz.*L1"):
+        _fit(x, {"lowpass_hz": {"H1": 0.03}})
+    with pytest.raises(ValueError, match="halfwidth.*L1"):
+        _fit(x, {"halfwidth": {"H1": 0.5}})
+
+
+def test_too_few_fake_gaps():
+    """A 220 s window leaves measured stretches shorter than the gap: no room for 10 fake gaps."""
+    x, _ = _data(0)
+    with pytest.warns(UserWarning, match="fake gaps"):
+        st = _fit(x, windows=((1e9 + 200, 1e9 + 420),), quiet=False)
+    assert np.isnan(st.inpaint_rms) and np.isnan(st.g_merger_err) and np.isfinite(st.g_merger)

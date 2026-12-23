@@ -34,8 +34,13 @@ class ResponseState:
     lowpass_hz: float
 
 
-def _per_ifo(value, ifo):
-    return value.get(ifo) if isinstance(value, dict) else value
+def _per_ifo(value, ifo, name=None):
+    """``value[ifo]`` for a per-ifo dict, else ``value``. With ``name``, a missing entry is a ValueError."""
+    if not isinstance(value, dict):
+        return value
+    if name is not None and ifo not in value:
+        raise ValueError(f"response: setting {name!r} has no entry for {ifo!r}")
+    return value.get(ifo)
 
 
 def _interp_peak(P, k):
@@ -92,13 +97,15 @@ def _baseband(X, n, T, f, half):
 
 def _neighbours(Q, Ts, P, T, f, half, maxn):
     """Frequencies (Hz) of up to ``maxn`` neighbouring peaks inside the band f ± half: found in ``Q`` (bin spacing
-    1/Ts), their frequencies then interpolated in ``P`` (bin spacing 1/T)."""
+    1/Ts), their frequencies then interpolated in ``P`` (bin spacing 1/T). A neighbour is more than NB_MIN_OFFSET
+    from the line and from every other neighbour, also after the interpolation. The search skips the line's
+    own Hann main lobe and first sidelobes (±4 bins of Q), which reach beyond NB_MIN_OFFSET when Ts < 200 s."""
     k0 = _line_bin(Q, Ts, f)
     hw = int(0.95 * half * Ts)
     lo = max(k0 - hw, 0)
     seg = Q[lo:k0 + hw + 1]
     off = (np.arange(lo, lo + len(seg)) - k0) / Ts
-    cand = np.flatnonzero((np.abs(off) > NB_MIN_OFFSET) & (seg > NB_MIN_POWER * Q[k0]))
+    cand = np.flatnonzero((np.abs(off) > max(NB_MIN_OFFSET, 4 / Ts)) & (seg > NB_MIN_POWER * Q[k0]))
     chosen: list[float] = []
     for i in cand[np.argsort(seg[cand])[::-1]]:
         if len(chosen) >= maxn:
@@ -110,7 +117,9 @@ def _neighbours(Q, Ts, P, T, f, half, maxn):
     for o in chosen:
         k = int(round((k0 / Ts + o) * T))
         k = k - r + int(np.argmax(P[k - r:k + r + 1]))
-        out.append(_interp_peak(P, k) / T)
+        fn = _interp_peak(P, k) / T
+        if all(abs(fn - o) > NB_MIN_OFFSET for o in (f, *out)):
+            out.append(fn)
     return out
 
 
@@ -135,7 +144,7 @@ def _inpaint(t, g, ok):
     return out
 
 
-def _inpaint_rms(t, g, ok, i_merger):
+def _inpaint_rms(t, g, ok, i_merger, ifo):
     """rms error of linear in-painting over >= N_FAKE_GAPS fake gaps placed where g is measured. The gap length
     is that of the unmeasured run containing the merger sample (or else the longest interior unmeasured run)."""
     runs = _runs(~ok)
@@ -152,9 +161,11 @@ def _inpaint_rms(t, g, ok, i_merger):
     okc = np.concatenate(([0], np.cumsum(ok)))
     s = np.arange(1, len(g) - L)
     s = s[okc[s + L + 1] - okc[s - 1] == L + 2]
-    if len(s) == 0:
-        return float("nan")
     s = np.unique(s[np.linspace(0, len(s) - 1, min(len(s), max(N_FAKE_GAPS, len(s) // L))).round().astype(int)])
+    if len(s) < N_FAKE_GAPS:
+        warnings.warn(f"response {ifo}: room for only {len(s)} fake gaps of {L} samples (< {N_FAKE_GAPS}); "
+                      f"inpaint_rms set to nan")
+        return float("nan")
     err = []
     for i in s:
         j = np.arange(i, i + L)
@@ -206,16 +217,19 @@ class ResponseComponent(Component):
 
     def _select(self, P, T, Q, Ts, ifo):
         """Refine every candidate in ``P``; drop the weak ones (peak SNR in ``Q``); keep the strongest isolated
-        n_reference. Returns (refined frequencies, dropped nominal frequencies)."""
+        n_reference. Returns (refined frequencies, dropped nominal ``reference_lines``); weak ``candidate_lines``
+        are skipped silently (the census lists many modes that are absent in a given hour)."""
         s = self.settings
-        cands = list(_per_ifo(s["reference_lines"], ifo) or ()) + list(_per_ifo(s["candidate_lines"], ifo) or ())
-        hw = int(_per_ifo(s["halfwidth"], ifo) * Ts)
+        refs = list(_per_ifo(s["reference_lines"], ifo) or ())
+        cands = refs + list(_per_ifo(s["candidate_lines"], ifo) or ())
+        hw = int(_per_ifo(s["halfwidth"], ifo, "halfwidth") * Ts)
         found, dropped = [], []
         for f0 in dict.fromkeys(cands):
             f, _ = _refine(P, T, f0)
             snr = _peak_snr(Q, Ts, f)
             if snr < s["min_line_snr"]:
-                dropped.append(f0)
+                if f0 in refs:
+                    dropped.append(f0)
                 continue
             # isolated: no bin in its band (outside ±NB_MIN_OFFSET) is as strong as the line
             k = _line_bin(Q, Ts, f)
@@ -230,8 +244,8 @@ class ResponseComponent(Component):
 
     def _estimate(self, segment: Segment, gps: float | None) -> ResponseState:
         s, ifo, fs = self.settings, segment.ifo, segment.fs
-        half, K, n, T = _per_ifo(s["halfwidth"], ifo), s["envelope_order"], segment.n, segment.duration
-        lowpass = _per_ifo(s["lowpass_hz"], ifo)
+        half, K, n, T = _per_ifo(s["halfwidth"], ifo, "halfwidth"), s["envelope_order"], segment.n, segment.duration
+        lowpass = _per_ifo(s["lowpass_hz"], ifo, "lowpass_hz")
         x, w = fade_gaps(segment.data, segment.fit_mask(), fs, s["fade"])
         x = np.where(w > 0, x, 0.0)                      # exact zeros: nothing of the protected samples is left
         x = x - x.mean()
@@ -276,7 +290,7 @@ class ResponseComponent(Component):
         g0 = _inpaint(t, np.mean(M, axis=0), ok)
         g = _inpaint(t, _lowpass(g0, dt, lowpass), ok)
         i_m = None if t_m is None else int(np.clip(round(t_m / dt), 0, len(t) - 1))
-        rms = _inpaint_rms(t, g, ok, i_m)
+        rms = _inpaint_rms(t, g, ok, i_m, ifo)
         g_m = float(np.interp(t_m, t, g)) if t_m is not None else float("nan")
         return ResponseState(t, g, ok, tuple(float(f) for f in refs), rms, g_m, rms, lowpass)
 

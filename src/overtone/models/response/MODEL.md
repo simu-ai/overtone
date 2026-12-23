@@ -30,7 +30,8 @@ Settings: `reference_lines` (per ifo, the default candidates: H1 991.75, 995.65,
 L1 499.60, 503.11, 1012.25, 1014.73, 1017.81 Hz), `candidate_lines` (per ifo, further violin modes, e.g. from
 the O1 census), `n_reference` 5, `lowpass_hz` {H1: 0.03, L1: 0.12}, `halfwidth` 0.5 Hz, `envelope_order` 6,
 `max_neighbours` 4, `fade` 0.5 s, `min_line_snr` 20. `reference_lines`, `candidate_lines`, `lowpass_hz` and
-`halfwidth` may be a per-ifo dict or a single value.
+`halfwidth` may be a per-ifo dict or a single value; a per-ifo `lowpass_hz` or `halfwidth` without an entry
+for the detector is a ValueError.
 
 State (`ResponseState`, per detector): `t` (s from segment start), `g`, `measured` (bool), `lines` (refined
 frequencies used), `inpaint_rms`, `g_merger` (g at `event.gps`), `g_merger_err` (= `inpaint_rms`),
@@ -43,7 +44,8 @@ frequencies used), `inpaint_rms`, `g_merger` (g at `event.gps`), `g_merger_err` 
    candidate's frequency is refined to the peak of the Hann power spectrum within ±0.01 Hz (parabolic
    interpolation between bins). Its **peak SNR** is the power of its strongest bin (±1 bin of the refined
    frequency) divided by the median power of the bins within ±0.5 Hz, excluding ±0.05 Hz around the line.
-   Lines with peak SNR < `min_line_snr` are dropped, with one warning naming them. A line is *isolated* if no
+   Lines with peak SNR < `min_line_snr` are dropped; one warning names the dropped `reference_lines` (weak
+   `candidate_lines` are skipped silently: the census lists many modes absent in a given hour). A line is *isolated* if no
    bin in its band (±halfwidth, outside ±0.02 Hz) is at least as strong. The `n_reference` isolated lines with
    the highest peak SNR are used.
    The peak SNR, the isolation test and the neighbour search use the Hann spectrum of the **longest stretch
@@ -55,14 +57,18 @@ frequencies used), `inpaint_rms`, `g_merger` (g at `event.gps`), `g_merger_err` 
    0), sampled at 1/(2·halfwidth).
 4. **Joint fit** on measured samples (kernel pad = 3/halfwidth + 1 s from the ends and from any faded sample): a
    complex Legendre-6 envelope for the line plus up to `max_neighbours` neighbouring lines inside the band
-   (offset > 0.02 Hz from the line and from each other, power > 1e-4 of the line), each with a Legendre-2
-   envelope at its own interpolated frequency. m = Re[(z − neighbours)/envelope] − 1.
+   (offset > 0.02 Hz from the line and from each other, checked again after the frequency interpolation; power
+   > 1e-4 of the line), each with a Legendre-2 envelope at its own interpolated frequency. The search skips ±4
+   bins of the clean-stretch spectrum around the line (the Hann main lobe and first sidelobes), which reach
+   beyond 0.02 Hz when the clean stretch is shorter than 200 s; otherwise a sidelobe fitted as a ~0.01 Hz
+   "neighbour" absorbs the ~0.01 Hz part of g. m = Re[(z − neighbours)/envelope] − 1.
 5. g = mean of m over lines; linearly in-painted where not measured; low-passed (zero-phase FFT, flat to
    `lowpass_hz`, cos² taper to 0 at 1.5×, reflect-padded); in-painted again from the low-passed measured samples.
 6. `inpaint_rms`: rms error of the same linear in-painting over ≥ 10 fake gaps (evenly spaced, at least
    one per gap length of measured data) placed in measured stretches. The gap length is that of the unmeasured
    run containing the merger (or else the longest interior unmeasured run). `g_merger` = g at `event.gps`
    (with `fit(segment)` alone: the centre of the first protected interval), `g_merger_err` = `inpaint_rms`.
+   If the measured stretches leave room for fewer than 10 fake gaps, `inpaint_rms` is nan, with a warning.
 7. No usable line (or no measured sample): g ≡ 0, `lines = ()`, `inpaint_rms = nan`, one warning.
 
 g is defined relative to each line's own Legendre-6 envelope: the part of the true gain change that a
