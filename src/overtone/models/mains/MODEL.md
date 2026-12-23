@@ -31,23 +31,37 @@ u = |a_n| (1 + m(t)) e^{i d(t)} + noise: the in-phase part carries a stochastic 
 quadrature part a phase error d(t) of this harmonic relative to the shared grid phase. Each channel (AM, PM) is an
 Ornstein-Uhlenbeck term plus a damped oscillator, a linear-Gaussian state-space model estimated by a Kalman filter
 and RTS smoother. With `envelope = "auto"` (default) every tracked harmonic and channel is tested on every fit:
-hyperparameters by maximum likelihood (Whittle likelihood of the channel's periodogram, ~1 s per channel), and the
-channel is kept only if (a) it beats white noise by Delta lnL > 50 and (b) with those hyperparameters the smoother,
-run with 8 s gaps every 64 s held out, predicts at least 5 % of the in-gap excess power at 2 standard errors (the
-scatter over gaps). (b) is what rejects a broadband modulation the likelihood likes but that has no predictable
-structure (H1 120 Hz: Delta lnL 70, held-out gain -1 +- 1 %). On GW150914 only L1 60 Hz passes (AM: Delta lnL 1051,
-gain 26 +- 5 %; PM: 759, 18 +- 9 %; oscillator at 0.221 / 0.210 Hz, Q 5.3 / 4.5, 6.8 % / 0.036 rad rms); every
-H1 harmonic and L1 120/180 Hz are rejected, so H1 is v1.2 plus the edge fix. A later driver pass starts the
-optimiser from the previous state's hyperparameters. Fixed hyperparameters can be given instead
-(`envelope = {ifo: {n: {"am": {...}, "pm": {...}}}}`), or `None` to switch it off.
+hyperparameters by maximum likelihood (Whittle likelihood of the channel's periodogram, restarted until stable, 1-3 s per channel), and the
+harmonic is kept only if (a) a channel beats white noise by Delta lnL > 50 (a candidate) and (b) with those
+hyperparameters the smoother, run with 8 s gaps every 64 s held out, predicts at least 5 % of the in-gap excess power
+of the candidates pooled (one carrier), at 2 standard errors (the scatter over gaps); each candidate with a positive
+held-out gain of its own is kept. The thresholds are chosen, not derived: on noise-only channels (review, 144 channel
+tests on synthetic and real off-line data) the largest Delta lnL was 7.5, and the held-out test alone false-passes
+~3 % of the time. (b) rejects a broadband modulation the likelihood likes but that has no predictable structure
+(H1 120 Hz: Delta lnL 111, held-out gain -1 +- 1 %). On GW150914 only L1 60 Hz passes (AM: Delta lnL 1069, gain
+30 +- 6 %; PM: 759, 18 +- 9 %; oscillator at 0.220 / 0.210 Hz, Q 5.3 / 4.5, 6.9 % / 0.036 rad rms); the PM
+channel's own gain is only 2.0 standard errors, so it gets in through the pooled test and could flip on another
+segment. Every H1 harmonic and L1 120/180 Hz are rejected, so H1 is v1.2 plus the edge fix. The optimiser always
+starts from fixed values and restarts Nelder-Mead at its optimum until the likelihood stops improving; the fit does not
+read the previous pass's state, so a refit from scratch equals the driver's result. Fixed hyperparameters can be
+given instead (`envelope = {ifo: {n: {"am": {...}, "pm": {...}}}}`).
+
+**Switch:** `envelope = "off"` (or None; per detector `{"L1": "off"}`) gives exactly v1.2 plus the edge fix. Use it
+for any analysis that needs full sensitivity near the mains lines (see "Signal absorption" below).
 
 What is subtracted is not the smoother mean (that would leave a hole of depth W = S/(S+N) where the line is strong:
 the residual spectrum would be (1 - W) N) but the "square-root Wiener" estimate G c with
 G = 1 - sqrt(N/S_c) applied to the complex channel c = AM + i PM, S_c its own hour-averaged two-sided Welch spectrum
 (two-sided because AM and PM are correlated, so the two sidebands differ). Then the residual spectrum is
-|1 - G|^2 S_c = N: flat at the noise floor. Samples the tracker does not use (protected window, fades, ends) are
+|1 - G|^2 S_c = N: flat at the noise floor. G is capped by the fitted model's own Wiener gain,
+G <= W_m = S_m / (S_m + N) with S_m the OU + oscillator spectrum of the kept channels, and G = 0 where S_m < 0.1 N:
+excess in the channel band (+-1 Hz) that the envelope model does not describe (another line, a bump in the floor) is
+left alone. The filter is applied with zero-padding to twice the length (no wrap-around of the hour's ends). Samples the tracker does not use (protected window, fades, ends) are
 filled with the smoother's prediction before G is applied, so no protected sample enters. The term added to the
 template is Re[a_n e^{i n (phi + 2 pi 60 t)} ((1 + m) e^{i d} - 1)]; `MainsComponent.envelope_part` returns it alone.
+The state stores G (`state.params["envelope"][n]["transfer"]` = (offset in Hz, G)) and
+`MainsComponent.transfer(state)` returns {n: (frequency in Hz, 1 - G)}: the residual's amplitude response near the
+harmonic, for downstream analyses.
 
 Caveat, the "filtered copy": G c is a linear filter of the data (plus noise), not an estimate of the modulation
 alone. Where the modulation dominates (G ~ 1) it is essentially the data; where it is weak it is a shrunken copy that
@@ -57,9 +71,28 @@ decomposition d = noise models + signal + residual moves from the residual into 
 keeps the right spectrum (N), but it is not the true noise realisation: it is a noise-like series with that
 spectrum, (1 - G) applied to modulation + noise. Consequences: (1) the template is not a mains-only waveform (do not
 read the envelope term as the physical modulation; the smoother mean `flatten=False` is the best estimate of that);
-(2) for any signal that is outside the protected window and inside the 60 +- 0.45 Hz band, a fraction of up to G of
+(2) for any signal that is outside the protected window and inside the band where G > 0, a fraction of up to G of
 its in-band amplitude is absorbed (quantified below); (3) inside the protected window nothing is read: the term there
-is the smoother's prediction filtered by G.
+is the smoother's prediction filtered by G; (4) the residual in that band is not noise: at the sideband peaks
+(S_c ~ 10 N) about 90 % of its power (W = 1 - N/S_c) is still mains modulation, only scaled to the floor level
+("whitened"). Its spectrum is right; its content is not the detector noise.
+
+Signal absorption (reduced-sensitivity band). With the envelope on, L1 ~59.6-60.4 Hz is a reduced-sensitivity band:
+the residual responds to anything there with amplitude 1 - G (`transfer`). Measured on GW150914 L1 (review), SNR-10
+sine-Gaussians injected outside the protected window, fraction of the signal's amplitude the mains template takes
+(projection of the template change onto the signal):
+
+| signal | v1.2 (envelope off) | v1.3 uncapped G | v1.3 (capped G) | smoother mean |
+|---|---|---|---|---|
+| 59.79 Hz, tau 2 s | 0.5 % | 41 % | 40 % | 56 % |
+| 60.00 Hz, tau 2 s | 7 % | 46 % | 46 % | 70 % |
+| 60.21 Hz, tau 2 s | 0.6 % | 41 % | 41 % | 58 % |
+| 59.79 Hz, tau 8 s | 0.2 % | 60 % | 60 % | 83 % |
+| 59.79 Hz, tau 0.5 s | 3 % | 31 % | 29 % | 39 % |
+| 59.50 Hz, tau 2 s | 0.01 % | 16 % | 9.8 % | 14 % |
+
+A long narrowband signal at the sidebands loses up to ~60 % of its amplitude; a chirp crossing the band loses little
+(below: < 0.1 % of its SNR^2) because it spends only ~0.01 s there.
 
 Inside a protected window the template is extrapolated on the tracked phase, whose uncertainty is amplified
 n-fold at harmonic n. Each template-only term is therefore multiplied by exp(-n^2 sigma_phi(t)^2 / 2)
@@ -73,11 +106,11 @@ extra harmonics are kept depends on the fit); with `fs` given, bands at or above
 Settings (per detector where noted): `sigma`, `ell`, `slow` (per detector); `band` (50, 190) Hz,
 `bandwidth` 2 Hz, `knot_spacing` 64 s, `harmonics` (1, 2, 3), `fade` 0.5 s, `extra_harmonics` 4-20,
 `extra_alpha` 0.01, `cv_block` 16 s, `envelope` ("auto", None, or per detector {ifo: "auto" | None |
-{n: {"am": {...}, "pm": {...}}}} with `ss`, `ts` (OU rms, time), `so`, `f0`, `Q` (oscillator rms, frequency,
+{n: {"am": {...}, "pm": {...}}}}; "off" = None) with `ss`, `ts` (OU rms, time), `so`, `f0`, `Q` (oscillator rms, frequency,
 quality), `kappa` (noise level / side-band noise)), `envelope_harmonics` (1, 2, 3), `envelope_gate`
 {min_dlnl 50, min_gain 0.05, z 2}. `envelope.ml_hyperparameters` maximises the exact Kalman likelihood instead
 (~100x slower; same values within their scatter on GW150914). The envelopes are stored in `state.params["envelope"]`
-({n: {t, m, d, params}}) and the gate statistics in `state.params["envelope_gate"]` ({n: {channel: (Delta lnL, held-out
+({n: {t, m, d, params, transfer}}) and the gate statistics in `state.params["envelope_gate"]` ({n: {channel: (Delta lnL, held-out
 gain, its standard error)}}). `calibrate` tunes only the tracker prior. The template-only fits are stored in `state.params["extra"]`
 (`HarmonicFit`: n, basis, coefficients, p-value, CV gain, nuisance amplitude). Settings for a detector with no entry raise
 `KeyError`. The fitted state is a `MainsTrack` (phase, frequency, couplings, log-likelihood).
@@ -108,10 +141,10 @@ with Nelder-Mead (2 refit iterations, data prepared as in `fit`), one detector a
   band-limited to 50-190 Hz, as in the research (notebook 5, commit `54e547a`): H1 60 Hz 2983 -> 1.06, L1 180 Hz
   1032 -> 1.00. L1 mean power in 60 +- 0.3 Hz over the 57-58.5 / 61.5-63 Hz floor (64 s spectrogram, hour mean):
   raw 328, without the envelope term 4.37, v1.3 1.11. Figures of merit (64 s Welch without +-30 s around the
-  merger, v1.3 against the same run with the envelope term added back): L1 sigma(36+36) +0.155 % (median) /
-  +0.145 % (mean), BNS range 61.40 -> 61.51 Mpc (median) / 60.92 -> 61.02 Mpc (mean); 59.7-60.3 Hz mean PSD over
-  that floor 4.07 -> 1.07; H1 unchanged. Mains fit time ~12 s per detector and pass (about 6 s more than v1.2,
-  mostly the envelope test). The band-limited
+  merger, v1.3 against the same run with the envelope term added back): L1 sigma(36+36) +0.129 % (median) /
+  +0.121 % (mean), BNS range 61.40 -> 61.49 Mpc (median) / 60.92 -> 61.01 Mpc (mean); 59.7-60.3 Hz mean PSD over
+  that floor 4.07 -> 1.07; L1 58.3-59.7 Hz floor (not modulation) 1.57 (raw 1.65; 1.45 before G was capped);
+  H1 unchanged. Mains fit time 18-23 s per detector and pass (v1.2 ~6 s; the envelope test with restarted ML). The band-limited
   measure reads lower because the band-limiting mask changes the local noise floor around the lines.
 - Template-only harmonics (docs/research/2026-12-24-mains-harmonics.md): L1 300 Hz 34.7 -> 1.14, 420 Hz
   3.2 -> 1.01, 240/360/540 Hz 1.5-1.6 -> 1.03; H1 300 Hz 3.4 -> 1.07. Kept: H1 n = 4-9, 15, 16, 18; L1
@@ -125,7 +158,7 @@ with Nelder-Mead (2 refit iterations, data prepared as in `fit`), one detector a
   0.28 -> 0.01 Hz-eq. The slow phase error is a differential phase of the 60 Hz line against 180 Hz (0.045 rad rms
   on 16-300 s scales; the shared tracker follows 180 Hz), not mis-tuned process noise (an ML retune of the wobble
   prior changes the likelihood by 0.4). sigma(36+36) +0.25 %, BNS range 61.29 -> 61.46 Mpc (L1). The integrated
-  "auto" fit (Whittle ML + gate) gives a template within 0.5 % (rms) of the research fit with fixed hyperparameters;
+  "auto" fit (Whittle ML + gate, capped G) gives a template within 1.2 % (rms) of the research fit with fixed hyperparameters;
   H1 identical to 2e-12. Notebook numbers: `Notebooks/smart_filters.ipynb`, mains v1.3 section.
 - Signal safety. (1) Protected window: hard-edged x1000 burst at a sideband frequency inside it, seeds 0-2, auto
   envelope active: full state (including ML hyperparameters and gate statistics) and template identical to the bit
@@ -133,14 +166,17 @@ with Nelder-Mead (2 refit iterations, data prepared as in `fit`), one detector a
   Hz, peak strain 1e-21; 7.5 % of its whitened SNR^2 lies in 55-65 Hz) injected into L1 with its merger 5.0 s,
   4.6 s (its last 0.4 s in the fade) before the window start, 1.6 s after the window end, 60 s before and 300 s
   after the merger. Fraction of the chirp's whitened SNR^2 the mains template absorbs (projection of the template
-  change onto the chirp): v1.3 5.1e-4, 3.2e-4, 1.6e-6, -5.8e-4 / 2.0e-4 (x1 / x10), 6.9e-4; v1.2-like (envelope off)
-  4.5e-5, 1.7e-5, -2e-7, 2.8e-5, 3.5e-5. Within 55-65 Hz v1.3 absorbs 0.4-0.9 % of the chirp's in-band amplitude
-  (v1.2 < 2e-5). Linear in the signal: the same fractions at 10x the amplitude. So v1.3 takes 10-20x more of a nearby
-  chirp than v1.2, but less than 0.07 % of its SNR^2 (SNR loss < 0.04 %), and nothing of a signal inside the
-  protected window. The template also depends on the data through the ML hyperparameters (Nelder-Mead), so adding
-  any small signal changes the envelope term slightly everywhere (e.g. merger 60 s before: an uncorrelated change of
-  1.9x the chirp's whitened SNR^2 at 1e-21, 0.019x at 1e-20, i.e. a fixed absolute size, from the hyperparameters
-  moving by ~2 %); it does not project onto the signal.
+  change onto the chirp), v1.3 with the capped G (x1 / x10 amplitude): 2.8e-4 / 1.9e-4, 1.6e-4 / 1.7e-4,
+  -2e-5 / -1e-5, 2.9e-4 / 2.9e-4, 2.8e-4 / 2.7e-4; v1.2-like (envelope off) 4.5e-5, 1.7e-5, -2e-7, 2.8e-5, 3.5e-5.
+  Within 55-65 Hz v1.3 absorbs 0.2-0.35 % of the chirp's in-band amplitude (v1.2 < 2e-5). So v1.3 takes ~10x more of
+  a nearby chirp than v1.2, but < 0.03 % of its SNR^2, and nothing of a signal inside the protected window. A chirp
+  is safe because it crosses the reduced-sensitivity band in ~0.01 s; a long narrowband signal there is not (table
+  above). The template depends on the data also through the ML hyperparameters; with the restarted optimiser the
+  total template change stays below 3.5e-4 of the chirp's SNR^2 at 1e-21 (2.5e-3 at 1e-20, merger 5 s before the
+  window) and does not project onto the signal (before the restarts: up to 1.9x, from optimiser jitter).
+- Follow-up (review item 6): the gate's white-noise reference is not nested with the model (kappa is free in both;
+  a nested reference with kappa fixed to the side-band noise, and a bound on kappa, would make Delta lnL a proper
+  likelihood ratio).
 - Known gaps: the envelope filter G is time-invariant (hour-averaged), so in hours where the modulation strength
   changes it over-/under-subtracts locally (median PSD at 59.9-60.1 Hz 0.74 of the reference, mean 0.87). A strain
   witness (0.04-0.45 Hz) explains 15-17 % of the AM out of fold but adds only ~2 % on top of the stochastic model and

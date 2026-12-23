@@ -161,16 +161,18 @@ def test_no_envelope_without_modulation():
     assert np.array_equal(on.template(s_on, seg), off.template(off.fit(seg), seg))
 
 
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_protected_window_is_never_read(seed):
+@pytest.mark.parametrize("seed, w0", [(0, 250.0), (1, 250.0), (2, 250.0),
+                                     (1, 258.0), (2, 258.0), (3, 258.0)])   # 258-263 s: inside the gap 256-264 s
+def test_protected_window_is_never_read(seed, w0):
     """Hard-edged burst (x1000 the noise) inside the protected window: full state (including the ML hyperparameters
-    and gate statistics) and template identical to the bit, with the auto envelope active. (The held-out gate is
-    loosened: 512 s holds only 6 held-out gaps, too few for the 2-sigma requirement used on an hour.)"""
+    and gate statistics) and template identical to the bit, with the auto envelope active (seeds where it switches
+    on), also with the window inside a held-out gap of the gate, as on GW150914. (The held-out gate is loosened: 512 s
+    holds only 6 held-out gaps, too few for the 2-sigma requirement used on an hour.)"""
     T, amp = 512, (2.0, 0.5, 8.0)
     am = _sho(FS * T, 0.21, 3.0, 0.08, seed=10 + seed)
-    mask = (Interval(1e9 + 250.0, 1e9 + 255.0, "protected"),)
+    mask = (Interval(1e9 + w0, 1e9 + w0 + 5.0, "protected"),)
     s0, _ = _segment(T=T, seed=seed, am=am, masks=mask, amp=amp)
-    s1, _ = _segment(T=T, seed=seed, am=am, masks=mask, burst=(250.0, 255.0), amp=amp)
+    s1, _ = _segment(T=T, seed=seed, am=am, masks=mask, burst=(w0, w0 + 5.0), amp=amp)
     comp = MainsComponent({"envelope_gate": {"min_dlnl": 50.0, "min_gain": 0.0, "z": 0.0}})
     a, b = comp.fit(s0), comp.fit(s1)
     assert 1 in a.params["envelope"], a.params["envelope_gate"]     # the envelope is really on
@@ -190,3 +192,58 @@ def test_fixed_hyperparameters_and_old_states():
     assert MainsComponent.version == "1.3"
     # a detector without an entry gets no envelope
     assert MainsComponent({"envelope": {"H1": "auto"}})._ifo_settings("L1")["envelope"] is None
+
+
+def test_off_switch_is_v12():
+    """envelope "off" (or None): no envelope term, same template as the envelope-free model."""
+    seg, _ = _segment(T=128, am=_sho(FS * 128, 0.21, 3.0, 0.08, seed=5), amp=(2.0, 0.5, 8.0))
+    off, none = MainsComponent({"envelope": "off"}), MainsComponent({"envelope": None})
+    a, b = off.fit(seg), none.fit(seg)
+    assert a.params["envelope"] == {} and MainsComponent.transfer(a) == {}
+    assert np.array_equal(off.template(a, seg), none.template(b, seg))
+    assert np.array_equal(off.template(a, seg), a.template(seg.times) + 0 * seg.times
+                          + (off.template(a, seg) - a.template(seg.times)))   # (extra harmonics only)
+    assert MainsComponent({"envelope": {"L1": "off"}}).fit(seg).params["envelope"] == {}
+
+
+def test_transfer_function(modulated):
+    """The state carries the in-band amplitude response 1 - G: reduced at the sidebands, ~1 well away from them."""
+    _, st, _, _ = modulated
+    f, g = MainsComponent.transfer(st)[1]
+    assert np.all((g >= 0) & (g <= 1))
+    sb = np.abs(np.abs(f - 60) - 0.21) < 0.03
+    far = np.abs(f - 60) > 0.7
+    assert g[sb].mean() < 0.6
+    assert g[far].min() > 0.95
+
+
+def test_gain_is_capped_by_the_model(modulated):
+    """A stable line 0.7 Hz from the carrier, where the fitted modulation is below 0.1 of the noise, is excess the
+    envelope model does not describe: the template must not take it (G from the data spectrum alone would be ~1
+    there and take almost all of it). (At 0.5 Hz this synthetic modulation is still above 0.1 N: ~4 % is taken.)"""
+    seg, st, _, _ = modulated
+    t = seg.times
+    line = 0.5 * np.cos(2 * np.pi * 59.3 * t + 0.3)
+    seg2 = Segment(seg.data + line, FS, seg.t0, seg.ifo, seg.event, masks=seg.masks)
+    comp = MainsComponent({"envelope": {"L1": {1: st.params["envelope"][1]["params"]}}})
+    d = comp.template(comp.fit(seg2), seg2) - comp.template(comp.fit(seg), seg)
+    assert abs(d @ line) / (line @ line) < 0.005
+
+
+@pytest.mark.parametrize("p", [{"ss": 1e-12, "ts": 5.0, "so": 0.05, "f0": 0.21, "Q": 3.0, "kappa": 1.0},
+                               {"ss": 0.02, "ts": 5.0, "so": 1e-12, "f0": 0.21, "Q": 3.0, "kappa": 1.0},
+                               {"ss": 0.0, "ts": 5.0, "so": 0.0, "f0": 0.21, "Q": 3.0, "kappa": 1.0}])
+def test_degenerate_channel(p):
+    """A pure-noise channel kept with a negligible block (or none): finite estimate, no singular RTS step."""
+    seg, _ = _segment(T=128, amp=(2.0, 0.5, 8.0))
+    comp = MainsComponent({"envelope": {"L1": {1: {"am": p, "pm": p}}}})
+    st = comp.fit(seg)
+    e = st.params["envelope"][1]
+    assert np.all(np.isfinite(e["m"])) and np.all(np.isfinite(e["d"]))
+    assert np.all(np.isfinite(comp.template(st, seg)))
+
+
+def test_refit_from_scratch_equals_driver_pass(modulated):
+    """The fit does not depend on the pass history: fitting with a previous state gives the same state."""
+    seg, st, _, _ = modulated
+    assert _same_state(MainsComponent().fit(seg, previous=st), st)

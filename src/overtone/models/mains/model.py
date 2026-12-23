@@ -64,8 +64,9 @@ class MainsComponent(Component):
             "extra_alpha": 0.01,
             "cv_block": 16.0,    # s, block length of the 5-fold cross-validation that picks each basis
             # stochastic carrier envelope of the tracked harmonics (envelope.py): "auto" = presence gate + maximum
-            # likelihood per harmonic and channel; None = off; or per detector {ifo: "auto" | None | {n: {"am":
-            # {...}, "pm": {...}}}} with fixed hyperparameters
+            # likelihood per harmonic and channel; "off" (or None) = v1.2 + edge fix, for analyses that need full
+            # sensitivity near the mains lines; or per detector {ifo: "auto" | "off" | {n: {"am": {...}, "pm":
+            # {...}}}} with fixed hyperparameters
             "envelope": "auto",
             "envelope_harmonics": (1, 2, 3),
             "envelope_gate": {"min_dlnl": 50.0, "min_gain": 0.05, "z": 2.0},
@@ -105,8 +106,8 @@ class MainsComponent(Component):
                            iterations=iterations, exclude=exclude)
 
     def fit(self, segment: Segment, previous=None) -> MainsTrack:
-        """Track the mains phase from scratch; protected samples are excluded. ``previous`` only supplies starting
-        values for the envelope hyperparameters."""
+        """Track the mains phase from scratch (``previous`` is ignored, so a refit from scratch equals the
+        driver's result); protected samples are excluded."""
         x, use = self._prepare(segment)
         s = self._ifo_settings(segment.ifo)
         track = self._track(x, segment.fs, s, exclude=~use)
@@ -115,25 +116,25 @@ class MainsComponent(Component):
         # so that the template can be subtracted from the strain itself.
         coeffs = np.array([refit_coupling(track, x, segment.fs, n)[0] for n in track.harmonics])
         extra = self._fit_extra(track, x, segment.fs, s)
-        envelope, gates = self._fit_envelope(track, x, segment.fs, s, coeffs, previous)
+        envelope, gates = self._fit_envelope(track, x, segment.fs, s, coeffs)
         return replace(track, coeffs=coeffs, params={**track.params, "extra": extra, "envelope": envelope,
                                                      "envelope_gate": gates})
 
-    def _fit_envelope(self, track, x, fs, s, coeffs, previous):
+    def _fit_envelope(self, track, x, fs, s, coeffs):
         """Stochastic carrier envelope (amplitude/phase modulation) of the tracked harmonics. Reads only the samples
         the tracker uses (``track.params['use']``); the protected window is predicted by the smoother."""
         setting = s.get("envelope")
+        if setting is None or setting == "off":
+            setting = None                               # v1.2 + edge fix: no envelope term at all
         if setting == "auto":
             cand = {n: "auto" for n in s.get("envelope_harmonics", ()) if n in track.harmonics}
         elif isinstance(setting, dict):
             cand = {n: p for n, p in setting.items() if n in track.harmonics}
         else:
             cand = {}
-        prev = previous.params.get("envelope", {}) if isinstance(previous, MainsTrack) else {}
         envelope, gates = {}, {}
         for n, p in cand.items():
-            e = fit_envelope(track, x, fs, n, coeffs[track.harmonics.index(n)], p,
-                             start=prev.get(n, {}).get("params"), gate=s.get("envelope_gate"))
+            e = fit_envelope(track, x, fs, n, coeffs[track.harmonics.index(n)], p, gate=s.get("envelope_gate"))
             gates[n] = e.pop("gate")
             if e["params"]:
                 envelope[n] = e
@@ -203,6 +204,20 @@ class MainsComponent(Component):
             o, ks = cands[j]
             out.append(HarmonicFit(n=n, order=o, knot_spacing=ks, span=span, coeffs=c[:-1], p_value=float(p),
                                    cv_gain=float(gains[j]), fixed_amp=float(np.abs(c[-1]))))
+        return out
+
+    @staticmethod
+    def transfer(state: MainsTrack) -> dict:
+        """Where the envelope term takes part of the data: {n: (frequency [Hz], gain)} per harmonic with an
+        envelope, frequency = n * 60 Hz + offset over the channel band (+-1 Hz), gain = 1 - G = amplitude response
+        of the residual to anything (e.g. a signal) at that frequency, averaged over the hour (1 = untouched; the
+        carrier follows the grid wobble of +-10-20 mHz). Empty if no envelope (v1.2 state, "off", gate rejected)."""
+        out = {}
+        for n, env in state.params.get("envelope", {}).items():
+            tr = env.get("transfer")
+            if tr is not None:
+                nu, g = tr
+                out[n] = (n * F_NOM + np.asarray(nu), 1.0 - np.asarray(g))
         return out
 
     @staticmethod
