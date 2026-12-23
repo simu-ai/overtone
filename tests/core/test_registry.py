@@ -19,7 +19,6 @@ def extra_models(monkeypatch, tmp_path):
     registry.discover(refresh=True)
 
 
-@pytest.mark.xfail(strict=False, reason="calibration/signal arrive in Tasks 6-7")
 def test_discovers_real_models():
     assert {"mains", "calibration", "signal"} <= set(registry.available())
 

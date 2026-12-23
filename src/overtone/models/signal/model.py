@@ -1,0 +1,213 @@
+"""The gravitational-wave signal: one compact-binary waveform fitted jointly across detectors."""
+from __future__ import annotations
+
+import warnings
+
+warnings.filterwarnings("ignore", message="Wswiglal-redir-stdio")
+
+import itertools
+from dataclasses import dataclass
+
+import numpy as np
+from pycbc.filter import highpass, matched_filter, sigma
+from pycbc.psd import interpolate, inverse_spectrum_truncation
+from pycbc.types import FrequencySeries, TimeSeries
+from pycbc.waveform import get_td_waveform
+from scipy.ndimage import maximum_filter1d
+
+from overtone.core.component import Component, Footprint
+from overtone.core.segment import Event, Segment
+
+HIGHPASS = 15.0     # Hz, applied before PSD estimation and matched filtering
+EDGE = 2.0          # s cropped from each end after the high-pass (filter transients)
+SNR_EDGE = 4.0      # s cropped from each end of the SNR series (template wrap-around)
+PSD_GAP = 16.0      # s between the end of the PSD data and the start of the protected window
+MIN_PSD = 16.0      # s; less data than this for the PSD span triggers the fallback
+
+
+@dataclass
+class SignalState:
+    m1: float
+    m2: float
+    snr: complex            # complex matched-filter peak
+    t_peak: float           # s from segment t0
+    waveform: np.ndarray    # aligned, scaled time-domain waveform
+    w_start: float          # s from segment t0
+    psd: FrequencySeries    # estimated once per run
+
+
+def _series(seg: Segment, start: float, end: float) -> TimeSeries:
+    """pycbc TimeSeries of ``seg`` between GPS ``start`` and ``end`` (clipped to the segment)."""
+    i0 = max(0, int(np.ceil((start - seg.t0) * seg.fs)))
+    i1 = max(i0, min(seg.n, int(np.floor((end - seg.t0) * seg.fs))))
+    return TimeSeries(np.asarray(seg.data[i0:i1], dtype=np.float64), delta_t=1 / seg.fs,
+                      epoch=seg.t0 + i0 / seg.fs)
+
+
+def _condition(ts: TimeSeries) -> TimeSeries:
+    return highpass(ts, HIGHPASS).crop(EDGE, EDGE)
+
+
+def _protected_start(seg: Segment, gps: float) -> float:
+    starts = [m.start for m in seg.masks if m.purpose == "protected"]
+    return min(starts) if starts else gps
+
+
+def _unprotected_runs(seg: Segment) -> list[TimeSeries]:
+    """The contiguous unprotected stretches of ``seg``."""
+    ok = np.concatenate(([False], seg.fit_mask(), [False]))
+    runs = np.flatnonzero(np.diff(ok.astype(np.int8))).reshape(-1, 2)   # [start, end) sample indices
+    return [_series(seg, seg.t0 + i0 / seg.fs, seg.t0 + i1 / seg.fs) for i0, i1 in runs]
+
+
+def _sliding_max(x: np.ndarray, half: int) -> np.ndarray:
+    return maximum_filter1d(x, size=2 * half + 1, mode="constant", cval=0.0)
+
+
+class SignalComponent(Component):
+    name = "signal"
+    version = "1.0"
+    kind = "signal"
+
+    @classmethod
+    def default_settings(cls) -> dict:
+        return {
+            "approximant": "IMRPhenomD",
+            "f_lower": 20.0,                            # Hz
+            "window": (-32.0, 32.0),                    # s around event.gps
+            "psd_span": 512.0,                          # s
+            "mass_grid": ((30, 46, 1.0), (24, 42, 1.0)),  # (start, stop, step) for m1 and m2, Msun
+            "max_delay": 0.010,                         # s, largest inter-detector arrival-time difference
+        }
+
+    def __init__(self, settings: dict | None = None):
+        super().__init__(settings)
+        self._fitted: dict[str, tuple[float, float]] = {}   # ifo -> (fs, fit window in s from t0)
+
+    def footprint(self, ifo: str) -> Footprint:
+        """Band (f_lower, fs/2) over the fit window; both depend on the event, so known after fit_event."""
+        if ifo not in self._fitted:
+            raise RuntimeError(f"signal: footprint for {ifo!r} is known only after fit_event")
+        fs, times = self._fitted[ifo]
+        return Footprint(bands=((self.settings["f_lower"], fs / 2),), times=(times,))
+
+    def fit(self, segment: Segment, previous=None):
+        raise NotImplementedError("signal is fitted per event")
+
+    # --- pieces -------------------------------------------------------------------------------------------
+
+    def _psd(self, seg: Segment, gps: float, delta_f: float, length: int) -> FrequencySeries:
+        """One-off PSD (notebook 2's ``prepare``) from ``psd_span`` s ending PSD_GAP s before the protected
+        window.
+
+        Fallback: if the segment holds less than MIN_PSD s of that span (short synthetic segments), use the
+        segment's data outside the protected window instead: the duration-weighted mean of the PSDs of each
+        unprotected stretch of at least MIN_PSD s. Using all of it, not just the longest stretch, matters:
+        with few Welch averages 1/PSD is biased high, which inflates the matched-filter SNR."""
+        end = _protected_start(seg, gps) - PSD_GAP
+        pieces = [_series(seg, end - self.settings["psd_span"], end)]
+        if pieces[0].duration < MIN_PSD:
+            pieces = [ts for ts in _unprotected_runs(seg) if ts.duration >= MIN_PSD]
+            if not pieces:
+                raise ValueError(f"signal: {seg.ifo} has no {MIN_PSD:g} s of unprotected data for the PSD")
+        weights = np.array([ts.duration for ts in pieces])
+        psds = [interpolate(_condition(ts).psd(4), delta_f, length=length) for ts in pieces]
+        psd = sum(w * p for w, p in zip(weights / weights.sum(), psds))
+        return inverse_spectrum_truncation(psd, int(4 * seg.fs), low_frequency_cutoff=HIGHPASS)
+
+    def _template(self, m1: float, m2: float, s: TimeSeries) -> TimeSeries:
+        hp, _ = get_td_waveform(approximant=self.settings["approximant"], mass1=m1, mass2=m2,
+                                delta_t=s.delta_t, f_lower=self.settings["f_lower"])
+        hp.resize(len(s))
+        return hp.cyclic_time_shift(hp.start_time)      # merger at t=0, wrapped
+
+    def _snr(self, m1, m2, data, psds):
+        """Per-detector complex SNR series (cropped) and the unit-template they were filtered with."""
+        out = {}
+        for ifo, s in data.items():
+            tpl = self._template(m1, m2, s)
+            z = matched_filter(tpl, s, psd=psds[ifo], low_frequency_cutoff=self.settings["f_lower"])
+            out[ifo] = (z.crop(SNR_EDGE, SNR_EDGE), tpl)
+        return out
+
+    def _joint_peak(self, snrs: dict) -> tuple[float, dict[str, int]]:
+        """Maximise sum |z_i(t_i)|^2 with |t_i - t_ref| <= max_delay (ref = first detector).
+        Returns the network SNR^2 and each detector's peak index into its own SNR series."""
+        ifos = list(snrs)
+        ref = snrs[ifos[0]]
+        dt = float(ref.delta_t)
+        half = int(np.floor(self.settings["max_delay"] / dt + 1e-9))
+        total = np.abs(ref.numpy()) ** 2
+        on_ref = {}
+        for ifo in ifos[1:]:
+            z = snrs[ifo]
+            if not np.isclose(float(z.delta_t), dt):
+                raise ValueError(f"signal: {ifo} sample rate differs from {ifos[0]}")
+            off = int(round((float(z.start_time) - float(ref.start_time)) / dt))
+            p = np.zeros(len(ref))                      # |z|^2 on the reference grid
+            src = np.abs(z.numpy()) ** 2
+            lo, hi = max(0, off), min(len(ref), off + len(src))
+            p[lo:hi] = src[lo - off:hi - off]
+            on_ref[ifo] = (p, off)
+            total = total + _sliding_max(p, half)
+        k = int(np.argmax(total))
+        peaks = {ifos[0]: k}
+        for ifo, (p, off) in on_ref.items():
+            lo = max(0, k - half)
+            j = lo + int(np.argmax(p[lo:k + half + 1]))
+            peaks[ifo] = j - off
+        return float(total[k]), peaks
+
+    def _grid(self):
+        (a0, a1, da), (b0, b1, db) = self.settings["mass_grid"]
+        return [(float(m1), float(m2)) for m1, m2 in itertools.product(np.arange(a0, a1, da),
+                                                                       np.arange(b0, b1, db)) if m2 <= m1]
+
+    # --- the fit ------------------------------------------------------------------------------------------
+
+    def fit_event(self, event: Event, previous: dict | None = None) -> dict[str, SignalState]:
+        w0, w1 = self.settings["window"]
+        f_lower = self.settings["f_lower"]
+        data = {ifo: _condition(_series(seg, event.gps + w0, event.gps + w1))
+                for ifo, seg in event.segments.items()}
+        if previous:
+            psds = {ifo: previous[ifo].psd for ifo in data}
+            first = next(iter(previous.values()))
+            m1, m2 = first.m1, first.m2                 # masses fixed for the run
+        else:
+            psds = {ifo: self._psd(seg, event.gps, data[ifo].delta_f, len(data[ifo]) // 2 + 1)
+                    for ifo, seg in event.segments.items()}
+            stat = {mm: self._joint_peak({i: z for i, (z, _) in self._snr(*mm, data, psds).items()})[0]
+                    for mm in self._grid()}
+            m1, m2 = max(stat, key=stat.get)
+
+        snrs = self._snr(m1, m2, data, psds)
+        _, peaks = self._joint_peak({ifo: z for ifo, (z, _) in snrs.items()})
+        states = {}
+        for ifo, seg in event.segments.items():
+            z, tpl = snrs[ifo]
+            s = data[ifo]
+            k = peaks[ifo]
+            peak, t_peak = complex(z[k]), float(z.sample_times[k])
+            # as notebook 2: unit-sigma template at the peak time, times the complex SNR
+            aligned = tpl.cyclic_time_shift(t_peak - float(s.start_time))
+            aligned /= sigma(aligned, psd=psds[ifo], low_frequency_cutoff=f_lower)
+            aligned = (aligned.to_frequencyseries() * peak).to_timeseries()
+            w_start = float(s.start_time) - seg.t0
+            states[ifo] = SignalState(m1=m1, m2=m2, snr=peak, t_peak=t_peak - seg.t0,
+                                      waveform=np.asarray(aligned.numpy(), dtype=np.float64),
+                                      w_start=w_start, psd=psds[ifo])
+            window = (max(0.0, event.gps + w0 - seg.t0), min(seg.duration, event.gps + w1 - seg.t0))
+            self._fitted[ifo] = (seg.fs, window)
+        return states
+
+    def template(self, state: SignalState, segment: Segment) -> np.ndarray:
+        out = np.zeros(segment.n)
+        i0 = int(round(state.w_start * segment.fs))
+        lo, hi = max(0, i0), min(segment.n, i0 + len(state.waveform))
+        if hi > lo:
+            out[lo:hi] = state.waveform[lo - i0:hi - i0]
+        return out
+
+
+COMPONENT = SignalComponent

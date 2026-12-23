@@ -33,3 +33,4 @@ exclude = ["**/research/**"]
 [tool.pytest.ini_options]
 testpaths = ["tests", "src/overtone/models"]
 addopts = "--import-mode=importlib"
+markers = ["slow: slow tests (matched filtering with pycbc); deselect with -m \"not slow\""]

@@ -1,0 +1,128 @@
+import warnings
+
+warnings.filterwarnings("ignore", message="Wswiglal-redir-stdio")
+
+import numpy as np
+import pytest
+from pycbc.filter import sigma
+from pycbc.types import FrequencySeries
+from pycbc.waveform import get_td_waveform
+
+from overtone.core import Event, Interval, Segment
+from overtone.models.signal.model import COMPONENT, SignalComponent
+
+pytestmark = pytest.mark.slow
+
+FS, T, NOISE = 2048, 64, 1e-21
+GPS = 1126259462.4
+T0 = GPS - T / 2
+SNR = {"H1": 20.0, "L1": 15.0}
+DELAY = {"H1": 0.0, "L1": 0.007}     # L1 merger 7 ms after H1
+SIGN = {"H1": 1.0, "L1": -1.0}
+COARSE = {"mass_grid": ((32, 40, 2.0), (32, 40, 2.0))}
+
+
+def _waveform():
+    hp, _ = get_td_waveform(approximant="IMRPhenomD", mass1=36, mass2=36, delta_t=1 / FS, f_lower=20.0)
+    # optimal SNR in white noise of std NOISE: one-sided PSD 2 NOISE^2 / FS
+    n = T * FS
+    hp_full = hp.copy()
+    hp_full.resize(n)
+    psd = FrequencySeries(np.full(n // 2 + 1, 2 * NOISE ** 2 / FS), delta_f=1 / T)
+    return hp.numpy(), float(hp.start_time), sigma(hp_full, psd=psd, low_frequency_cutoff=20.0)
+
+
+def _event(loudness=1.0):
+    h, h_start, h_sigma = _waveform()
+    rng = np.random.default_rng(1)
+    segs, injected = {}, {}
+    for ifo in ("H1", "L1"):
+        x = np.zeros(T * FS)
+        i0 = int(round((GPS + DELAY[ifo] + h_start - T0) * FS))
+        x[i0:i0 + len(h)] = SIGN[ifo] * loudness * SNR[ifo] / h_sigma * h
+        injected[ifo] = x
+        segs[ifo] = Segment(NOISE * rng.standard_normal(T * FS) + x, FS, T0, ifo, "synthetic",
+                            masks=(Interval(GPS - 4, GPS + 1),))
+    return Event("synthetic", GPS, segs), injected
+
+
+@pytest.fixture(scope="module")
+def event():
+    return _event()
+
+
+@pytest.fixture(scope="module")
+def fitted(event):
+    comp = SignalComponent(COARSE)
+    return comp, comp.fit_event(event[0])
+
+
+def test_recovers_injection(fitted):
+    _, states = fitted
+    for ifo, st in states.items():
+        # On the coarse 2 Msun grid, (38, 34) has the same total mass as (36, 36) and a chirp mass 0.2%
+        # lower: at network SNR 25 their statistics differ by ~0.01, so noise picks either (it varies with
+        # the seed). test_loud_injection_exact_masses checks the exact point wins once noise is negligible.
+        assert (st.m1, st.m2) in {(36, 36), (38, 34)}
+        assert abs(abs(st.snr) / SNR[ifo] - 1) < 0.10, (ifo, abs(st.snr))
+    assert abs(states["H1"].t_peak - states["L1"].t_peak - (-0.007)) < 1e-3
+    assert np.sign(np.real(states["H1"].snr * np.conj(states["L1"].snr))) == -1   # sign flip seen
+
+
+def test_loud_injection_exact_masses():
+    states = SignalComponent(COARSE).fit_event(_event(loudness=10.0)[0])
+    for st in states.values():
+        assert (st.m1, st.m2) == (36, 36)
+
+
+def test_template_reconstructs_injection(fitted, event):
+    comp, states = fitted
+    ev, injected = event
+    for ifo, seg in ev.segments.items():
+        tpl = comp.template(states[ifo], seg)
+        corr = np.dot(tpl, injected[ifo]) / (np.linalg.norm(tpl) * np.linalg.norm(injected[ifo]))
+        assert corr > 0.9, (ifo, corr)
+
+
+def test_masses_fixed_with_previous(fitted, event):
+    comp, states = fitted
+    previous = {ifo: _with_masses(st, 34, 34) for ifo, st in states.items()}
+    again = comp.fit_event(event[0], previous)
+    for ifo, st in again.items():
+        assert (st.m1, st.m2) == (34, 34)
+        assert st.psd is previous[ifo].psd          # PSD reused, not re-estimated
+
+
+def test_template_length_and_finite(fitted, event):
+    comp, states = fitted
+    for ifo, seg in event[0].segments.items():
+        tpl = comp.template(states[ifo], seg)
+        assert tpl.shape == (seg.n,) and tpl.dtype == np.float64
+        assert np.all(np.isfinite(tpl))
+
+
+def test_template_clips_at_segment_edges(fitted, event):
+    comp, states = fitted
+    seg = event[0].segments["H1"]
+    st = states["H1"]
+    full = comp.template(st, seg)
+    for shift in (-40.0, 40.0):                    # waveform runs past the start / end of the segment
+        tpl = comp.template(_shifted(st, shift), seg)
+        assert tpl.shape == (seg.n,) and np.all(np.isfinite(tpl))
+        assert np.linalg.norm(tpl) < np.linalg.norm(full)
+
+
+def test_fit_is_per_event(event):
+    with pytest.raises(NotImplementedError, match="per event"):
+        SignalComponent().fit(event[0].segments["H1"])
+    assert COMPONENT is SignalComponent
+
+
+def _with_masses(st, m1, m2):
+    from dataclasses import replace
+    return replace(st, m1=m1, m2=m2)
+
+
+def _shifted(st, dt):
+    from dataclasses import replace
+    return replace(st, w_start=st.w_start + dt)
