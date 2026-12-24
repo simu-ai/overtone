@@ -58,7 +58,7 @@ def settings_for(config: str = "generic", workers: int = 8, drop: tuple[str, ...
             "comb": {"combs": {}, "search": {}, "exclude": comb_exclude},
             "calibration": {"frequencies": "auto"},
             "resonance": {"census": True, "workers": workers, "bands": {}, "census_regions": GENERIC_CENSUS,
-                          "census_max_group": 1.0,
+                          "census_max_group": 0.6,
                           "exclude_from": tuple(n for n in ("mains", "calibration", "comb") if n not in drop)},
             "signal": {"mass_grid": "auto"}}
 
