@@ -94,7 +94,17 @@ Settings:
 - `census`: False by default. True or {ifo: bool} adds the per-run violin census (below).
 - The census settings: `census_regions`, `census_kind` "C", `census_alpha` 1e-3, `census_min_excess` 0.1 Hz-eq,
   `census_budget` 400, `census_max_span` 0.4 Hz.
-- `exclude`: per detector, bands the census must not touch, e.g. other models' footprints.
+- `exclude`: per detector, bands the census must not touch (by hand).
+- `exclude_from` (): names of earlier components whose fitted states' `occupied` bands the census leaves alone,
+  built per run from their states (they become `requires`, so the driver passes their states as context). The
+  generic pipeline uses ("mains", "calibration", "comb"): ±1 Hz around the tracked mains harmonics and ±(0.1 +
+  0.02 n) Hz around its kept template-only harmonics (nothing where the mains gate found no line), ±0.1 Hz around
+  each present calibration line, ±0.05 Hz around each kept comb tooth (±0.5 Hz for a tracked comb). With "mains"
+  here the fixed mains rule below is replaced by the mains state's bands.
+- Census only: `bands={}` (no fixed band for any detector) with `census=True`; the generic pipeline runs the census
+  over 15–2040 Hz (`census_regions=((15, 2040),)`), so low-frequency lines of any run are found from the data (O2/O3:
+  GW190521 H1 21.88 Hz, GW170104 H1 69.5 Hz, GW151226 L1 35.94 Hz), with the same derived threshold (Bonferroni over
+  the searched bins: more bins, a slightly higher z).
 - `mains_harmonics`: 20. Always excluded from the census are 60 n ± 1 Hz for n ≤ 3 and 60 n ± (0.1 + 0.02 n) Hz for
   4 ≤ n ≤ 20.
 - `max_modes` 8 per band, `dll` 15, `fade` 0.5 s, `guard` 8 envelope samples, `sweeps` 3.
@@ -157,6 +167,10 @@ round 2A only.
   - every hyperparameter;
   - the smoothed envelopes, inside and outside the window;
   - the template.
+- With `exclude_from`, the exclusions come from the other components' states, which are themselves bit-identical
+  under the burst (their own tests): with a fixed context state, census bands, hyperparameters and template are
+  bit-identical (`test_exclude_from_protected_burst_bit_identical`), and in a backfitting run of mains (presence
+  gate), calibration (presence gate) and the census-only resonance every template is (`tests/test_generic_burst.py`).
 - On the real H1 hour, a GW150914-like chirp cut to the window leaves the template bit-identical (round 2A, and the
   table below).
 - Inside the window the template is the smoother's prediction across window + guard (~23 s). Its posterior variance is
@@ -252,7 +266,7 @@ census on).
   - Inside the protected window the template is a prediction. Its error variance is in `BandState.variance`, and it
     is not in the PSD; for GW150914 it is 0.03 in matched-filter SNR (Signal safety).
 - Bands containing a tracked mains harmonic are left to the mains model. The census does not see the other models'
-  lines except through `exclude`; the notebook checks overlaps with comb teeth.
+  lines except through `exclude` and `exclude_from` (the latter from their fitted states, per run).
 
 ## References
 `docs/research/2026-12-24-uniform-r2a.md` (round 2A: the model, held-out selection of the kinds),

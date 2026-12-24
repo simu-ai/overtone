@@ -205,3 +205,55 @@ def test_template_never_takes_more_than_the_data_shows():
     assert np.var(y - env) > 0.8 * np.var(y)        # without the safeguards: ~0.1 of the white level near the centre
     core = np.abs(nu) < 0.05
     assert G[core].mean() < 0.05 and G[core].max() < 0.2     # only the smoothing noise of the check
+
+
+# ---- census exclusions built from other components' states (exclude_from)
+
+def _cal_state(f):
+    from overtone.models.calibration.model import CalibrationLine, CalibrationState
+    return CalibrationState([CalibrationLine(f, 1e-3 + 0j)])
+
+
+def _census_only(**kw):
+    s = {"bands": {}, "census": True, "census_regions": ((20.0, 120.0),), "sweeps": 2}
+    s.update(kw)
+    return ResonanceComponent(s)
+
+
+def test_exclude_from_states():
+    s = _segment(seed=0, carrier=True)
+    plain = _census_only()
+    assert plain.requires == ()
+    st = plain.fit(s)
+    assert any(b.lo <= 100.3 <= b.hi for b in st.bands)         # the carrier is found by the census
+    comp = _census_only(exclude_from=("calibration",))
+    assert comp.requires == ("calibration",)
+    st = comp.fit(s, context={"calibration": _cal_state(100.3)})
+    assert not any(b.lo <= 100.3 <= b.hi for b in st.bands)     # left to the component that occupies it
+    assert any(b.lo <= 40.9 <= b.hi for b in st.bands)
+    with pytest.raises(ValueError):
+        comp.fit(s, context={})
+    # with "mains" in exclude_from, the fixed 60 n Hz rule is replaced by the mains state's bands
+    from overtone.models.mains.model import MainsComponent
+    absent = MainsComponent._absent(s, {"present": False})
+    ex = _census_only(exclude_from=("mains",))._exclude("H1", {"mains": absent})
+    assert not any(lo <= 60.0 <= hi for lo, hi in ex)
+    assert any(lo <= 60.0 <= hi for lo, hi in _census_only()._exclude("H1"))
+
+
+@pytest.mark.parametrize("seed", [0, 1])
+def test_exclude_from_protected_burst_bit_identical(seed):
+    """Census on 20-120 Hz with exclusions from a context state: a x1000 burst in the protected window leaves the
+    census bands, hyperparameters and template bit-identical."""
+    comp = _census_only(exclude_from=("calibration",))
+    ctx = {"calibration": _cal_state(60.0)}
+    s0, s1 = _segment(seed=seed, carrier=True), _segment(burst=True, seed=seed, carrier=True)
+    a, b = comp.fit(s0, context=ctx), comp.fit(s1, context=ctx)
+    assert [(x.lo, x.hi) for x in a.census.bands] == [(x.lo, x.hi) for x in b.census.bands]
+    for x, y in zip(a.bands, b.bands):
+        assert (x.fit is None) == (y.fit is None)
+        if x.fit is not None:
+            for k in ("nu", "gamma", "power"):
+                assert np.array_equal(getattr(x.fit, k), getattr(y.fit, k))
+            assert x.fit.R == y.fit.R
+    assert np.array_equal(comp.template(a, s0), comp.template(b, s1))

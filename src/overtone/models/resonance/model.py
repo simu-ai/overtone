@@ -130,8 +130,13 @@ class ResonanceComponent(Component):
             "census_min_excess": 0.1,        # Hz-eq
             "census_budget": 400.0,          # cost cap, units of a single-mode 1 Hz band (see census.py)
             "census_max_span": 0.4,          # Hz; wider groups are split (keeps fsd = 1 Hz bands)
-            # bands the census must not touch (other models' footprints); mains harmonics 60 n +- 1 Hz always
+            # bands the census must not touch (by hand); mains harmonics 60 n +- 1 Hz always, unless "mains" is in
+            # exclude_from
             "exclude": {},
+            # components whose fitted states' occupied bands (Component.occupied) the census leaves alone, built
+            # per run from their states (they must come earlier in the component list: they become `requires`).
+            # With "mains" here the fixed mains rule below is replaced by the mains state's own bands
+            "exclude_from": (),
             "mains_harmonics": 20,
             "max_modes": 8,
             "dll": 15.0,          # log-likelihood gain to accept another mode (3 parameters: p ~ 1e-6, Wilks)
@@ -148,27 +153,42 @@ class ResonanceComponent(Component):
 
     def _bands(self, ifo):
         b = self.settings["bands"]
+        if ifo not in b and self._per_ifo("census", ifo, False) and not b:
+            return []                     # census only (bands={}): no fixed bands for any detector
         if ifo not in b:
             raise KeyError(f"resonance: no 'bands' setting for detector {ifo!r}")
         return [tuple(v) for v in b[ifo] if v[2] != "off"]
 
-    def _exclude(self, ifo, fs=None):
-        # mains: +-1 Hz around the tracked harmonics (1-3: carrier envelope sidebands, e.g. L1 60 +- 0.22 Hz), and
-        # +-(0.1 + 0.02 n) Hz around the template-only ones (their wobble is n x 10-20 mHz): a violin mode 0.3 Hz
-        # from 300 Hz (H1 299.66 Hz) is not a mains line
-        nmax = self.settings["mains_harmonics"]
-        out = [(60.0 * k - h, 60.0 * k + h) for k in range(1, nmax + 1) for h in [1.0 if k <= 3 else 0.1 + 0.02 * k]]
+    def _exclude(self, ifo, context=None):
+        out = []
+        sources = tuple(self.settings.get("exclude_from", ()) or ())
+        if "mains" not in sources:
+            # mains: +-1 Hz around the tracked harmonics (1-3: carrier envelope sidebands, e.g. L1 60 +- 0.22 Hz),
+            # and +-(0.1 + 0.02 n) Hz around the template-only ones (their wobble is n x 10-20 mHz): a violin mode
+            # 0.3 Hz from 300 Hz (H1 299.66 Hz) is not a mains line
+            nmax = self.settings["mains_harmonics"]
+            out += [(60.0 * k - h, 60.0 * k + h) for k in range(1, nmax + 1)
+                    for h in [1.0 if k <= 3 else 0.1 + 0.02 * k]]
         out += [tuple(v) for v in self._per_ifo("exclude", ifo, ()) or ()]
         out += [(lo, hi) for lo, hi, _ in self._bands(ifo)]
+        if sources:
+            from overtone.core import registry
+            for name in sources:
+                state = (context or {}).get(name)
+                if state is None:
+                    raise ValueError(f"resonance: exclude_from names {name!r} but its state is not in the context")
+                out += [tuple(map(float, b)) for b in registry.get(name)().occupied(state, ifo)]
         return out
 
     @property
     def requires(self) -> tuple[str, ...]:
         kinds = [k for bands in self.settings["bands"].values() for _, _, k in bands]
         census_on = any(self._per_ifo("census", i, False) for i in self.settings["bands"])
+        out = []
         if any(k.endswith("g") for k in kinds) or (census_on and self.settings["census_kind"].endswith("g")):
-            return ("response",)
-        return ()
+            out.append("response")
+        out += [n for n in (self.settings.get("exclude_from", ()) or ()) if n not in out]
+        return tuple(out)
 
     def footprint(self, ifo: str, fs: float | None = None) -> Footprint:
         """The maximum set: each setting band's root-raised-cosine support, plus the census regions if the census
@@ -220,7 +240,7 @@ class ResonanceComponent(Component):
         x, w = fade_gaps(segment.data, ok, fs, self.settings["fade"])
         specs = [(lo, hi, kind, "setting") for lo, hi, kind in self._bands(ifo)]
         if self._per_ifo("census", ifo, False):
-            st.census = census(x, w, fs, self.settings["census_regions"], exclude=self._exclude(ifo),
+            st.census = census(x, w, fs, self.settings["census_regions"], exclude=self._exclude(ifo, context),
                                alpha=self.settings["census_alpha"], max_span=self.settings["census_max_span"],
                                min_excess=self.settings["census_min_excess"], max_modes=self.settings["max_modes"],
                                budget=self.settings["census_budget"], T=T)
