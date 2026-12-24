@@ -1,0 +1,172 @@
+{
+ "GW151012": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2322.9901111125946
+ },
+ "GW170729": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2121.0372779369354
+ },
+ "GW170809": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2424.8702459335327
+ },
+ "GW170818": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 3211.285961151123
+ },
+ "GW170823": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1582.461079120636
+ },
+ "GW190408_181802": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2062.5813241004944
+ },
+ "GW190412": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 782.7644259929657
+ },
+ "GW190421_213856": {
+  "state": "failed",
+  "rc": 1,
+  "seconds": 681.8115079402924
+ },
+ "GW190512_180714": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1642.1006178855896
+ },
+ "GW190517_055101": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1322.7293009757996
+ },
+ "GW190519_153544": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 744.7503509521484
+ },
+ "GW190521_074359": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1464.474634885788
+ },
+ "GW190602_175927": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1244.2100381851196
+ },
+ "GW190706_222641": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2304.6464970111847
+ },
+ "GW190727_060333": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2004.4573409557343
+ },
+ "GW190828_063405": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2404.9865601062775
+ },
+ "GW190828_065509": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1845.0519330501556
+ },
+ "GW190915_235702": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1585.3088781833649
+ },
+ "GW191129_134029": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1344.9208879470825
+ },
+ "GW191204_171526": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1904.7295050621033
+ },
+ "GW191215_223052": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2287.5538852214813
+ },
+ "GW191222_033537": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1862.7874281406403
+ },
+ "GW191230_180458": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1785.1300320625305
+ },
+ "GW200128_022011": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1788.965451002121
+ },
+ "GW190707_093326": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1262.6531391143799
+ },
+ "GW190720_000836": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1406.854914188385
+ },
+ "GW190728_064510": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1985.0437588691711
+ },
+ "GW200202_154313": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1644.8130028247833
+ },
+ "GW200208_130117": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1344.3888397216797
+ },
+ "GW200219_094415": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2084.6736800670624
+ },
+ "GW200224_222234": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 2085.5993151664734
+ },
+ "GW200225_060421": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1785.2738828659058
+ },
+ "GW200311_115853": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1564.1236338615417
+ },
+ "GW200316_215756": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 1564.454307794571
+ }
+}
