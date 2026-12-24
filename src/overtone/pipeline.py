@@ -2,6 +2,12 @@
 
 Two configurations (``config``):
 
+Signal (``signal``, :func:`signal_choice`): in the generic configuration a catalogued event with an LVK PE file
+(overtone.data.PE_FILES) gets the LVK posterior sample's waveform (overtone.models.external_signal, max-L, one
+common amplitude refit), other events our own search (signal v1.3); the summary then compares the two templates
+(:func:`template_comparison`) and can marginalise the leftover check over the posterior (:func:`posterior_leftover`,
+:func:`combine_leftover` across events). Research: docs/research/2026-12-24-lvk-signal.md.
+
 - ``"generic"`` (default): no per-event or per-run tuning. Every line list comes from the data or a run catalogue,
   every model is gated for presence: response reference lines from the violin census, mains tracked only where the
   60 Hz line is strong enough (presence gate), calibration lines from the observing run's catalogue with a
@@ -64,11 +70,48 @@ def settings_for(config: str = "generic", workers: int = 8, drop: tuple[str, ...
             "signal": {"mass_grid": "auto"}}
 
 
-def components(workers: int = 8, drop: tuple[str, ...] = (), config: str = "generic"):
-    """The six components in their configuration's settings; ``drop``: names left out (variant runs only)."""
+SIGNAL_CHOICES = ("auto", "lvk", "ours")
+
+
+def signal_choice(name: str | None, config: str = "generic", signal: str = "auto") -> str:
+    """The signal component of a run: ``"external_signal"`` (the LVK posterior sample, overtone.models.
+    external_signal) or ``"signal"`` (our search, v1.3). ``signal`` "auto": generic configuration, the LVK sample for
+    an event with a PE file in the registry (overtone.data.PE_FILES), else our search; gw150914 configuration, our
+    search. "lvk" / "ours" force the choice."""
+    from overtone.data import PE_FILES
+    if signal not in SIGNAL_CHOICES:
+        raise ValueError(f"signal must be one of {SIGNAL_CHOICES}, not {signal!r}")
+    if signal == "lvk":
+        if name not in PE_FILES:
+            raise ValueError(f"{name}: no PE file registered (overtone.data.PE_FILES)")
+        return "external_signal"
+    if signal == "ours" or config != "generic":
+        return "signal"
+    return "external_signal" if name in PE_FILES else "signal"
+
+
+def components(workers: int = 8, drop: tuple[str, ...] = (), config: str = "generic", name: str | None = None,
+               signal: str = "auto"):
+    """The six components in their configuration's settings; ``drop``: names left out (variant runs only). The
+    signal slot holds :func:`signal_choice`'s component (the LVK sample needs the event ``name``)."""
     from overtone.core import registry
     settings = settings_for(config, workers, drop)
-    return [registry.get(n)(settings.get(n)) for n in NAMES if n not in drop]
+    out = []
+    for n in NAMES:
+        if n in drop:
+            continue
+        if n == "signal" and signal_choice(name, config, signal) == "external_signal":
+            out.append(registry.get("external_signal")({"event": name}))
+        else:
+            out.append(registry.get(n)(settings.get(n)))
+    return out
+
+
+def signal_of(dec):
+    """(signal component, its states) of a decomposition: the component of kind "signal" (``signal`` or
+    ``external_signal``)."""
+    comp = next(c for c in dec.components if c.kind == "signal")
+    return comp, dec.states[comp.name]
 
 
 def catalogue_chirp_mass(name: str) -> float | None:
@@ -91,8 +134,9 @@ def protect_for(name: str, config: str = "generic") -> tuple[float, float]:
 
 
 def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True, drop: tuple[str, ...] = (),
-        config: str = "generic"):
-    """Load ``name`` (cropping NaN gaps), refine, and return (decomposition, info dict with timings and warnings)."""
+        config: str = "generic", signal: str = "auto"):
+    """Load ``name`` (cropping NaN gaps), refine, and return (decomposition, info dict with timings and warnings).
+    ``signal``: see :func:`signal_choice`."""
     from overtone.core import refine
     from overtone.data import load_event
 
@@ -105,9 +149,9 @@ def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True, 
             print(f"{name}: {err}; cropping")
         event, cropped = load_event(name, protect=protect, crop_nans=True), True
     t_load = time.perf_counter() - t_start
-    comps = components(workers, drop, config)
+    comps = components(workers, drop, config, name, signal)
     for c in comps:                                 # the signal's data window covers the protected window
-        if c.name == "signal":
+        if c.kind == "signal":
             w0, w1 = c.settings["window"]
             c.settings["window"] = (min(w0, protect[0] - 8.0), w1)
     fit_seconds = {c.name: [] for c in comps}
@@ -127,7 +171,8 @@ def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True, 
         t_fit = time.perf_counter() - t
     seg = event.segments["H1"]
     info = {"event": name, "gps": event.gps, "t0": seg.t0, "duration": seg.duration, "cropped": cropped,
-            "dropped": list(drop), "config": config, "protect": list(protect), "load_seconds": t_load, "fit_seconds": t_fit, "passes": len(dec.history), "converged": bool(dec.converged),
+            "dropped": list(drop), "config": config,
+            "signal_model": next((c.name for c in comps if c.kind == "signal"), None), "protect": list(protect), "load_seconds": t_load, "fit_seconds": t_fit, "passes": len(dec.history), "converged": bool(dec.converged),
             "component_seconds": {k: float(np.sum(v)) for k, v in fit_seconds.items()},
             "warnings": sorted({f"{w.category.__name__}: {w.message}" for w in caught
                                 if "swiglal" not in str(w.message)})}
@@ -246,35 +291,35 @@ def merger_checks(dec, window=(-0.3, 0.1)):
 LEFTOVER_FAMILY = ((0.97, 1.0, 1.03), (1.0, 0.75, 0.55, 0.4, 0.25), (-0.2, 0.0, 0.2, 0.4, 0.6))
 
 
-def leftover(dec, half=256.0, window=0.005, family=LEFTOVER_FAMILY):
-    """Signal left in the residual at the merger: matched-filter each residual (+-``half`` s around the merger) with a
-    template family about the fitted point, and compare with the same statistic at off-source times.
-
-    Statistics, each maximised over the family and over a time window: per detector, max |z| within ``window`` +
-    max_delay of the time; network, max over t of |z_ref(t)|^2 + max_{|dt| <= max_delay} |z_other(t + dt)|^2 within
-    ``window`` (the signal model's joint statistic). On-source: the window about the fitted merger (mean of the
-    detectors' fitted peaks). Null: the same statistic in every non-overlapping window whose template support stays
-    clear of the protected window. p = (1 + #null >= observed) / (1 + n_null). The PSD is the residual's own
-    (the signal model's ``_psd`` on the residual: 512 s before the protected window)."""
-    from dataclasses import replace
-    from pycbc.filter import matched_filter
-    from overtone.models.signal.model import (SNR_EDGE, _condition, _masses, _series, chirp_mass, inband_duration)
-    from scipy.ndimage import maximum_filter1d
-    event = dec.event
-    comp = next(c for c in dec.components if c.name == "signal")
-    sig = dec.states["signal"]
-    ifos = list(event.segments)
-    ref = sig[ifos[0]]
+def _family_points(sig, family):
+    from overtone.models.signal.model import _masses, chirp_mass
+    ref = next(iter(sig.values()))
     m1, m2, chi = ref.m1, ref.m2, float(getattr(ref, "chi", 0.0))
-    mc, q = chirp_mass(m1, m2), m2 / m1
+    mc = chirp_mass(m1, m2)
     points = {(m1, m2, chi)}
     for fm in family[0]:
         for qq in family[1]:
             for cc in family[2]:
                 points.add(_masses(mc * fm, qq) + (float(cc),))
+    return sorted(points)
+
+
+def _leftover_scan(dec, residuals=None, half=256.0, window=0.005, family=LEFTOVER_FAMILY, keep=False):
+    """The leftover check's scan (see :func:`leftover`). ``residuals``: {ifo: array} instead of dec.residual.
+    ``keep``: also return, per template, the complex z of each detector on the on-source block +- 2 max_delay
+    (the input of :func:`posterior_leftover`'s linear update)."""
+    from dataclasses import replace
+    from pycbc.filter import sigma
+    from overtone.models.signal.model import _condition, _series, chirp_mass, inband_duration
+    from scipy.ndimage import maximum_filter1d
+    event = dec.event
+    comp, sig = signal_of(dec)
+    ifos = list(event.segments)
+    points = _family_points(sig, family)
     data, psds = {}, {}
     for ifo, seg in event.segments.items():
-        rseg = replace(seg, data=dec.residual(ifo))
+        r = dec.residual(ifo) if residuals is None else residuals[ifo]
+        rseg = replace(seg, data=r)
         data[ifo] = _condition(_series(rseg, event.gps - half, event.gps + half))
         psds[ifo] = comp._psd(rseg, event.gps, data[ifo].delta_f, len(data[ifo]) // 2 + 1)
     starts = {float(d.start_time) for d in data.values()}
@@ -287,14 +332,15 @@ def leftover(dec, half=256.0, window=0.005, family=LEFTOVER_FAMILY):
     t_on = float(np.mean([event.segments[i].t0 + sig[i].t_peak for i in ifos]))
     zmax = {ifo: None for ifo in ifos}
     netmax = None
-    used, longest = 0, 0.0
+    used, longest = [], 0.0
     t_first = None
-    for m_1, m_2, c in sorted(points):
+    kept, sigmas = [], []
+    for m_1, m_2, c in points:
         try:
             snrs = comp._snr(m_1, m_2, data, psds, c)
         except (RuntimeError, ValueError):
             continue
-        used += 1
+        used.append((m_1, m_2, c))
         longest = max(longest, inband_duration(chirp_mass(m_1, m_2), comp.settings["f_lower"]))
         a = {i: np.abs(z.numpy()) for i, (z, _) in snrs.items()}
         t0 = float(snrs[ifos[0]][0].start_time)
@@ -303,6 +349,9 @@ def leftover(dec, half=256.0, window=0.005, family=LEFTOVER_FAMILY):
             k0 = int(round((t_on - t0) / dt)) - nw // 2
             k0 = k0 % nw
             nb = (len(a[ifos[0]]) - k0) // nw
+            on = int(np.argmin(np.abs(t_first + (k0 + nw * (np.arange(nb) + 0.5)) * dt - t_on)))
+            j0 = k0 + on * nw
+            sl = slice(j0 - 2 * hd, j0 + nw + 2 * hd)
         net = a[ifos[0]] ** 2
         for i in ifos[1:]:
             net = net + maximum_filter1d(a[i] ** 2, 2 * hd + 1, mode="constant", cval=0.0)
@@ -312,10 +361,13 @@ def leftover(dec, half=256.0, window=0.005, family=LEFTOVER_FAMILY):
             wide = maximum_filter1d(a[i], 2 * hd + 1, mode="constant", cval=0.0)
             b = wide[k0:k0 + nb * nw].reshape(nb, nw).max(axis=1)
             zmax[i] = b if zmax[i] is None else np.maximum(zmax[i], b)
+        if keep:
+            kept.append({i: snrs[i][0].numpy()[sl].copy() for i in ifos})
+            sigmas.append({i: float(sigma(snrs[i][1], psd=psds[i], low_frequency_cutoff=comp.settings["f_lower"]))
+                           for i in ifos})
     if not used:
         raise ValueError("leftover: no template of the family could be generated")
     centres = t_first + (k0 + nw * (np.arange(nb) + 0.5)) * dt
-    on = int(np.argmin(np.abs(centres - t_on)))
     prot = [m for seg in event.segments.values() for m in seg.masks if m.purpose == "protected"]
     p0 = min(m.start for m in prot) if prot else event.gps - 4
     p1 = max(m.end for m in prot) if prot else event.gps + 1
@@ -324,15 +376,218 @@ def leftover(dec, half=256.0, window=0.005, family=LEFTOVER_FAMILY):
     clear = ((centres + window + 1.0 < p0) | (centres - window - longest - 1.0 > p1)) & \
             (centres - window - longest - 1.0 > t_first)
     null = np.flatnonzero(clear)
-    out = {"leftover_family": used, "leftover_null_n": int(len(null)),
+    scan = {"ifos": ifos, "netmax": netmax, "zmax": zmax, "on": on, "null": null, "used": used, "psds": psds,
+            "dt": dt, "hd": hd, "nw": nw, "comp": comp}
+    if keep:
+        scan.update(kept=kept, sigmas=sigmas, t_slice0=t_first + (j0 - 2 * hd) * dt)
+    return scan
+
+
+def _pval(x, null):
+    return float((1 + np.sum(null >= x)) / (1 + len(null)))
+
+
+def leftover(dec, half=256.0, window=0.005, family=LEFTOVER_FAMILY, residuals=None):
+    """Signal left in the residual at the merger: matched-filter each residual (+-``half`` s around the merger) with a
+    template family about the fitted point, and compare with the same statistic at off-source times.
+
+    Statistics, each maximised over the family and over a time window: per detector, max |z| within ``window`` +
+    max_delay of the time; network, max over t of |z_ref(t)|^2 + max_{|dt| <= max_delay} |z_other(t + dt)|^2 within
+    ``window`` (the signal model's joint statistic). On-source: the window about the fitted merger (mean of the
+    detectors' fitted peaks). Null: the same statistic in every non-overlapping window whose template support stays
+    clear of the protected window. p = (1 + #null >= observed) / (1 + n_null). The PSD is the residual's own
+    (the signal model's ``_psd`` on the residual: 512 s before the protected window). ``residuals``: {ifo: array}
+    to check instead of the run's residual (e.g. another signal template subtracted)."""
+    s = _leftover_scan(dec, residuals, half, window, family)
+    netmax, zmax, on, null = s["netmax"], s["zmax"], s["on"], s["null"]
+    out = {"leftover_family": len(s["used"]), "leftover_null_n": int(len(null)),
            "leftover_rho2": float(netmax[on]),
-           "leftover_p": float((1 + np.sum(netmax[null] >= netmax[on])) / (1 + len(null))),
+           "leftover_p": _pval(netmax[on], netmax[null]),
            "leftover_rho2_null_q99": float(np.quantile(netmax[null], 0.99)),
            "leftover_rho2_null_median": float(np.median(netmax[null]))}
-    for i in ifos:
+    for i in s["ifos"]:
         out[f"leftover_z_{i}"] = float(zmax[i][on])
-        out[f"leftover_p_{i}"] = float((1 + np.sum(zmax[i][null] >= zmax[i][on])) / (1 + len(null)))
+        out[f"leftover_p_{i}"] = _pval(zmax[i][on], zmax[i][null])
         out[f"leftover_z_null_q99_{i}"] = float(np.quantile(zmax[i][null], 0.99))
+    return out
+
+
+def posterior_leftover(dec, n=100, seed=7, half=256.0, window=0.005, family=LEFTOVER_FAMILY, arrays=False):
+    """The leftover check marginalised over the LVK posterior: for ``n`` random posterior draws k (seeded), the
+    statistic of the residual with draw k's waveform h_k subtracted (as given, no amplitude refit: each draw carries
+    its own distance) instead of the run's A h_maxL.
+
+    Linearity shortcut: r_k = r_run + (A h_run - h_k), and h lives only inside the protected window, so the null
+    (windows clear of it) is the run's and z_k(t) = z_run(t) + MF(A h_run - h_k)(t) on the on-source block. The
+    second term is filtered on a short span (the protected window +- 3 s, >= 64 s) with the run's residual PSD
+    interpolated to it and rescaled to the full-span template norm (it is a few SNR units, so the interpolation
+    error is negligible; checked against a full :func:`leftover` per draw, ``residuals=``).
+
+    Returns the distribution summary: per detector and network the median p, the 10/90 % quantiles and the fraction
+    p < 0.05; ``rho2_mean`` (the posterior-averaged network rho^2) and its p against the run's null (the null of the
+    averaged statistic: h_k is zero off-source), the null's median/IQR-sigma (standardisation for the cross-event
+    combination, :func:`combine_leftover`); with ``arrays`` also the per-draw rows and the null rho^2 array."""
+    from dataclasses import replace
+    from pycbc.filter import matched_filter, sigma
+    from pycbc.psd import interpolate
+    from scipy.ndimage import maximum_filter1d
+    from overtone.models.external_signal import pe
+    from overtone.models.signal.model import _condition, _series
+    comp, sig = signal_of(dec)
+    if comp.name != "external_signal":
+        raise ValueError("posterior_leftover: the run's signal is not the LVK template")
+    event = dec.event
+    scan = _leftover_scan(dec, None, half, window, family, keep=True)
+    ifos, used, base, short = scan["ifos"], scan["used"], scan["kept"], scan["sigmas"]
+    hd, nw, dt, on, null = scan["hd"], scan["nw"], scan["dt"], scan["on"], scan["null"]
+    null_net = scan["netmax"][null]
+    null_z = {i: scan["zmax"][i][null] for i in ifos}
+    samples, meta = comp._samples(event)
+    run_k = next(iter(sig.values())).sample
+    rng = np.random.default_rng(seed)
+    draws = rng.choice(len(samples), min(n, len(samples)), replace=False)
+    f_lower = comp.settings["f_lower"]
+
+    def stat(zs):
+        net_best, z_best = 0.0, {i: 0.0 for i in ifos}
+        inner = slice(2 * hd, 2 * hd + nw)
+        for k in range(len(used)):
+            a = {i: np.abs(zs[i][k]) for i in ifos}
+            net = a[ifos[0]] ** 2
+            for i in ifos[1:]:
+                net = net + maximum_filter1d(a[i] ** 2, 2 * hd + 1, mode="constant", cval=0.0)
+            net_best = max(net_best, float(net[inner].max()))
+            for i in ifos:
+                z_best[i] = max(z_best[i], float(maximum_filter1d(a[i], 2 * hd + 1, mode="constant", cval=0.0)[inner].max()))
+        return net_best, z_best
+
+    run_rho2, run_z = stat({i: [b[i] for b in base] for i in ifos})
+    rows, tpl_cache, psd_s = [], {}, {}
+    for k in draws:
+        p = samples[k]
+        zs = {i: [] for i in ifos}
+        for ifo, seg in event.segments.items():
+            hk, _ = comp.strain(p, meta, seg)
+            prot = [m for m in seg.masks if m.purpose == "protected"]
+            a, b = min(m.start for m in prot), max(m.end for m in prot)
+            dts = _condition(_series(replace(seg, data=dec.templates[comp.name][ifo] - hk), min(a - 3, b + 3 - 68),
+                                     b + 3))
+            if ifo not in psd_s:
+                psd_s[ifo] = interpolate(scan["psds"][ifo], dts.delta_f, length=len(dts) // 2 + 1)
+            off = int(round((scan["t_slice0"] - float(dts.start_time)) / dt))
+            for j, (m1, m2, c) in enumerate(used):
+                key = (m1, m2, c, len(dts))
+                if key not in tpl_cache:
+                    tpl_cache[key] = comp._template(m1, m2, dts, c)
+                tpl = tpl_cache[key]
+                if (key, ifo) not in tpl_cache:
+                    tpl_cache[(key, ifo)] = float(sigma(tpl, psd=psd_s[ifo], low_frequency_cutoff=f_lower))
+                s_short = tpl_cache[(key, ifo)]
+                zd = matched_filter(tpl, dts, psd=psd_s[ifo], low_frequency_cutoff=f_lower).numpy()
+                zd = zd * s_short / short[j][ifo]
+                zs[ifo].append(base[j][ifo] + zd[off:off + len(base[j][ifo])])
+        r2, z = stat(zs)
+        rows.append({"sample": int(k), "rho2": r2, "p": _pval(r2, null_net),
+                     **{f"z_{i}": z[i] for i in ifos}, **{f"p_{i}": _pval(z[i], null_z[i]) for i in ifos}})
+    q25, q50, q75 = np.quantile(null_net, (0.25, 0.5, 0.75))
+    rho2 = np.array([r["rho2"] for r in rows])
+    out = {"n": len(rows), "seed": seed, "run_sample": int(run_k), "run_rho2": run_rho2,
+           "run_p": _pval(run_rho2, null_net), "rho2_mean": float(rho2.mean()),
+           "rho2_q10_q50_q90": [float(x) for x in np.quantile(rho2, (0.1, 0.5, 0.9))],
+           "p_rho2_mean": _pval(float(rho2.mean()), null_net),
+           "null_n": int(len(null)), "null_median": float(q50), "null_sigma_iqr": float((q75 - q25) / 1.349),
+           "null_q99": float(np.quantile(null_net, 0.99))}
+    for key in ["p"] + [f"p_{i}" for i in ifos]:
+        v = np.array([r[key] for r in rows])
+        name = "net" if key == "p" else key[2:]
+        out[f"p_median_{name}"] = float(np.median(v))
+        out[f"p_q10_q90_{name}"] = [float(x) for x in np.quantile(v, (0.1, 0.9))]
+        out[f"p_frac_below_0.05_{name}"] = float(np.mean(v < 0.05))
+    for i in ifos:
+        out[f"run_z_{i}"] = run_z[i]
+        out[f"z_median_{i}"] = float(np.median([r[f"z_{i}"] for r in rows]))
+    if arrays:
+        out["rows"] = rows
+        out["null_rho2"] = null_net
+    return out
+
+
+def combine_leftover(events: dict, nmc=20000, seed=1):
+    """Cross-event combination of the posterior-marginalised leftover. ``events``: {name: {"rho2_mean": x,
+    "null_rho2": array}} (from :func:`posterior_leftover` with ``arrays``). Per event the posterior-averaged rho^2 is
+    standardised by its off-source null (median, IQR-sigma). Stacked: the mean over events, against a Monte Carlo
+    null drawing one off-source window per event (docs/research/lowbump/code/analyse.py's stacked()). Fisher:
+    -2 sum ln p_e against chi^2 with 2 N_events dof (p_e: the averaged rho^2 against its null)."""
+    from scipy.stats import chi2
+    rng = np.random.default_rng(seed)
+    on, null, ps = [], np.zeros(nmc), []
+    per = {}
+    for name, e in events.items():
+        o = np.asarray(e["null_rho2"], dtype=float)
+        med = np.median(o)
+        sig = (np.percentile(o, 75) - np.percentile(o, 25)) / 1.349
+        x = (e["rho2_mean"] - med) / sig
+        on.append(x)
+        null += (o[rng.integers(0, len(o), nmc)] - med) / sig
+        p = _pval(e["rho2_mean"], o)
+        ps.append(p)
+        per[name] = {"z": float(x), "p": p}
+    null /= len(events)
+    obs = float(np.mean(on))
+    return {"per_event": per, "stacked_z_mean": obs, "stacked_p": float((1 + np.sum(null >= obs)) / (1 + nmc)),
+            "fisher_p": float(chi2.sf(-2 * np.sum(np.log(ps)), 2 * len(ps))), "n_events": len(events)}
+
+
+def _inner(seg, gps, window, psd, f_lower, d, h):
+    """(Re<d,h>, |h|) over the signal's conditioned ``window`` (GPS offsets) of two segment-length arrays."""
+    from dataclasses import replace
+    from pycbc.filter import matched_filter, sigma
+    from overtone.models.signal.model import _condition, _series
+    ds = _condition(_series(replace(seg, data=d), gps + window[0], gps + window[1]))
+    hs = _condition(_series(replace(seg, data=h), gps + window[0], gps + window[1]))
+    s = float(sigma(hs, psd=psd, low_frequency_cutoff=f_lower))
+    z0 = complex(matched_filter(hs, ds, psd=psd, low_frequency_cutoff=f_lower)[0])
+    return z0.real * s, s
+
+
+def template_comparison(dec, ours=None):
+    """The LVK template (the run's external_signal) against our own search (signal v1.3, generic settings, the same
+    data window) fitted to the same cleaned data (strain minus the run's noise templates). Per detector: the time-
+    and phase-maximised match of the two templates and the SNR of their difference (on the run's signal PSD); and
+    for each template the signal power removed, sum over detectors of 2<d,h> - <h,h> (rho^2 units): how much the
+    residual's energy goes down. ``removed_gap`` = LVK - ours. ``ours``: precomputed states of our search."""
+    from dataclasses import replace
+    from pycbc.filter import match, sigma
+    from overtone.core import registry
+    from overtone.models.signal.model import _condition, _series
+    comp, sig = signal_of(dec)
+    if comp.name != "external_signal":
+        raise ValueError("template_comparison: the run's signal is not the LVK template")
+    event = dec.event
+    w = comp.settings["window"]
+    f_lower = comp.settings["f_lower"]
+    clean = {ifo: seg.data - dec.known_noise(ifo) for ifo, seg in event.segments.items()}
+    mine = registry.get("signal")({**settings_for("generic")["signal"], "window": w})
+    if ours is None:
+        ours = mine.fit_event(event.with_data(clean))
+    first = ours["H1"]
+    out = {"ours_m1": float(first.m1), "ours_m2": float(first.m2), "ours_chi": float(first.chi),
+           "removed_lvk": 0.0, "removed_ours": 0.0}
+    for ifo, seg in event.segments.items():
+        psd = sig[ifo].psd
+        h_l, h_o = dec.templates[comp.name][ifo], mine.template(ours[ifo], seg)
+        for key, h in (("lvk", h_l), ("ours", h_o)):
+            dh, s = _inner(seg, event.gps, w, psd, f_lower, clean[ifo], h)
+            out[f"removed_{key}_{ifo}"] = 2 * dh - s ** 2
+            out[f"removed_{key}"] += 2 * dh - s ** 2
+        a, b = (_condition(_series(replace(seg, data=x), event.gps + w[0], event.gps + w[1])) for x in (h_o, h_l))
+        out[f"match_{ifo}"] = float(match(a, b, psd=psd, low_frequency_cutoff=f_lower)[0])
+        dd = _condition(_series(replace(seg, data=h_o - h_l), event.gps + w[0], event.gps + w[1]))
+        out[f"diff_snr_{ifo}"] = float(sigma(dd, psd=psd, low_frequency_cutoff=f_lower))
+        out[f"ours_snr_{ifo}"] = float(abs(ours[ifo].snr))
+        out[f"ours_t_peak_{ifo}"] = float(seg.t0 + ours[ifo].t_peak)
+    out["ours_network_snr"] = float(np.hypot(out["ours_snr_H1"], out["ours_snr_L1"]))
+    out["removed_gap"] = out["removed_lvk"] - out["removed_ours"]
     return out
 
 
@@ -381,8 +636,11 @@ def components_found(dec):
     return out
 
 
-def summarise(dec, info=None):
-    """The per-event summary (JSON-able dict)."""
+def summarise(dec, info=None, compare: bool = True, posterior: int = 0):
+    """The per-event summary (JSON-able dict). With the LVK signal (external_signal): ``compare`` adds
+    :func:`template_comparison` (our own search on the same cleaned data), ``posterior`` > 0 the posterior-
+    marginalised leftover over that many draws (:func:`posterior_leftover`, its distribution summary under
+    "leftover_posterior"; its rows and null array under "_posterior_arrays", for the caller to store and drop)."""
     from overtone.diagnostics import line_spectrum, report
     event = dec.event
     out = dict(info or {})
@@ -393,7 +651,8 @@ def summarise(dec, info=None):
         _, P1 = psd64(dec.residual(ifo), seg, event.gps)
         out[f"bns_raw_{ifo}"], out[f"bns_residual_{ifo}"] = bns_range(f, P0), bns_range(f, P1)
     # signal
-    sig = dec.states["signal"]
+    comp, sig = signal_of(dec)
+    out["signal_model"] = comp.name
     for ifo, s in sig.items():
         out[f"snr_{ifo}"] = float(abs(s.snr))
         out[f"t_peak_{ifo}"] = float(event.segments[ifo].t0 + s.t_peak)
@@ -404,8 +663,20 @@ def summarise(dec, info=None):
     pub = PUBLISHED.get(event.name)
     if pub:
         out["published"] = {**pub, "m1_det": pub["m1"] * (1 + pub["z"]), "m2_det": pub["m2"] * (1 + pub["z"])}
+    if comp.name == "external_signal":
+        first = sig["H1"]
+        out["signal_provenance"] = dict(first.provenance)
+        out["signal_amplitude"] = float(first.amplitude)
+        out["signal_removed"] = float(sum(s.removed for s in sig.values()))
+        out["signal_lost"] = {ifo: float(s.lost) for ifo, s in sig.items()}
+        if compare:
+            out["template_comparison"] = template_comparison(dec)
     out.update(merger_checks(dec))
     out.update(leftover(dec))
+    if posterior and comp.name == "external_signal":
+        pl = posterior_leftover(dec, n=posterior, arrays=True)
+        out["_posterior_arrays"] = {"rows": pl.pop("rows"), "null_rho2": pl.pop("null_rho2")}
+        out["leftover_posterior"] = pl
     # lines and Gaussianity
     rep = report(dec)
     out["report"] = rep.replace({np.nan: None}).to_dict(orient="records")
