@@ -37,8 +37,10 @@ name), `release` "GWTC-2.1", `sample` "maxL" (largest `log_likelihood`) or a row
 
 State per detector: `ExternalSignalState`, a `SignalState` with the sample's detector-frame `m1`, `m2` and `chi` =
 χ_eff (the leftover check's template family is built about them), `snr` = ⟨h,d⟩/|h| at the sample's own time and
-phase (no maximisation), `t_peak` = the peak time of the aligned-spin IMRPhenomD (m1, m2, χ_eff) filter on the
-noise-free waveform, the scaled `waveform`, `psd`; plus `sample`, `amplitude`, `sigma` (|h| unscaled), `removed`
+phase (no maximisation), `t_peak` = the sample's arrival time at the detector (geocent_time + its delay, so H1 − L1 is the sample's
+sky delay) plus one common offset, the shift maximising the network |z|² of the aligned-spin IMRPhenomD (m1, m2,
+χ_eff) filter on the noise-free waveforms (the signal model's merger-time convention; XPHM's origin is ~3.5 ms
+earlier; per-detector argmax |z| picked a neighbouring cycle in GW151226 H1), the scaled `waveform`, `psd`; plus `sample`, `amplitude`, `sigma` (|h| unscaled), `removed`
 (2A Re⟨d,h⟩ − A²|h|², the residual energy taken away), `lost`, and `provenance` (release, file, label, approximant,
 f_ref, sample, log-likelihood).
 

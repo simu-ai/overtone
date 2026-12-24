@@ -20,9 +20,9 @@ from . import pe, waveform
 class ExternalSignalState(SignalState):
     """SignalState with the sample's provenance. m1, m2 are the sample's detector-frame masses and chi its chi_eff
     (the leftover check's template family is built about them); snr is the matched-filter SNR of the sample's
-    waveform at its own time and phase, <h, d> / |h| (complex, no maximisation); t_peak the peak time of the
-    aligned-spin IMRPhenomD (m1, m2, chi) filter on the noise-free waveform (the merger time as the leftover check
-    defines it)."""
+    waveform at its own time and phase, <h, d> / |h| (complex, no maximisation); t_peak the merger time in the
+    signal model's convention (`ExternalSignalComponent.peak_times`: the sample's arrival times plus one common offset
+    to the aligned-spin IMRPhenomD filter peak), where the leftover check centres its on-source window."""
     sample: int = -1                       # row in the release's posterior_samples
     amplitude: float = 1.0                 # common amplitude refit (all detectors)
     sigma: float = 0.0                     # |h| of the unscaled waveform, PSD as `psd`
@@ -73,6 +73,29 @@ class ExternalSignalComponent(SignalComponent):
                                           taper=self.settings["taper"], calibrate=self.settings["calibrate"],
                                           settings=settings, approximant=meta.get("approximant", "IMRPhenomXPHM"))
 
+    def peak_times(self, p, event: Event, hs: dict, psds: dict, m1: float, m2: float, chi: float,
+                   search: float = 0.02) -> dict[str, float]:
+        """Merger time per detector (s from the segment start) in the signal model's convention: the sample's
+        arrival times t_i (geocent_time + the detector's delay, so the H1-L1 difference is the sample's sky delay)
+        plus one common offset, the delta in +-``search`` s maximising sum_i |z_i(t_i + delta)|^2 of the aligned-spin
+        (m1, m2, chi) filter on the noise-free waveforms ``hs``. Per-detector argmax |z| instead can pick a
+        neighbouring cycle (GW151226 H1: 6 ms); XPHM's time origin sits ~3.5 ms before the IMRPhenomD peak."""
+        from pycbc.detector import Detector
+        snrs = self._snr(m1, m2, hs, psds, chi)
+        tg, ra, dec = float(p["geocent_time"]), float(p["ra"]), float(p["dec"])
+        arrival = {ifo: tg + Detector(ifo).time_delay_from_earth_center(ra, dec, tg) for ifo in hs}
+        ref = next(iter(snrs.values()))[0]
+        dt = float(ref.delta_t)
+        deltas = np.arange(-int(search / dt), int(search / dt) + 1) * dt
+        total = np.zeros(len(deltas))
+        for ifo, (z, _) in snrs.items():
+            a = np.abs(z.numpy()) ** 2
+            k = np.round((arrival[ifo] + deltas - float(z.start_time)) / dt).astype(int)
+            ok = (k >= 0) & (k < len(a))
+            total[ok] += a[k[ok]]
+        best = float(deltas[int(np.argmax(total))])
+        return {ifo: arrival[ifo] + best - event.segments[ifo].t0 for ifo in hs}
+
     def fit_event(self, event: Event, previous: dict | None = None) -> dict[str, ExternalSignalState]:
         w0, w1 = self.settings["window"]
         f_lower = self.settings["f_lower"]
@@ -104,9 +127,7 @@ class ExternalSignalComponent(SignalComponent):
         if previous:
             t_peaks = {ifo: previous[ifo].t_peak for ifo in h}
         else:
-            snrs = self._snr(m1, m2, hs, psds, chi)
-            t_peaks = {ifo: float(z.sample_times[int(np.argmax(np.abs(z.numpy())))]) - event.segments[ifo].t0
-                       for ifo, (z, _) in snrs.items()}
+            t_peaks = self.peak_times(p, event, hs, psds, m1, m2, chi)
         prov = {k_: meta.get(k_) for k_ in ("release", "file", "label", "approximant", "f_ref", "event")}
         prov.update(sample=k, sample_choice=self.settings["sample"], calibrate=self.settings["calibrate"],
                     amplitude=self.settings["amplitude"],

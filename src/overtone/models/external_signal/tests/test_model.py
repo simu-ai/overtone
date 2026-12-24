@@ -86,6 +86,12 @@ def test_state_and_peak_time(fitted):
     assert (s.m1, s.m2) == (37.0, 30.0)
     for ifo, seg in event.segments.items():   # merger within a few ms of the sample's geocent time
         assert abs(seg.t0 + st[ifo].t_peak - (GPS + 0.002)) < 0.015
+    from pycbc.detector import Detector       # H1 - L1 is exactly the sample's sky delay
+    tg = GPS + 0.002
+    sky = (Detector("H1").time_delay_from_earth_center(1.95, -1.27, tg)
+           - Detector("L1").time_delay_from_earth_center(1.95, -1.27, tg))
+    seg = event.segments
+    assert (seg["H1"].t0 + st["H1"].t_peak) - (seg["L1"].t0 + st["L1"].t_peak) == pytest.approx(sky, abs=1e-6)
     assert comp.footprint("H1").bands == ((20.0, FS / 2),)
 
 
