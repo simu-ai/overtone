@@ -84,9 +84,10 @@ z > 10 rate / Gaussian:
 - **The signal model with the auto mass search**: network SNR within 5 % of GWTC for all five (12.1 vs 12.7 …
   14.6 vs 14.3); detector-frame chirp mass within 3 % for the three ~30 M☉ events and GW151226; GW190521 12 %
   high (equal masses 130+130 at the q = 1 edge: a non-spinning, non-precessing template on a 4-cycle signal).
-  Time delays match the discovery papers for GW150914 (+7.1 ms) and GW170814 (+8.3 ms); GW151226 (−0.7 vs about
-  +1.1 ms) and GW170104 (−2.7 vs about +3 ms) have the wrong sign: at per-detector SNR 7–10 the joint peak can
-  pick the neighbouring cycle. This changes the template phase, not the noise models.
+  Time delays match the discovery papers for GW150914 (+7.1 ms), GW170104 (−2.7 vs −3.0 ms, H1 first) and
+  GW170814 (+8.3 ms); GW151226 (−0.7 vs +1.1 ms) has the wrong sign. (Corrected 2026-12-24: GW170104 was
+  wrongly quoted here as "about +3 ms"; the cause for GW151226 is template mismatch, a non-spinning template on a
+  spinning, unequal-mass binary, see docs/research/2026-12-24-delaysign.md.)
 - **Residual at the merger**: H1–L1 residual coherence p = 0.17–0.86 (no common structure left), template
   projections within ±0.23 (noise level at SNR 7–14).
 - **Reproducibility**: the GW150914 rerun by the runner (auto mass search) reproduces the notebook run: 36.2+36.2 vs
@@ -338,8 +339,8 @@ Notes on the table:
 - **Tuned, not derived**: the mains gate's rho² ≥ 20 (set on these five events; the decisions between rho² 17 and 23
   are close), `census_max_group` 0.6 Hz, the comb search's fill ≥ 25 %, the response's 10 % g bound. The O3
   calibration catalogue is from memory (the gate makes wrong entries harmless).
-- **Spins**: the template is still non-spinning; GW190521 masses (130+130, q = 1 edge) and the two wrong-sign time
-  delays (GW151226 −0.7 ms, GW170104 −2.7 ms) are unchanged.
+- **Spins**: the template is still non-spinning; GW190521 masses (130+130, q = 1 edge) and the wrong-sign time
+  delay of GW151226 (−0.7 ms) are unchanged (GW170104's −2.7 ms is right: published −3.0 ms).
 - GW151226 run logged a LinAlgWarning (ill-conditioned matrix) and an invalid log: no effect on convergence or the
   metrics; not traced.
 
@@ -359,7 +360,7 @@ Notes on the table:
    check g (rms > a few % → off with a warning).
 5. **Comb candidates from a per-run comb search** (the fold machinery is generic; only the candidate list is O1).
 6. **Signal**: make `mass_grid="auto"` the default; add aligned spins (or a spin grid) — GW190521 masses and the
-   two wrong-sign time delays point at template mismatch; scale the protected window with the template duration.
+   wrong-sign GW151226 time delay point at template mismatch; scale the protected window with the template duration.
 7. **Glitch gating** before the residual statistics and stacking.
 
 ## Files
