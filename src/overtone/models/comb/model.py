@@ -33,6 +33,7 @@ from overtone.core.component import Component, Footprint
 from overtone.core.segment import Segment
 from overtone.dsp import fade_gaps
 
+from . import search as _search
 from . import track as _track
 
 # local noise per tooth: the same comb shifted rigidly by these many 1/T bins (integer: orthogonal on the hour)
@@ -191,7 +192,7 @@ def _stack(snr2, Zc, thr, n_drop):
 
 class CombComponent(Component):
     name = "comb"
-    version = "0.3"
+    version = "0.4"
     kind = "noise"
 
     @classmethod
@@ -243,10 +244,43 @@ class CombComponent(Component):
             "min_separation": 3.0,     # 1/T bins: a tooth this close to one kept by an earlier comb is left to it
             "footprint_halfwidth": 0.05,   # Hz around each possible tooth in the footprint (a superset)
             "decimate": True,          # fit low-fmax combs on a band-limited decimated copy (same answer, faster)
+            # per-run comb search (v0.4, search.py): None (off), or a dict of search settings (alpha, min_teeth,
+            # tol, min_spacing, max_spacing, min_fill, max_combs, max_lines, select; {} = the defaults). Its candidates
+            # are folded after the listed combs, from fmin to fmax of their matched lines +- one spacing, and pass the
+            # same presence test; select "significant" by default (only teeth above the presence threshold: the
+            # search's combs are not cross-validated). With "combs": {} the search alone proposes the candidates
+            "search": None,
         }
+
+    def _searched(self, z, use, fs, ifo):
+        """Candidate combs from the per-run search on the prepared data (zeroed outside ``use``)."""
+        opts = dict(self.settings["search"] or {})
+        line_keys = ("alpha", "max_lines")
+        lo, hi = self.settings["fmin"], min(self.settings["fmax"], fs / 2 - 1.0)
+        ex = list(self.settings["exclude"].get(ifo, ()))
+        h = self.settings["mains_halfwidth"]
+        ex += [(60.0 * n - h, 60.0 * n + h) for n in range(1, int(hi / 60) + 2)]
+        F, _ = _search.lines(z, use, fs, lo, hi, exclude=ex, **{k: opts[k] for k in line_keys if k in opts})
+        cands = _search.search(F, **{k: v for k, v in opts.items() if k not in line_keys})
+        extra = dict(lattice=None, select=opts.get("select", "significant"), track=None)
+        T = len(z) / fs
+        out = []
+        for i, c in enumerate(cands):
+            f_lo, f_hi = max(lo, c.fmin - c.spacing), min(hi, c.fmax + c.spacing)
+            sp, off = c.spacing, c.offset
+            # snap to the 1/T grid where that moves the highest tooth by < 0.1 / T (the fold's precision rule):
+            # the teeth are then read off the hour's FFT (exact, fast) instead of a chirp-z transform
+            k_max = f_hi / sp
+            sp_g, off_g = round(sp * T) / T, round(off * T) / T
+            if sp_g > 0 and abs(sp_g - sp) * k_max + abs(off_g - off) < 0.1 / T:
+                sp, off = sp_g, off_g
+            out.append((f"search{i}:{sp:.6f}+{off:.4f}", sp, off, f_lo, f_hi, None, extra))
+        return out
 
     def _combs(self, ifo):
         combs = self.settings["combs"]
+        if ifo not in combs and self.settings.get("search") is not None:
+            return []
         if ifo not in combs:
             raise KeyError(f"comb: no 'combs' setting for detector {ifo!r}")
         out = []
@@ -268,6 +302,9 @@ class CombComponent(Component):
         ``fs`` given, teeth at or above Nyquist are dropped."""
         h0 = self.settings["footprint_halfwidth"]
         f_all, h_all = [], []
+        if self.settings.get("search") is not None:          # searched teeth may be anywhere in the band
+            return Footprint(bands=((self.settings["fmin"] - h0,
+                                     self.settings["fmax"] if fs is None else min(self.settings["fmax"], fs / 2)),))
         for _, sp, off, lo, hi, _, extra in self._combs(ifo):
             # a tracked comb's teeth are spread by its timing modulation
             h = max(h0, extra["track"]["halfwidth"]) if extra["track"] else h0
@@ -291,6 +328,25 @@ class CombComponent(Component):
             else:
                 bands.append([a, b])
         return Footprint(bands=tuple((float(a), float(b)) for a, b in bands))
+
+    def occupied(self, state: CombState, ifo: str) -> tuple[tuple[float, float], ...]:
+        """+-footprint_halfwidth Hz around every kept tooth (a tracked comb's: its timing-modulation halfwidth),
+        overlaps merged."""
+        h0 = self.settings["footprint_halfwidth"]
+        lo_hi = []
+        for c in state.combs:
+            if len(c.k) == 0:
+                continue
+            h = max(h0, c.track.get("halfwidth", _track.DEFAULTS["halfwidth"])) if c.track else h0
+            f = np.asarray(c.k) * c.spacing + c.offset
+            lo_hi += list(zip(f - h, f + h))
+        bands = []
+        for a, b in sorted(lo_hi):
+            if bands and a <= bands[-1][1]:
+                bands[-1][1] = max(bands[-1][1], b)
+            else:
+                bands.append([a, b])
+        return tuple((float(a), float(b)) for a, b in bands)
 
     def _allowed(self, f, ifo, T, lo, hi):
         ok = (f >= lo) & (f <= hi)
@@ -334,7 +390,10 @@ class CombComponent(Component):
         taken = np.array([])                      # tooth frequencies already claimed by an earlier comb
         sep = self.settings["min_separation"] / T
         n_drop = self.settings["min_sig_teeth"]
-        for name, sp, off, lo, hi, parent, extra in self._combs(segment.ifo):
+        specs = self._combs(segment.ifo)
+        if self.settings.get("search") is not None:
+            specs = specs + self._searched(z, use, fs, segment.ifo)
+        for name, sp, off, lo, hi, parent, extra in specs:
             K = int(np.floor((hi - off) / sp)) + 1
             if K < 1:
                 continue

@@ -2,7 +2,7 @@
 name: comb
 stage: research
 kind: noise
-version: 0.3
+version: 0.4
 ---
 
 # Comb model
@@ -66,6 +66,22 @@ Settings:
     to << 1/(2 k_max T) (in practice ~0.1/(k_max T): 2.6e-5 Hz / k_max on a 3840 s hour), and its offset to
     << 1/(2T). Otherwise tooth k is off by k * error and its power is lost or comes from a neighbouring line.
     Choose fmax so that k_max respects the rule.
+- `search` (v0.4; None = off, or a dict of settings, {} = defaults): the per-run comb search (`search.py`). Lines:
+  the resonance census spectrum of the prepared data (64 s Blackman–Harris Welch over fully usable segments, 4 Hz
+  floor, Bonferroni alpha 1e-3 over fmin–fmax minus `exclude` and the mains bands), local maxima ≥ 4 bins apart, the
+  400 strongest, each refined on the hour (largest DFT bin, then a 1/(8T) sinc-interpolated zoom). Seeds: pairs of
+  lines 0.5–40 Hz apart (12 nearest neighbours); each grows by alternating a least-squares (spacing, offset) fit to
+  the matched lines and a re-match within 2 mHz over a tooth range that doubles. A candidate needs ≥ 5 matched lines
+  filling ≥ 25 % of the teeth between its lowest and highest line (lattices like the 0.1 Hz grid string a few lines
+  together at 0.6 Hz with < 2 % fill); candidates sharing half their lines with a better one are dropped; at most 8.
+  Each is folded from its lowest line − one spacing to its highest + one spacing, snapped to the 1/T grid where that
+  moves the highest tooth by < 0.1/T (FFT read-off instead of a chirp-z transform), with `select="significant"`
+  (only teeth above the presence threshold), and passes the same presence test as a listed comb. With `combs={}`
+  the search alone proposes candidates (the generic pipeline, with `exclude` = the violin regions). On GW150914 it
+  finds H1 16 Hz (59 teeth kept) and L1 0.999975 Hz + 0.2507 Hz (23) and 1.946429 Hz (17, untracked); on GW151226 H1
+  1 Hz + 0.5 Hz (34) and 16 Hz (39) and L1 11.9849 Hz (10); on GW170104 nothing. Not found: the weak combs
+  detected only by stacking (H1 8 Hz odd teeth) and the L1 0.1 Hz lattice; the tracked 1.9464 Hz comb is folded
+  fixed (its timing track needs the listed comb's settings).
 - `fmin`, `fmax`: defaults for combs that do not set their own;
 - `exclude` bands per detector: violin modes, +-10 mHz around calibration lines, and the H1 stochastic lines
   at 27.4-28.2 Hz (a fixed sinusoid cannot follow them; the 1 Hz + 0.5 Hz comb's 27.5 Hz tooth took leakage
@@ -101,7 +117,10 @@ cost_tracked) and `track_penalty`. Amplitudes stay in strain; the state pickles.
    - fade the usable samples next to them (raised cosine, 0.5 s);
    - taper the ends (2 s);
    - high-pass at 10 Hz. Without this step, the large low-frequency strain leaks through the gap into every tooth.
-2. Only full-weight samples are used.
+2. Only full-weight samples are used. The per-run search (v0.4) reads the same prepared data, through Welch
+   segments with no unusable sample and the zeroed hour's DFT: a x1000 burst in the window leaves its candidates,
+   the kept teeth and the template bit-identical (`tests/test_search.py`). `occupied(state)`: ±`footprint_halfwidth`
+   around each kept tooth (the tracked comb: its halfwidth), for the resonance census.
 3. Every tooth's amplitude is the exact DFT, equal to the least-squares projection over the used samples, at
    k * spacing + offset (an exact epoch fold). When spacing * T and offset * T are integers (the H1 16 Hz, odd
    8 Hz and 1 Hz + 0.5 Hz combs and the L1 grid on the hour), the teeth and their null copies are read off one

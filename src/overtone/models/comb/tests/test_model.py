@@ -234,7 +234,7 @@ def test_protected_window_does_not_change_the_fit(seed, path):
 def test_registry_shape():
     assert COMPONENT is CombComponent
     assert get("comb") is CombComponent
-    assert CombComponent.kind == "noise" and CombComponent.version == "0.3"
+    assert CombComponent.kind == "noise" and CombComponent.version == "0.4"
     with pytest.raises(KeyError):
         CombComponent().footprint("V1")
 
