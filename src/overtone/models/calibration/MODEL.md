@@ -44,11 +44,16 @@ Settings:
   1083.1 Hz), not verified against a document; outside O1–O3 the union of all catalogues. Every candidate is gated,
   so a wrong or absent catalogue entry costs nothing;
 - `presence_alpha` (1e-3; v1.2): the presence gate. Per candidate, z = the largest bin of P / floor within
-  f0 ± (`search_halfwidth` + 2 bins) of the resonance census's spectrum (64 s Blackman–Harris Welch over fully
-  usable segments of the faded data, 4 Hz running-median floor corrected for the Gamma(K_eff) median bias; shorter
-  segments on segments < 256 s). The line is fitted only if z exceeds the Gamma(K_eff) level of false-alarm
-  probability presence_alpha over all candidates' searched bins (Bonferroni; z > ~2 on an hour). A line that fails
-  keeps `present=False`, amplitude 0, and is not fitted (no sinusoid fitted to noise). None: fit every line (v1.1);
+  f0 ± (`search_halfwidth` + 2 bins) of a 256 s Blackman–Harris Welch spectrum over fully usable segments of the
+  faded data (duration / 4 on short segments); the floor is local, the median of P over 0.1–0.6 Hz from f0 corrected
+  for the Gamma(K_eff) median bias. The line is fitted only if z exceeds the Gamma(K_eff) level of false-alarm
+  probability presence_alpha over all candidates' searched bins (Bonferroni; z > 2.1 on an hour). A line that fails
+  keeps `present=False`, amplitude 0, and is not fitted (no sinusoid fitted to noise). None: fit every line (v1.1).
+  Why 256 s and a local floor: with the census's 64 s segments and 4 Hz running-median floor, O3 noise at 15–18 Hz
+  (steep wall, non-stationary) gave z 1.5–2 at line-free catalogue frequencies and passed the 1.44 threshold. A
+  steady line's z grows with the segment length (GW190521 H1 17.6 Hz: 3.5 / 8 / 32 at 64 / 256 / 1024 s; H1
+  16.4 Hz 2.5 / 4.5 / 14.5), the noise's does not: weak residues of O3 calibration lines are present in the GWOSC
+  strain (H1 15.6, 16.4, 17.6; L1 15.1, 15.7, 16.3, 17.1 Hz pass), 410.3/434.9/1083 Hz are absent;
 - `occupied_halfwidth` (0.1 Hz): `occupied(state)` = ± this around each present line, the band the resonance census
   leaves to this component;
 - `search_halfwidth` (0.02 Hz);

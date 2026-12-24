@@ -79,29 +79,28 @@ def catalogue(ifo: str, gps: float | None) -> tuple[float, ...]:
     return tuple(sorted({f for c in CATALOGUE.values() for f in c.get(ifo, ())}))
 
 
-def presence_z(x, w, fs, freqs, half, seconds=64.0, floor_hz=4.0):
+def presence_z(x, w, fs, freqs, half, seconds=256.0, near=(0.1, 0.6)):
     """Presence statistic of narrow lines: the largest z = P / floor within f +- (half + 2 bins) of each f in a
-    Blackman-Harris Welch spectrum of ``seconds`` segments that are fully usable (``w`` >= 1), floor = 4 Hz running
-    median / Gamma median bias (the resonance census's spectrum). Returns (z per line, K_eff, bins searched/line)."""
+    Blackman-Harris Welch spectrum of ``seconds`` segments that are fully usable (``w`` >= 1) (the resonance census's
+    spectrum, longer segments). The floor is local: the median of P over near[0] < |f - f0| < near[1] Hz, divided by the Gamma(K_eff)
+    median bias (a 4 Hz running median is biased low under the steep low-frequency wall, which made noise pass at
+    15-18 Hz). Returns (z per line, K_eff, bins searched per line)."""
     from scipy.stats import gamma as gamma_dist
     from overtone.models.resonance.census import ENBW_OVERLAP, _bh_welch
     f, P, K = _bh_welch(x, w, fs, seconds)
     df = f[1] - f[0]
     keff = K / ENBW_OVERLAP
-    lo_all, hi_all = min(freqs) - floor_hz, max(freqs) + floor_hz
-    k = (f >= lo_all) & (f <= hi_all)
+    bias = gamma_dist.median(keff) / keff
     zs, nb = [], 0
-    from scipy.ndimage import median_filter
-    floor = np.full(len(f), np.nan)
-    floor[k] = median_filter(P[k], size=int(floor_hz / df) | 1, mode="nearest") / (gamma_dist.median(keff) / keff)
     for f0 in freqs:
         j = np.abs(f - f0) <= half + 2 * df
         nb = max(nb, int(j.sum()))
-        if not j.any():                        # above Nyquist
+        side = (np.abs(f - f0) > near[0]) & (np.abs(f - f0) < near[1])
+        if not j.any() or not side.any():      # above Nyquist
             zs.append(float("nan"))
             continue
-        with np.errstate(divide="ignore", invalid="ignore"):
-            zs.append(float(np.max(np.where(floor[j] > 0, P[j] / floor[j], np.where(P[j] > 0, np.inf, 0.0)))))
+        floor = np.median(P[side]) / bias
+        zs.append(float(np.max(P[j]) / floor) if floor > 0 else (float("inf") if np.max(P[j]) > 0 else 0.0))
     return np.array(zs), keff, nb
 
 
@@ -189,8 +188,9 @@ class CalibrationComponent(Component):
             from scipy.stats import gamma as gamma_dist
             from overtone.dsp import fade_gaps
             xg, wg = fade_gaps(data, ok, segment.fs, 0.5)
-            # 64 s segments (the census's), shorter on short segments (>= 4 segments)
-            zs, keff, nb = presence_z(xg, wg, segment.fs, freqs, h, seconds=min(64.0, segment.duration / 4))
+            # 256 s segments (a steady line's z grows with the segment length, a non-stationary floor's does not;
+            # at 64 s, O3 noise at 15-18 Hz passed), shorter on short segments (>= 4 segments)
+            zs, keff, nb = presence_z(xg, wg, segment.fs, freqs, h, seconds=min(256.0, segment.duration / 4))
             thr = float(gamma_dist.isf(self.settings["presence_alpha"] / (len(freqs) * nb), keff) / keff)
             present = zs > thr                     # nan (above Nyquist) is absent
         for f0, here, z0 in zip(freqs, present, zs):
