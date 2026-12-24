@@ -401,6 +401,42 @@ values are the same check run afterwards on the v1.2 runs. Notebook: `Notebooks/
   and the network p is 0.18.
 - Only χ_eff is measured. Unequal spins, precession and higher modes are not modelled.
 
+## LVK template (2026-12-24, branch feature/lvk-signal)
+
+The generic configuration now subtracts LVK's own waveform for catalogued events
+(`src/overtone/models/external_signal/`).
+- It uses the GWTC-2.1 `C01:IMRPhenomXPHM` max-L sample with the legacy waveform flags and the calibration spline,
+  and refits one common amplitude. Nothing else is fitted.
+- Our search (signal v1.3) is the fallback for events without a PE file. It is also refitted in each summary for
+  comparison.
+- The leftover check is marginalised over 100 posterior draws (`overtone.pipeline.posterior_leftover`) and combined
+  across events (`combine_leftover`).
+- Runs: `<EVENT>-lvk`, full pipeline runs. Notebook: `Notebooks/multi_event.ipynb` §1d. Details, checks and the
+  GW170814 H1 time–frequency look: `docs/research/2026-12-24-lvk-signal.md`.
+
+| event | LVK SNR net (A) | ours net | match H1 / L1 | removed ours → LVK | leftover ρ² (p) spin → LVK | posterior net p median (share < 0.05) | H1 | L1 |
+|---|---|---|---|---|---|---|---|---|
+| GW150914 | 24.80 (1.06) | 24.75 | 0.994 / 0.991 | 603.7 → 610.1 | 9.8 (0.93) → 10.0 (0.93) | 0.85 (0.00) | 0.59 (0.00) | 0.92 (0.00) |
+| GW151226 | 13.86 (1.04) | 13.38 | 0.970 / 0.959 | 174.2 → 189.7 | 19.5 (0.50) → 20.2 (0.44) | 0.30 (0.00) | 0.91 (0.00) | 0.35 (0.00) |
+| GW170104 | 14.20 (1.06) | 13.98 | 0.983 / 0.979 | 193.2 → 199.8 | 13.4 (0.73) → 10.0 (0.95) | 0.75 (0.00) | 0.69 (0.00) | 0.78 (0.00) |
+| GW170814 | 17.25 (1.06) | 17.00 | 0.990 / 0.991 | 289.0 → 295.6 | 19.2 (0.18) → 12.2 (0.76) | 0.42 (0.04) | 0.06 (0.44) | 0.48 (0.03) |
+| GW190521 | 15.57 (1.09) | 14.77 | 0.934 / 0.918 | 217.4 → 240.7 | 15.2 (0.08) → 5.3 (0.85) | 0.13 (0.30) | 0.59 (0.02) | 0.05 (0.53) |
+
+**Cross-event:** the posterior-averaged leftover ρ², standardised by each event's off-source null and stacked over
+the five events, is +0.22 (Monte Carlo p 0.41); Fisher p is 0.46. There is no leftover at the merger.
+
+**Findings.**
+- The LVK template removes 6–23 ρ² more signal power everywhere.
+- The GW190521 L1 leftover was a template artefact: p 0.02 → 0.83.
+- The noise fits are bit-for-bit blind to the protected window. The −lvk and −spin runs still differ slightly,
+  because our v1.3 template leaks 1e-5 of its peak outside that window (fix recommended).
+- The posterior spread, not the point estimate, dominates the per-event leftover. 53 % of the GW190521 L1 draws
+  and 44 % of the GW170814 H1 draws give p < 0.05, which is biased high by h_true − h_k.
+
+**Still open.**
+- GW150914 −lvk stops unconverged at 4 passes (resonance census oscillation, 2.5e-3).
+- The averaged statistic has no injection-based null.
+
 ## Recommended changes (ranked)
 
 (1–6 implemented in the generic configuration above; 7 open.)
