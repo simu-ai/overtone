@@ -153,3 +153,13 @@ def test_auto_mass_grid_finds_injection(event):
     s = comp.fit_event(event[0])["H1"]
     mc = (s.m1 * s.m2) ** 0.6 / (s.m1 + s.m2) ** 0.2
     assert mc == pytest.approx(36 * 2 ** -0.2, rel=0.03)
+
+
+def test_protect_window_scales_with_chirp_mass():
+    from overtone.models.signal.model import AUTO_MC, SignalComponent, inband_duration, protect_window
+    assert SignalComponent().settings["mass_grid"] == "auto"
+    assert protect_window(30.8) == (-4.0, 1.0)                     # GW150914: 1.6 s from 15 Hz
+    lo, hi = protect_window(9.78)                                  # GW151226: 10.6 s from 15 Hz
+    assert hi == 1.0 and lo == pytest.approx(-(1.1 * inband_duration(9.78) + 0.5)) and -13 < lo < -11
+    assert protect_window(None) == protect_window(AUTO_MC[0]) and protect_window(None)[0] < -50
+    assert inband_duration(30.0, 20.0) < inband_duration(30.0, 15.0)
