@@ -19,7 +19,9 @@ T0 = GPS - T / 2
 SNR = {"H1": 20.0, "L1": 15.0}
 DELAY = {"H1": 0.0, "L1": 0.007}     # L1 merger 7 ms after H1
 SIGN = {"H1": 1.0, "L1": -1.0}
-COARSE = {"mass_grid": ((32, 40, 2.0), (32, 40, 2.0))}
+# v1.2 mass-grid behaviour, non-spinning: with spins, mass ratio and spin trade off (36+34 at chi -0.1 fits the
+# 36+36 chi 0 injection as well at SNR 25), so the exact-mass assertions below need the spin search off
+COARSE = {"mass_grid": ((32, 40, 2.0), (32, 40, 2.0)), "spin_grid": None}
 
 
 def _waveform():
@@ -153,6 +155,7 @@ def test_auto_mass_grid_finds_injection(event):
     s = comp.fit_event(event[0])["H1"]
     mc = (s.m1 * s.m2) ** 0.6 / (s.m1 + s.m2) ** 0.2
     assert mc == pytest.approx(36 * 2 ** -0.2, rel=0.03)
+    assert abs(s.chi) <= 0.15                       # non-spinning injection: the spin search stays near 0
 
 
 def test_protect_window_scales_with_chirp_mass():
@@ -163,3 +166,64 @@ def test_protect_window_scales_with_chirp_mass():
     assert hi == 1.0 and lo == pytest.approx(-(1.1 * inband_duration(9.78) + 0.5)) and -13 < lo < -11
     assert protect_window(None) == protect_window(AUTO_MC[0]) and protect_window(None)[0] < -50
     assert inband_duration(30.0, 20.0) < inband_duration(30.0, 15.0)
+
+
+# --- v1.3: aligned spins ------------------------------------------------------------------------------------
+
+SPIN_M, SPIN_CHI = (14.0, 9.0), 0.3
+SPIN_DELAY = {"H1": 0.0011, "L1": 0.0}     # H1 1.1 ms after L1 (GW151226-like, the sign the v1.2 fit got wrong)
+
+
+@pytest.fixture(scope="module")
+def spinning():
+    """A spinning, unequal-mass injection (14+9 Msun, chi1z = chi2z = 0.3), SNR 20 / 15, in white noise."""
+    hp, _ = get_td_waveform(approximant="IMRPhenomD", mass1=SPIN_M[0], mass2=SPIN_M[1], spin1z=SPIN_CHI,
+                            spin2z=SPIN_CHI, delta_t=1 / FS, f_lower=20.0)
+    n = T * FS
+    full = hp.copy()
+    full.resize(n)
+    psd = FrequencySeries(np.full(n // 2 + 1, 2 * NOISE ** 2 / FS), delta_f=1 / T)
+    h, h_start, h_sigma = hp.numpy(), float(hp.start_time), sigma(full, psd=psd, low_frequency_cutoff=20.0)
+    rng = np.random.default_rng(3)
+    segs = {}
+    for ifo in ("H1", "L1"):
+        x = np.zeros(n)
+        i0 = int(round((GPS + SPIN_DELAY[ifo] + h_start - T0) * FS))
+        x[i0:i0 + len(h)] = SIGN[ifo] * SNR[ifo] / h_sigma * h
+        segs[ifo] = Segment(NOISE * rng.standard_normal(n) + x, FS, T0, ifo, "synthetic",
+                            masks=(Interval(GPS - 12, GPS + 1),))
+    ev = Event("synthetic", GPS, segs)
+    comp = SignalComponent()
+    return comp, comp.fit_event(ev), ev
+
+
+def test_spin_search_recovers_chi_and_delay_sign(spinning):
+    from overtone.models.signal.model import chirp_mass
+    _, states, _ = spinning
+    h, l = states["H1"], states["L1"]
+    assert h.chi == l.chi and abs(h.chi - SPIN_CHI) <= 0.15, h.chi
+    assert chirp_mass(h.m1, h.m2) == pytest.approx(chirp_mass(*SPIN_M), rel=0.03)
+    dt = h.t_peak - l.t_peak
+    assert dt > 0 and abs(dt - 0.0011) < 0.0005, dt
+
+
+def test_spin_search_beats_non_spinning(spinning):
+    # the spinning fit takes more of the injected power than the best non-spinning template (the GW151226 case)
+    comp, states, ev = spinning
+    flat = SignalComponent({"spin_grid": None}).fit_event(ev)
+    rho2 = lambda st: sum(abs(s.snr) ** 2 for s in st.values())
+    assert flat["H1"].chi == 0.0
+    assert rho2(states) > rho2(flat) + 5, (rho2(states), rho2(flat))
+
+
+def test_chi_fixed_with_previous(spinning):
+    comp, states, ev = spinning
+    from dataclasses import replace
+    previous = {ifo: replace(st, chi=-0.1) for ifo, st in states.items()}
+    again = comp.fit_event(ev, previous)
+    assert all(st.chi == -0.1 for st in again.values())
+
+
+def test_spin_grid_values():
+    assert SignalComponent()._spins() == [-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
+    assert SignalComponent({"spin_grid": None})._spins() == [0.0]

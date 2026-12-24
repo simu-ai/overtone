@@ -36,6 +36,7 @@ class SignalState:
     waveform: np.ndarray    # aligned, scaled time-domain waveform
     w_start: float          # s from segment t0
     psd: FrequencySeries    # estimated once per run
+    chi: float = 0.0        # aligned spin, chi1z = chi2z = chi (so chi_eff = chi); 0 in runs before v1.3
 
 
 def _series(seg: Segment, start: float, end: float) -> TimeSeries:
@@ -61,6 +62,12 @@ def _floored(psd: FrequencySeries) -> FrequencySeries:
 AUTO_MC = (4.0, 150.0, 1.04)                 # detector-frame chirp mass: geometric grid (start, stop, factor)
 AUTO_Q = (1.0, 0.8, 0.6, 0.45, 0.3, 0.2)      # coarse mass ratios m2/m1
 AUTO_FINE = (0.03, 0.005, 0.05)               # fine stage: +-3 % in chirp mass in 0.5 % steps; q in 0.05 steps
+# spin stage (v1.3), at each chi of spin_grid: chirp mass +-8 % of the chi = 0 coarse best in 2 % steps x these q
+SPIN_MC = (0.08, 0.02)
+SPIN_Q = (1.0, 0.85, 0.7, 0.55, 0.4, 0.3, 0.2, 0.12)
+# refinement around the best (Mc, q, chi): +-2 % in 0.5 % steps, q +-0.1 in 0.05, chi +-0.06 in 0.03
+SPIN_FINE = ((0.02, 0.005), (0.10, 0.05), (0.06, 0.03))
+Q_MIN, CHI_MAX = 0.08, 0.95                    # validity box kept by the refinement (IMRPhenomD: q >= 1/18, |chi| < 1)
 
 
 def inband_duration(mc_det: float, f_low: float = 15.0) -> float:
@@ -109,7 +116,7 @@ def _sliding_max(x: np.ndarray, half: int) -> np.ndarray:
 
 class SignalComponent(Component):
     name = "signal"
-    version = "1.2"
+    version = "1.3"
     kind = "signal"
 
     @classmethod
@@ -124,6 +131,10 @@ class SignalComponent(Component):
             # m2, Msun, e.g. ((30, 46, 1.0), (24, 42, 1.0)), the GW150914 prior of v1.1
             "mass_grid": "auto",
             "max_delay": 0.010,                         # s, largest inter-detector arrival-time difference
+            # v1.3: equal aligned spins chi1z = chi2z = chi searched over (start, stop, step), refined around the
+            # best point; None: non-spinning (v1.2). The approximant must take aligned spins (IMRPhenomD,
+            # IMRPhenomXAS, SEOBNRv4_opt, ...).
+            "spin_grid": (-0.3, 0.6, 0.1),
         }
 
     def __init__(self, settings: dict | None = None):
@@ -165,18 +176,26 @@ class SignalComponent(Component):
         psd = sum(w * p for w, p in zip(weights / weights.sum(), psds))
         return inverse_spectrum_truncation(psd, int(4 * seg.fs), low_frequency_cutoff=HIGHPASS)
 
-    def _template(self, m1: float, m2: float, s: TimeSeries) -> TimeSeries:
+    def _template(self, m1: float, m2: float, s: TimeSeries, chi: float = 0.0) -> TimeSeries:
+        spin = {"spin1z": chi, "spin2z": chi} if chi else {}
         hp, _ = get_td_waveform(approximant=self.settings["approximant"], mass1=m1, mass2=m2,
-                                delta_t=s.delta_t, f_lower=self.settings["f_lower"])
+                                delta_t=s.delta_t, f_lower=self.settings["f_lower"], **spin)
+        if len(hp) > len(s):
+            raise ValueError(f"signal: template ({hp.duration:.1f} s) longer than the data ({s.duration:.1f} s)")
         hp.resize(len(s))
         return hp.cyclic_time_shift(hp.start_time)      # merger at t=0, wrapped
 
-    def _snr(self, m1, m2, data, psds):
-        """Per-detector complex SNR series (cropped) and the unit-template they were filtered with."""
-        out = {}
+    def _snr(self, m1, m2, data, psds, chi: float = 0.0):
+        """Per-detector complex SNR series (cropped) and the unit-template they were filtered with. The template
+        is generated once and shared by the detectors whose data have the same length and rate."""
+        out, cache = {}, {}
         for ifo, s in data.items():
-            tpl = self._template(m1, m2, s)
-            z = matched_filter(tpl, s, psd=psds[ifo], low_frequency_cutoff=self.settings["f_lower"])
+            key = (len(s), float(s.delta_t))
+            if key not in cache:
+                tpl = self._template(m1, m2, s, chi)
+                cache[key] = (tpl, tpl.to_frequencyseries())
+            tpl, htilde = cache[key]
+            z = matched_filter(htilde, s, psd=psds[ifo], low_frequency_cutoff=self.settings["f_lower"])
             out[ifo] = (z.crop(SNR_EDGE, SNR_EDGE), tpl)
         return out
 
@@ -211,33 +230,75 @@ class SignalComponent(Component):
             peaks[ifo] = j
         return float(total[k]), peaks
 
-    def _search(self, data, psds):
-        """Best (m1, m2) by the network statistic over the mass grid (see ``mass_grid``)."""
-        def stat_of(grid):
-            out = {}
-            for mm in grid:
-                try:
-                    out[mm] = self._joint_peak({i: z for i, (z, _) in self._snr(*mm, data, psds).items()})[0]
-                except (RuntimeError, ValueError):      # waveform not defined there (e.g. too heavy for f_lower)
-                    continue
-            if not out:
-                raise ValueError("signal: no template of the mass grid could be generated")
-            return out
+    def _spins(self) -> list[float]:
+        g = self.settings.get("spin_grid")
+        if g is None:
+            return [0.0]
+        a, b, d = g
+        return [round(float(c), 6) for c in np.arange(a, b + d / 2, d)]
+
+    def _stat_of(self, points, data, psds) -> dict:
+        """Network statistic of each (m1, m2, chi); points where the waveform is undefined are skipped."""
+        out = {}
+        for p in points:
+            if p in out:
+                continue
+            try:
+                out[p] = self._joint_peak({i: z for i, (z, _) in self._snr(p[0], p[1], data, psds, p[2]).items()})[0]
+            except (RuntimeError, ValueError):          # waveform not defined there (e.g. too heavy for f_lower)
+                continue
+        return out
+
+    def _search(self, data, psds) -> tuple[float, float, float]:
+        """Best (m1, m2, chi) by the network statistic (see ``mass_grid`` and ``spin_grid``).
+
+        auto: (1) coarse chirp mass x mass ratio at chi = 0 (AUTO_MC x AUTO_Q); (2) without spins (spin_grid None),
+        the v1.2 fine stage (AUTO_FINE); with spins, every chi of spin_grid x chirp mass +-SPIN_MC about the coarse
+        best x SPIN_Q (mass ratio and spin are degenerate, so q is searched again at every chi), then a refinement
+        about the best point (SPIN_FINE). Explicit mass grid: the grid x spin_grid, then chi refined at the best
+        masses."""
+        spins = self._spins()
+
+        def best_of(stat):
+            if not stat:
+                raise ValueError("signal: no template of the search grid could be generated")
+            return max(stat, key=stat.get)
 
         if self.settings["mass_grid"] != "auto":
-            stat = stat_of(self._grid())
-            return max(stat, key=stat.get)
+            stat = self._stat_of([(m1, m2, c) for m1, m2 in self._grid() for c in spins], data, psds)
+            m1, m2, c0 = best_of(stat)
+            if len(spins) > 1:
+                (dc, sc) = SPIN_FINE[2]
+                stat.update(self._stat_of([(m1, m2, round(float(c), 6)) for c in np.arange(c0 - dc, c0 + dc + sc / 2, sc)
+                                           if abs(c) <= CHI_MAX], data, psds))
+            return best_of(stat)
         a, b, r = AUTO_MC
         mcs = a * r ** np.arange(int(np.log(b / a) / np.log(r)) + 1)
-        coarse = {(mc, q): _masses(mc, q) for mc in mcs for q in AUTO_Q}
-        stat = stat_of(list(coarse.values()))
-        best = max(stat, key=stat.get)
-        mc0 = next(k for k, v in coarse.items() if v == best)[0]
-        half, step, dq = AUTO_FINE
-        fine = [_masses(mc0 * (1 + e), q) for e in np.arange(-half, half + step / 2, step)
-                for q in np.arange(1.0, 0.149, -dq)]
-        stat.update(stat_of(fine))
-        return max(stat, key=stat.get)
+        coarse = {_masses(mc, q) + (0.0,): mc for mc in mcs for q in AUTO_Q}
+        stat = self._stat_of(list(coarse), data, psds)
+        mc0 = coarse[best_of(stat)]
+        if spins == [0.0]:
+            half, step, dq = AUTO_FINE
+            fine = [_masses(mc0 * (1 + e), q) + (0.0,) for e in np.arange(-half, half + step / 2, step)
+                    for q in np.arange(1.0, 0.149, -dq)]
+            stat.update(self._stat_of(fine, data, psds))
+            return best_of(stat)
+        hm, sm = SPIN_MC
+        mid = {_masses(mc0 * (1 + e), q) + (c,): (mc0 * (1 + e), q, c)
+               for e in np.arange(-hm, hm + sm / 2, sm) for q in SPIN_Q for c in spins}
+        stat.update(self._stat_of(list(mid), data, psds))
+        params = dict(mid)
+        best = best_of({k: v for k, v in stat.items() if k in params})
+        mc1, q1, c1 = params[best]
+        (hm, sm), (hq, sq), (hc, sc) = SPIN_FINE
+        fine = {}
+        for e in np.arange(-hm, hm + sm / 2, sm):
+            for q in np.arange(q1 - hq, q1 + hq + sq / 2, sq):
+                for c in np.arange(c1 - hc, c1 + hc + sc / 2, sc):
+                    if Q_MIN <= q <= 1.0 + 1e-9 and abs(c) <= CHI_MAX:
+                        fine[_masses(mc1 * (1 + e), min(float(q), 1.0)) + (round(float(c), 6),)] = None
+        stat.update(self._stat_of(list(fine), data, psds))
+        return best_of(stat)
 
     def _grid(self):
         (a0, a1, da), (b0, b1, db) = self.settings["mass_grid"]
@@ -254,13 +315,13 @@ class SignalComponent(Component):
         if previous:
             psds = {ifo: previous[ifo].psd for ifo in data}
             first = next(iter(previous.values()))
-            m1, m2 = first.m1, first.m2                 # masses fixed for the run
+            m1, m2, chi = first.m1, first.m2, getattr(first, "chi", 0.0)    # fixed for the run
         else:
             psds = {ifo: self._psd(seg, event.gps, data[ifo].delta_f, len(data[ifo]) // 2 + 1)
                     for ifo, seg in event.segments.items()}
-            m1, m2 = self._search(data, psds)
+            m1, m2, chi = self._search(data, psds)
 
-        snrs = self._snr(m1, m2, data, psds)
+        snrs = self._snr(m1, m2, data, psds, chi)
         _, peaks = self._joint_peak({ifo: z for ifo, (z, _) in snrs.items()})
         states = {}
         for ifo, seg in event.segments.items():
@@ -275,7 +336,7 @@ class SignalComponent(Component):
             w_start = float(s.start_time) - seg.t0
             states[ifo] = SignalState(m1=m1, m2=m2, snr=peak, t_peak=t_peak - seg.t0,
                                       waveform=np.asarray(aligned.numpy(), dtype=np.float64),
-                                      w_start=w_start, psd=psds[ifo])
+                                      w_start=w_start, psd=psds[ifo], chi=float(chi))
             window = (max(0.0, event.gps + w0 - seg.t0), min(seg.duration, event.gps + w1 - seg.t0))
             self._fitted[ifo] = (seg.fs, window)
         return states
