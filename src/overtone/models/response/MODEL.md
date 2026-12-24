@@ -2,7 +2,7 @@
 name: response
 stage: research
 kind: noise
-version: 1.0
+version: 1.1
 ---
 
 # Response model
@@ -32,6 +32,14 @@ the O1 census), `n_reference` 5, `lowpass_hz` {H1: 0.03, L1: 0.12}, `halfwidth` 
 `max_neighbours` 4, `fade` 0.5 s, `min_line_snr` 20. `reference_lines`, `candidate_lines`, `lowpass_hz` and
 `halfwidth` may be a per-ifo dict or a single value; a per-ifo `lowpass_hz` or `halfwidth` without an entry
 for the detector is a ValueError.
+
+v1.1: `reference_lines` may be "census" (per ifo or for all): the candidates are then the `census_candidates` (20)
+strongest bands of the resonance census (`resonance/census.py`, default alpha) of this segment in the test-mass
+violin regions 480–530, 950–1060 and 1440–1560 Hz, each at the largest bin of the full-segment Hann spectrum inside
+the band; the selection below (peak SNR, isolation, the 5 strongest) is unchanged. No run's violin frequencies
+are assumed (O3 violins moved, e.g. H1 998.06, 1000.44 Hz). `max_g_rms` (0.10): a g whose rms over its measured
+samples exceeds it is unphysical (the detector gain wobbles by < 1 %; GW170104 L1 with the O1 lines gave 277 %):
+warning, g ≡ 0, `lines = ()`. The per-ifo `lowpass_hz` stays a GW150914 choice.
 
 State (`ResponseState`, per detector): `t` (s from segment start), `g`, `measured` (bool), `lines` (refined
 frequencies used), `inpaint_rms`, `g_merger` (g at `event.gps`), `g_merger_err` (= `inpaint_rms`),
@@ -69,7 +77,11 @@ frequencies used), `inpaint_rms`, `g_merger` (g at `event.gps`), `g_merger_err` 
    run containing the merger (or else the longest interior unmeasured run). `g_merger` = g at `event.gps`
    (with `fit(segment)` alone: the centre of the first protected interval), `g_merger_err` = `inpaint_rms`.
    If the measured stretches leave room for fewer than 10 fake gaps, `inpaint_rms` is nan, with a warning.
-7. No usable line (or no measured sample): g ≡ 0, `lines = ()`, `inpaint_rms = nan`, one warning.
+7. No usable line (or no measured sample): g ≡ 0, `lines = ()`, `inpaint_rms = nan`, one warning. The same when
+   g fails the `max_g_rms` sanity check (v1.1).
+
+With `reference_lines="census"` the census runs on the faded data and uses only Welch segments with no faded sample:
+the census and the selected lines are bit-identical under a x1000 burst in the window (tested).
 
 g is defined relative to each line's own Legendre-6 envelope: the part of the true gain change that a
 6th-order polynomial explains over the segment is absorbed into the envelopes and not seen.

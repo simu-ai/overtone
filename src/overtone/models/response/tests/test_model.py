@@ -198,7 +198,7 @@ def test_template_zero_and_metadata():
     tpl = comp.template(st, seg)
     assert tpl.shape == (seg.n,) and tpl.dtype == np.float64 and not tpl.any()
     assert comp.footprint("L1") == Footprint(bands=())
-    assert (comp.name, comp.version, comp.kind, comp.requires) == ("response", "1.0", "noise", ())
+    assert (comp.name, comp.version, comp.kind, comp.requires) == ("response", "1.1", "noise", ())
     assert get("response") is ResponseComponent
 
 
@@ -255,3 +255,38 @@ def test_too_few_fake_gaps():
     with pytest.warns(UserWarning, match="fake gaps"):
         st = _fit(x, windows=((1e9 + 200, 1e9 + 420),), quiet=False)
     assert np.isnan(st.inpaint_rms) and np.isnan(st.g_merger_err) and np.isfinite(st.g_merger)
+
+
+# ---- v1.1: reference lines from the census, g sanity check
+
+CENSUS = {"reference_lines": "census"}
+
+
+def test_census_reference_lines_recover_gain():
+    """With reference_lines="census" the census finds the injected L1 violin lines itself and recovers g."""
+    x, g = _data(0)
+    st = _fit(x, CENSUS)
+    assert len(st.lines) == 5
+    assert np.allclose(sorted(st.lines), np.array(LINES) + np.array(OFFSETS), atol=5e-4)
+    _check_recovery(st, g, AMPS)
+
+
+@pytest.mark.parametrize("seed", [0, 1])
+def test_census_reference_lines_protected_burst_bit_identical(seed):
+    x, _ = _data(seed)
+    win = (GPS - 3, GPS + 2)
+    burst = np.array(x)
+    i0, i1 = int((win[0] - 1e9) * FS), int((win[1] - 1e9) * FS)
+    burst[i0:i1] *= 1000.0
+    a, b = _fit(x, CENSUS, windows=(win,)), _fit(burst, CENSUS, windows=(win,))
+    assert a.lines == b.lines
+    np.testing.assert_array_equal(a.g, b.g)
+    np.testing.assert_array_equal(a.measured, b.measured)
+
+
+def test_unphysical_gain_rejected():
+    """A g of rms above max_g_rms (here: the bound lowered below the injected 0.5 %) is set to 0 with a warning."""
+    x, _ = _data(0)
+    with pytest.warns(UserWarning, match="max_g_rms"):
+        st = _fit(x, {"max_g_rms": 0.001}, quiet=False)
+    assert st.lines == () and np.all(st.g == 0) and not st.measured.any()

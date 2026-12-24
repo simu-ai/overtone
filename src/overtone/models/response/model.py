@@ -20,6 +20,8 @@ NB_MIN_OFFSET = 0.02    # Hz, a neighbour must be at least this far from the lin
 NB_MIN_POWER = 1e-4     # neighbour power relative to the line's
 NB_ORDER = 2            # Legendre order of each neighbour's envelope
 N_FAKE_GAPS = 10        # minimum number of fake gaps for the in-paint error
+# test-mass violin fundamentals and their 2nd/3rd harmonics: where reference_lines="census" looks for lines
+CENSUS_REGIONS = ((480.0, 530.0), (950.0, 1060.0), (1440.0, 1560.0))
 
 
 @dataclass
@@ -175,7 +177,7 @@ def _inpaint_rms(t, g, ok, i_merger, ifo):
 
 class ResponseComponent(Component):
     name = "response"
-    version = "1.0"
+    version = "1.1"
     kind = "noise"
     requires = ()
 
@@ -193,6 +195,12 @@ class ResponseComponent(Component):
             "max_neighbours": 4,            # neighbouring lines fitted jointly inside each band
             "fade": 0.5,                    # s, ramp next to protected samples
             "min_line_snr": 20.0,           # peak SNR below which a candidate is dropped (with a warning)
+            # reference_lines may also be "census" (or per ifo): the census_candidates strongest census lines of
+            # this segment in CENSUS_REGIONS (resonance census rule, unprotected 64 s segments only)
+            "census_candidates": 20,
+            # sanity check: a g with rms above this over its measured samples is unphysical (the detector gain
+            # wobbles by < 1 %): warn and set g = 0
+            "max_g_rms": 0.10,
         }
 
     def footprint(self, ifo: str) -> Footprint:
@@ -215,12 +223,24 @@ class ResponseComponent(Component):
     def template(self, state: ResponseState, segment: Segment) -> np.ndarray:
         return np.zeros(segment.n, dtype=np.float64)
 
-    def _select(self, P, T, Q, Ts, ifo):
+    def _census_lines(self, x, w, fs, P, T):
+        """The census_candidates strongest census lines in CENSUS_REGIONS: per census band (decreasing excess), the
+        frequency of the largest bin of ``P`` inside it."""
+        from overtone.models.resonance.census import census
+        c = census(x, w, fs, [r for r in CENSUS_REGIONS if r[1] < fs / 2])
+        out = []
+        for b in sorted(c.bands, key=lambda b: -b.excess)[:self.settings["census_candidates"]]:
+            lo, hi = int(np.ceil(b.lo * T)), int(np.floor(b.hi * T))
+            out.append((lo + int(np.argmax(P[lo:hi + 1]))) / T)
+        return out
+
+    def _select(self, P, T, Q, Ts, ifo, census_lines=()):
         """Refine every candidate in ``P``; drop the weak ones (peak SNR in ``Q``); keep the strongest isolated
         n_reference. Returns (refined frequencies, dropped nominal ``reference_lines``); weak ``candidate_lines``
         are skipped silently (the census lists many modes that are absent in a given hour)."""
         s = self.settings
-        refs = list(_per_ifo(s["reference_lines"], ifo) or ())
+        refs = _per_ifo(s["reference_lines"], ifo)
+        refs = list(census_lines) if refs == "census" else list(refs or ())
         cands = refs + list(_per_ifo(s["candidate_lines"], ifo) or ())
         hw = int(_per_ifo(s["halfwidth"], ifo, "halfwidth") * Ts)
         found, dropped = [], []
@@ -255,7 +275,14 @@ class ResponseComponent(Component):
         # data spreads every strong line over ~1/(hole length), which would pass for noise floor and neighbours
         i0, i1 = max(_runs(w == 1), key=lambda r: r[1] - r[0], default=(0, n))
         Q, Ts = np.abs(np.fft.rfft(x[i0:i1] * np.hanning(i1 - i0))) ** 2, (i1 - i0) / fs
-        refs, dropped = self._select(P, T, Q, Ts, ifo)
+        census_lines = ()
+        if _per_ifo(s["reference_lines"], ifo) == "census":
+            census_lines = self._census_lines(x, w, fs, P, T)
+            if not census_lines:
+                warnings.warn(f"response {ifo}: the census found no line in {CENSUS_REGIONS}")
+        refs, dropped = self._select(P, T, Q, Ts, ifo, census_lines)
+        if _per_ifo(s["reference_lines"], ifo) == "census":
+            dropped = []                                 # census candidates are skipped silently
 
         dt = 1 / (2 * half)
         t = np.arange(int(round(2 * half * T))) * dt
@@ -290,6 +317,12 @@ class ResponseComponent(Component):
         g0 = _inpaint(t, np.mean(M, axis=0), ok)
         g = _inpaint(t, _lowpass(g0, dt, lowpass), ok)
         i_m = None if t_m is None else int(np.clip(round(t_m / dt), 0, len(t) - 1))
+        g_rms = float(np.sqrt(np.mean(g[ok] ** 2)))
+        if not np.isfinite(g_rms) or g_rms > s["max_g_rms"]:
+            warnings.warn(f"response {ifo}: g has rms {g_rms:.3g} > max_g_rms={s['max_g_rms']} (unphysical; reference "
+                          f"lines {', '.join(f'{f:.2f}' for f in refs)} Hz); g set to 0")
+            return ResponseState(t, np.zeros(len(t)), np.zeros(len(t), bool), (), float("nan"),
+                                 0.0, float("nan"), lowpass)
         rms = _inpaint_rms(t, g, ok, i_m, ifo)
         g_m = float(np.interp(t_m, t, g)) if t_m is not None else float("nan")
         return ResponseState(t, g, ok, tuple(float(f) for f in refs), rms, g_m, rms, lowpass)
