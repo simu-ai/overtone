@@ -2,7 +2,7 @@
 name: mains
 stage: fit
 kind: noise
-version: 1.4
+version: 1.4.1
 ---
 
 # Mains model
@@ -114,6 +114,9 @@ quality), `kappa` (noise level / side-band noise)), `envelope_harmonics` (1, 2, 
 gain, its standard error)}}). `calibrate` tunes only the tracker prior. The template-only fits are stored in `state.params["extra"]`
 (`HarmonicFit`: n, basis, coefficients, p-value, CV gain, nuisance amplitude). Settings for a detector with no entry raise
 `KeyError`. The fitted state is a `MainsTrack` (phase, frequency, couplings, log-likelihood).
+
+**v1.4.1**: the envelope's stationary covariance falls back to the continuous Lyapunov equation when the discrete
+one is singular (a maximum-likelihood time scale ~1e18 s made GW190421_213856 crash); runs that worked are unchanged.
 
 **Presence gate (v1.4)**: `presence` {min_snr2 20, half 0.15 Hz} (None: always track, v1.3). Before tracking, the
 gate measures the 60 Hz line on the faded data (protected samples zeroed): excess = in-band power within 60 ± half

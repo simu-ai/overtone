@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.interpolate import CubicSpline
-from scipy.linalg import expm, solve_discrete_lyapunov
+from scipy.linalg import LinAlgError, expm, solve_continuous_lyapunov, solve_discrete_lyapunov
 from scipy.optimize import minimize
 
 from .tracker import F_NOM, coupling_function, harmonic_bands
@@ -61,7 +61,10 @@ def _ss(p: dict, dt: float, stationary: bool = True):
     Q = (Q + Q.T) / 2
     if not stationary:
         return A, Q, h, None
-    P0 = solve_discrete_lyapunov(A, Q)
+    try:
+        P0 = solve_discrete_lyapunov(A, Q)
+    except LinAlgError:                              # A ~ I (a time scale >> dt): the same covariance, continuous form
+        P0 = solve_continuous_lyapunov(F, -np.diag(qc))
     if not np.all(np.isfinite(P0)):
         raise FloatingPointError(f"envelope: no stationary covariance for {p}")
     return A, Q, h, (P0 + P0.T) / 2

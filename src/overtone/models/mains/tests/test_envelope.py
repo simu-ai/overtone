@@ -189,7 +189,7 @@ def test_fixed_hyperparameters_and_old_states():
     old = replace(st, params={k: v for k, v in st.params.items() if k not in ("envelope", "envelope_gate")})
     plain = MainsComponent({"envelope": None})
     assert np.array_equal(plain.template(old, seg), plain.template(replace(st, params={**st.params, "envelope": {}}), seg))
-    assert MainsComponent.version == "1.4"
+    assert MainsComponent.version == "1.4.1"
     # a detector without an entry gets no envelope
     assert MainsComponent({"envelope": {"H1": "auto"}})._ifo_settings("L1")["envelope"] is None
 
@@ -247,3 +247,11 @@ def test_refit_from_scratch_equals_driver_pass(modulated):
     """The fit does not depend on the pass history: fitting with a previous state gives the same state."""
     seg, st, _, _ = modulated
     assert _same_state(MainsComponent().fit(seg, previous=st), st)
+
+
+def test_stationary_covariance_with_a_huge_time_scale():
+    # v1.4.1: the ML can run a time scale off to ~1e18 s; the discrete Lyapunov system is then singular (GW190421 crash)
+    A, Q, h, P0 = E._ss({"ss": 1.0, "ts": 1e18, "so": 0.0}, 0.25)
+    np.testing.assert_allclose(P0, [[1.0]], rtol=1e-6)
+    _, _, _, P1 = E._ss({"ss": 1.0, "ts": 30.0, "so": 0.0}, 0.25)    # normal case unchanged (discrete solve)
+    np.testing.assert_allclose(P1, [[1.0]], rtol=1e-9)
