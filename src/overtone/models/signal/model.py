@@ -63,6 +63,28 @@ AUTO_Q = (1.0, 0.8, 0.6, 0.45, 0.3, 0.2)      # coarse mass ratios m2/m1
 AUTO_FINE = (0.03, 0.005, 0.05)               # fine stage: +-3 % in chirp mass in 0.5 % steps; q in 0.05 steps
 
 
+def inband_duration(mc_det: float, f_low: float = 15.0) -> float:
+    """Newtonian time to merger [s] from frequency ``f_low`` [Hz] for detector-frame chirp mass ``mc_det`` [Msun]:
+    tau = 5/256 (pi f)^(-8/3) (G Mc / c^3)^(-5/3)."""
+    tm = 4.925490947e-6 * mc_det                 # G Msun / c^3 [s] x Mc
+    return float(5.0 / 256.0 * (np.pi * f_low) ** (-8.0 / 3.0) * tm ** (-5.0 / 3.0))
+
+
+def protect_window(mc_det: float | None, f_low: float = 15.0, margin: float = 1.1, pad: float = 0.5,
+                   minimum: float = 4.0, after: float = 1.0) -> tuple[float, float]:
+    """The protected window (s around the merger) for a binary of detector-frame chirp mass ``mc_det``: from
+    ``margin`` x its in-band duration from ``f_low`` (15 Hz: the lowest frequency any noise model fits, the signal's
+    high-pass) plus ``pad`` s, at least ``minimum`` s, to ``after`` s past the merger (ringdown). ``mc_det`` None
+    (no catalogue value): the lightest chirp mass of the auto search, AUTO_MC[0] (a conservative ~52 s).
+    Decided before any fit, from the catalogue, so no noise fit depends on the window's data."""
+    mc = AUTO_MC[0] if mc_det is None else mc_det
+    return (-max(minimum, margin * inband_duration(mc, f_low) + pad), after)
+
+
+def chirp_mass(m1: float, m2: float) -> float:
+    return float((m1 * m2) ** 0.6 / (m1 + m2) ** 0.2)
+
+
 def _masses(mc: float, q: float) -> tuple[float, float]:
     """(m1, m2) from chirp mass and mass ratio q = m2/m1 <= 1."""
     m1 = mc * (1 + q) ** 0.2 / q ** 0.6
@@ -87,7 +109,7 @@ def _sliding_max(x: np.ndarray, half: int) -> np.ndarray:
 
 class SignalComponent(Component):
     name = "signal"
-    version = "1.1"
+    version = "1.2"
     kind = "signal"
 
     @classmethod
@@ -97,9 +119,10 @@ class SignalComponent(Component):
             "f_lower": 20.0,                            # Hz
             "window": (-32.0, 32.0),                    # s around event.gps
             "psd_span": 512.0,                          # s
-            # (start, stop, step) for m1 and m2, Msun (a GW150914 prior); or "auto": a two-stage search in detector-frame
-            # chirp mass and mass ratio (AUTO_MC, AUTO_Q), then a fine grid around the best (any stellar-mass binary)
-            "mass_grid": ((30, 46, 1.0), (24, 42, 1.0)),
+            # "auto" (default, v1.2): a two-stage search in detector-frame chirp mass and mass ratio (AUTO_MC,
+            # AUTO_Q), then a fine grid around the best (any stellar-mass binary); or (start, stop, step) for m1 and
+            # m2, Msun, e.g. ((30, 46, 1.0), (24, 42, 1.0)), the GW150914 prior of v1.1
+            "mass_grid": "auto",
             "max_delay": 0.010,                         # s, largest inter-detector arrival-time difference
         }
 

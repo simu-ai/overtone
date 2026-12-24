@@ -1,9 +1,19 @@
 """The smart-filters pipeline as one call per event, and a per-event summary of the finished run.
 
-The configuration is exactly the one ``Notebooks/smart_filters.ipynb`` uses for GW150914 (component order, the
-resonance census excluding the calibration footprint, 4 passes), except the signal's mass grid: ``"auto"`` (a
-chirp-mass / mass-ratio search over any stellar-mass binary) instead of the GW150914 prior. The summary metrics are
-the notebooks' own definitions (smart_filters.ipynb sections 3c, 4, 6, 7; smart_filters_gallery.ipynb section 2).
+Two configurations (``config``):
+
+- ``"generic"`` (default): no per-event or per-run tuning. Every line list comes from the data or a run catalogue,
+  every model is gated for presence: response reference lines from the violin census, mains tracked only where the
+  60 Hz line is strong enough (presence gate), calibration lines from the observing run's catalogue with a
+  presence gate, the resonance census over 15-2040 Hz with no fixed bands and its exclusions built from the mains,
+  calibration and comb states, the signal's auto mass search, and a protected window scaled with the catalogue
+  chirp mass (decided before any fit). Research: docs/research/2026-12-23-multi-event.md ("generic configuration").
+- ``"gw150914"``: the ``Notebooks/smart_filters.ipynb`` configuration (component order, the resonance census over
+  the violin regions excluding the calibration footprint, the O1 line lists), with the auto mass search; the mains
+  and calibration presence gates switched off (their v1.3 / v1.1 behaviour).
+
+The summary metrics are the notebooks' own definitions (smart_filters.ipynb sections 3c, 4, 6, 7;
+smart_filters_gallery.ipynb section 2).
 """
 from __future__ import annotations
 
@@ -26,30 +36,74 @@ PUBLISHED = {
 }
 
 
-def components(workers: int = 8, drop: tuple[str, ...] = ()):
-    """The six components with the GW150914 notebook's settings (signal: ``mass_grid="auto"``); ``drop``: names left
-    out (variant runs only)."""
+GENERIC_CENSUS = ((15.0, 2040.0),)
+
+
+def settings_for(config: str = "generic", workers: int = 8, drop: tuple[str, ...] = ()) -> dict:
+    """Per-component settings of a configuration (see the module docstring)."""
     from overtone.core import registry
-    calibration_footprint = {ifo: registry.get("calibration")().footprint(ifo).bands for ifo in ("H1", "L1")}
-    settings = {"resonance": {"census": True, "workers": workers, "exclude": calibration_footprint},
+    if config == "gw150914":
+        footprint = {ifo: registry.get("calibration")().footprint(ifo).bands for ifo in ("H1", "L1")}
+        return {"resonance": {"census": True, "workers": workers, "exclude": footprint},
+                "mains": {"presence": None}, "calibration": {"presence_alpha": None},
                 "signal": {"mass_grid": "auto"}}
+    if config != "generic":
+        raise ValueError(f"unknown configuration {config!r}")
+    from overtone.models.resonance.model import VIOLIN_REGIONS
+    return {"response": {"reference_lines": "census"},
+            "comb": {"combs": {}, "search": {}, "exclude": {ifo: VIOLIN_REGIONS for ifo in ("H1", "L1")}},
+            "calibration": {"frequencies": "auto"},
+            "resonance": {"census": True, "workers": workers, "bands": {}, "census_regions": GENERIC_CENSUS,
+                          "exclude_from": tuple(n for n in ("mains", "calibration", "comb") if n not in drop)},
+            "signal": {"mass_grid": "auto"}}
+
+
+def components(workers: int = 8, drop: tuple[str, ...] = (), config: str = "generic"):
+    """The six components in their configuration's settings; ``drop``: names left out (variant runs only)."""
+    from overtone.core import registry
+    settings = settings_for(config, workers, drop)
     return [registry.get(n)(settings.get(n)) for n in NAMES if n not in drop]
 
 
-def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True, drop: tuple[str, ...] = ()):
+def catalogue_chirp_mass(name: str) -> float | None:
+    """Detector-frame chirp mass from the catalogue (PUBLISHED), or None for an unknown event."""
+    from overtone.models.signal.model import chirp_mass
+    pub = PUBLISHED.get(name)
+    return None if pub is None else chirp_mass(pub["m1"], pub["m2"]) * (1 + pub["z"])
+
+
+def protect_for(name: str, config: str = "generic") -> tuple[float, float]:
+    """The protected window of ``name``: generic, scaled with the catalogue chirp mass (signal.protect_window);
+    gw150914, the fixed -4 ... +1 s."""
+    from overtone.models.signal.model import protect_window
+    if config == "gw150914":
+        return (-4.0, 1.0)
+    mc = catalogue_chirp_mass(name)
+    if mc is None:
+        warnings.warn(f"{name}: no catalogue chirp mass; protected window for the lightest auto-search binary")
+    return protect_window(mc)
+
+
+def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True, drop: tuple[str, ...] = (),
+        config: str = "generic"):
     """Load ``name`` (cropping NaN gaps), refine, and return (decomposition, info dict with timings and warnings)."""
     from overtone.core import refine
     from overtone.data import load_event
 
     t_start = time.perf_counter()
+    protect = protect_for(name, config)
     try:
-        event, cropped = load_event(name), False
+        event, cropped = load_event(name, protect=protect), False
     except ValueError as err:                       # NaNs inside the span: longest clean span around the merger
         if verbose:
             print(f"{name}: {err}; cropping")
-        event, cropped = load_event(name, crop_nans=True), True
+        event, cropped = load_event(name, protect=protect, crop_nans=True), True
     t_load = time.perf_counter() - t_start
-    comps = components(workers, drop)
+    comps = components(workers, drop, config)
+    for c in comps:                                 # the signal's data window covers the protected window
+        if c.name == "signal":
+            w0, w1 = c.settings["window"]
+            c.settings["window"] = (min(w0, protect[0] - 8.0), w1)
     fit_seconds = {c.name: [] for c in comps}
     for c in comps:
         def timed(ev, previous=None, context=None, _fit=c.fit_event, _name=c.name):
@@ -67,7 +121,7 @@ def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True, 
         t_fit = time.perf_counter() - t
     seg = event.segments["H1"]
     info = {"event": name, "gps": event.gps, "t0": seg.t0, "duration": seg.duration, "cropped": cropped,
-            "dropped": list(drop), "load_seconds": t_load, "fit_seconds": t_fit, "passes": len(dec.history), "converged": bool(dec.converged),
+            "dropped": list(drop), "config": config, "protect": list(protect), "load_seconds": t_load, "fit_seconds": t_fit, "passes": len(dec.history), "converged": bool(dec.converged),
             "component_seconds": {k: float(np.sum(v)) for k, v in fit_seconds.items()},
             "warnings": sorted({f"{w.category.__name__}: {w.message}" for w in caught
                                 if "swiglal" not in str(w.message)})}
@@ -197,10 +251,13 @@ def components_found(dec):
         params = getattr(ms, "params", {}) or {}
         env = params.get("envelope", {}) or {}
         d["mains"] = {"harmonics": [int(n) for n in getattr(ms, "harmonics", ())],
+                      "presence": params.get("presence"),
                       "extra_harmonics": sorted(int(h.n) for h in params.get("extra", [])),
                       "envelope": {str(n): sorted((v or {}).get("params", {}) or {}) for n, v in env.items()}}
         raw, res = seg.data, dec.residual(ifo)
         d["calibration"] = [{"f": round(l.frequency, 4), "amp": float(abs(l.amplitude)),
+                             "present": bool(getattr(l, "present", True)),
+                             "presence_z": float(getattr(l, "presence_z", float("nan"))),
                              "gated": bool(l.gate is not None and l.gate.passed),
                              "excess_raw": float(line_excess(raw, seg.fs, l.frequency)),
                              "excess_residual": float(line_excess(res, seg.fs, l.frequency))}

@@ -2,7 +2,7 @@
 name: signal
 stage: research
 kind: signal
-version: 1.1
+version: 1.2
 ---
 
 # Signal model
@@ -19,8 +19,19 @@ template) and a peak time, with `|t_i - t_ref| <= max_delay` (10 ms) against the
 
 ## Parameters
 Settings: `approximant` "IMRPhenomD", `f_lower` 20 Hz, `window` (-32, 32) s around the event GPS,
-`psd_span` 512 s, `mass_grid` ((30, 46, 1), (24, 42, 1)) Msun as (start, stop, step) with m2 <= m1,
-`max_delay` 0.010 s. State per detector: `SignalState` (m1, m2, complex `snr`, `t_peak` and `w_start` in s
+`psd_span` 512 s, `mass_grid` "auto" (v1.2 default; before: ((30, 46, 1), (24, 42, 1)) Msun, the GW150914 prior,
+still accepted as (start, stop, step) with m2 <= m1): coarse detector-frame chirp mass 4–150 Msun (factor 1.04)
+x q in {1, 0.8, 0.6, 0.45, 0.3, 0.2}, then ±3 % in 0.5 % steps x q >= 0.15 in 0.05 steps around the best,
+`max_delay` 0.010 s.
+
+**Protected window (v1.2, `protect_window(mc_det)`).** The window must cover the signal's in-band duration, and it
+must be decided before any noise fit, so that no noise fit depends on the window's data. `protect_window` gives
+(−max(4, 1.1 tau(15 Hz) + 0.5), +1) s, tau the Newtonian time to merger from 15 Hz (the lowest frequency any noise
+model fits, the signal's high-pass) for the detector-frame chirp mass. The pipeline (`overtone.pipeline.protect_for`)
+takes the chirp mass from the catalogue (GWTC-2.1 medians x (1 + z)); for an unknown event, the lightest chirp mass of
+the auto search (4 Msun: −52 s). GW150914, GW170104, GW170814, GW190521: −4 s (tau(15 Hz) 1.6, 2.1, 1.9, 0.2 s);
+GW151226 (Mc_det 9.8): −12.1 s (tau 10.6 s; it was −4 s, so its first ~6 s from 15 Hz were visible to the noise
+fits). The signal's data `window` is widened to start 8 s before the protected window when needed. State per detector: `SignalState` (m1, m2, complex `snr`, `t_peak` and `w_start` in s
 from the segment start, the aligned scaled `waveform`, and the `psd`).
 
 ## Fitting method
