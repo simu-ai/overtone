@@ -369,3 +369,9 @@ runs in `data/runs/<run>_{smart_filters.pkl,summary.json,residual_whitened.npz}`
 `Notebooks/multi_event.ipynb` (cross-event tables and per-event figures). Generic configuration:
 `overtone.pipeline.settings_for`, `models/comb/search.py`, the mains/calibration presence gates, `Component.occupied`,
 `tests/test_generic_burst.py`; runs `data/runs/<EVENT>-generic_*`.
+
+**Note (review, 2026-12-24).** `--config gw150914` on this branch is close to, but not bit-identical with, the
+pre-generic runs: the census no longer pads bands into other components' footprints (commit 165cd55; e.g. H1
+299.256–299.900 is clipped at 299.8) and the response g-rms bound (10 %) also applies. The "before" columns above come
+from the saved pre-generic runs. The GW151226 protect window (−12.12 s) clears the spin-aware chirp-time bound from
+15 Hz (12.08 s) by only ~0.04 s; a larger margin is advisable for lighter or high-spin events.
