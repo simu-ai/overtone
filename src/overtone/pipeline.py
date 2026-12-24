@@ -49,9 +49,13 @@ def settings_for(config: str = "generic", workers: int = 8, drop: tuple[str, ...
                 "signal": {"mass_grid": "auto"}}
     if config != "generic":
         raise ValueError(f"unknown configuration {config!r}")
+    from overtone.models.calibration.model import catalogue
     from overtone.models.resonance.model import VIOLIN_REGIONS
+    # comb teeth never fitted: the violin families, and +-10 mHz around every catalogue calibration line of any run
+    comb_exclude = {ifo: tuple(VIOLIN_REGIONS) + tuple((f - 0.01, f + 0.01) for f in catalogue(ifo, None))
+                    for ifo in ("H1", "L1")}
     return {"response": {"reference_lines": "census"},
-            "comb": {"combs": {}, "search": {}, "exclude": {ifo: VIOLIN_REGIONS for ifo in ("H1", "L1")}},
+            "comb": {"combs": {}, "search": {}, "exclude": comb_exclude},
             "calibration": {"frequencies": "auto"},
             "resonance": {"census": True, "workers": workers, "bands": {}, "census_regions": GENERIC_CENSUS,
                           "census_max_group": 1.0,

@@ -274,3 +274,14 @@ def test_census_drops_broad_humps_outside_forests():
     assert not any(70 < b.lo < 73 for b in c.bands) and any(b.lo < 90.3 < b.hi for b in c.bands)
     c2 = census(x, np.ones(n), FS, ((20.0, 120.0),), seg=16.0)              # default: split into bands
     assert any(70 < b.lo < 73 for b in c2.bands)
+
+
+def test_census_band_padding_stops_at_excluded_bands():
+    """A census band next to another model's line (excluded) is not padded into it: the two would trade the line."""
+    rng = np.random.default_rng(12)
+    n = int(FS * T)
+    t = np.arange(n) / FS
+    x = rng.standard_normal(n) * np.sqrt(FS / 2) + 30.0 * np.cos(2 * np.pi * 50.0 * t)
+    c = census(x, np.ones(n), FS, ((20.0, 120.0),), seg=16.0, exclude=((50.1, 50.3),))
+    b = next(b for b in c.bands if b.lo < 50.0 < b.hi)
+    assert b.hi <= 50.1 and b.lo < 49.95

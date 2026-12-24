@@ -15,7 +15,8 @@ Rule (all thresholds are settings; the significance threshold is derived, not tu
    Groups wider than ``max_group`` Hz whose centre lies outside ``forest_regions`` are broadband features (a hump
    of the floor, e.g. GW150914 H1 74-79 Hz, L1 15-16 Hz), not lines: dropped and reported in ``Census.broad``.
    Inside ``forest_regions`` (the violin families: dense forests of narrow modes) they are split as above.
-5. Bands: each group padded by ``margin`` Hz (less where a neighbouring group is closer: bands never overlap), kind
+5. Bands: each group padded by ``margin`` Hz (less where a neighbouring group is closer: bands never overlap; never
+   into an ``exclude`` band), kind
    ``kind``. The modes inside a band are found and accepted by the fit (``build_cluster``).
 6. Cost cap: bands are taken in decreasing excess until the estimated cost sum(fsd * T * (m + 1)^2), m the number of
    significant local maxima (capped at ``max_modes``), exceeds ``budget`` (in units of one single-mode 1 Hz-band fit,
@@ -134,6 +135,14 @@ def census(x, w, fs, regions, exclude=(), seg=64.0, floor_hz=4.0, alpha=1e-3, me
         left = margin if i == 0 else min(margin, 0.5 * (lo_all[i] - hi_all[i - 1]))
         right = margin if i == len(pieces) - 1 else min(margin, 0.5 * (lo_all[i + 1] - hi_all[i]))
         lo, hi = lo_all[i] - left, hi_all[i] + right
+        # the padding never reaches into an excluded band (another model's line: the band's template would share
+        # it, and the two would trade it between backfitting passes)
+        for a, b in exclude:
+            if a < hi and b > lo:
+                if a >= hi_all[i]:
+                    hi = min(hi, a)
+                elif b <= lo_all[i]:
+                    lo = max(lo, b)
         zz = z[g[0]:g[-1] + 1]
         pk = int(np.sum((zz[1:-1] > zz[:-2]) & (zz[1:-1] >= zz[2:]) & (zz[1:-1] > thr))) if len(zz) > 2 else 1
         m = min(max(pk, 1), max_modes)

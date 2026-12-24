@@ -136,7 +136,10 @@ plus the census regions when the census is on.
      is `census_alpha`. On GW150914, K = 115 and z > 1.61.
    - Groups: bins closer than 0.2 Hz form a group; groups of excess < 0.1 Hz-eq are dropped. A group wider than
      0.4 Hz is split, at its widest gap or, for a contiguous forest, at the lowest z between its lines.
-   - Bands: each group padded by 0.15 Hz (less where a neighbour is closer: bands never overlap).
+   - Bands: each group padded by 0.15 Hz (less where a neighbour is closer: bands never overlap; never into an
+     `exclude` band: in the first generic GW170104 run the H1 35.71 Hz band was padded to 35.93 Hz over the
+     35.90 Hz calibration line, and calibration and resonance traded that line between passes, 4–5 % template change
+     per pass).
    - Cost cap: bands in decreasing excess up to `census_budget` (cost ∝ fsd · T · (m + 1)², m the significant peaks).
    - Tested: no false alarm on white noise.
 3. **Envelopes.** Per band, the envelope is extracted. Samples within `guard` / fsd + 1 s of any faded sample, and of
