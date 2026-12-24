@@ -1,0 +1,63 @@
+---
+name: external_signal
+stage: research
+kind: signal
+version: 1.0
+---
+
+# External signal model (LVK posterior sample)
+
+## Source (physics)
+The same compact-binary signal as the `signal` model, but taken from the LVK collaboration's own parameter
+estimation instead of our search: the detector strain of one published posterior sample, with its precession,
+higher modes and calibration. It is subtracted as given; the noise models are unaffected because they never see the
+protected window.
+
+## Model
+The H1/L1 strain of one posterior sample of a PE data release, generated with the release's approximant and
+settings. GWTC-2.1 (Zenodo 6513631, label `C01:IMRPhenomXPHM`, bilby 1.0.4, lalsimulation 2.4.0): IMRPhenomXPHM
+with the legacy flags PrecVersion 223, HM release 122019, FinalSpinMod 3 (today's defaults are 3 % off for
+GW190521; these match within 0.1 %).
+- Spins from `SimInspiralTransformPrecessingNewInitialConditions` at the release's f_ref (20 Hz; GW190521 10 Hz),
+  `ChooseFDWaveform`, the detector projection F₊h₊ + F×h× shifted by exp(−2πif(t_geo + delay − t_start)).
+- The sample's calibration spline (cubic in log f over its 10 nodes, (1 + δA)(2 + iδφ)/(2 − iδφ)) is applied.
+- Generated from 15 Hz (sin² taper over 15–18 Hz) on a power-of-two chunk of ≥ 64 s holding the protected window,
+  then tapered over 0.25 s at the protected window's edges and **zero outside it** (< 0.1 % of the energy is lost
+  for the five events).
+- **One common amplitude refit**, A = Σᵢ Re⟨dᵢ,hᵢ⟩ / Σᵢ⟨hᵢ,hᵢ⟩ over the detectors, every pass, on the signal PSD
+  (`amplitude` "common"; None: A = 1). Why: the "max-L" sample maximises the distance- and time-marginalised
+  likelihood, so its distance is a conditional draw; on our data A = 1.04–1.09. Nothing else is fitted: no
+  per-detector amplitude, phase or time.
+
+## Parameters
+Settings: the signal model's (`f_lower` 20 Hz for the matched filter, `window`, `psd_span`, `max_delay`,
+`approximant` IMRPhenomD for the peak time and the leftover family) plus `event` (catalogue name; None: the event's
+name), `release` "GWTC-2.1", `sample` "maxL" (largest `log_likelihood`) or a row index, `calibrate` True,
+`amplitude` "common", `f_min` 15 Hz, `taper` (15, 18) Hz, `samples` (tests only: a structured array and metadata).
+
+State per detector: `ExternalSignalState`, a `SignalState` with the sample's detector-frame `m1`, `m2` and `chi` =
+χ_eff (the leftover check's template family is built about them), `snr` = ⟨h,d⟩/|h| at the sample's own time and
+phase (no maximisation), `t_peak` = the peak time of the aligned-spin IMRPhenomD (m1, m2, χ_eff) filter on the
+noise-free waveform, the scaled `waveform`, `psd`; plus `sample`, `amplitude`, `sigma` (|h| unscaled), `removed`
+(2A Re⟨d,h⟩ − A²|h|², the residual energy taken away), `lost`, and `provenance` (release, file, label, approximant,
+f_ref, sample, log-likelihood).
+
+## Data
+PE files are fetched once from the release's Zenodo record into `data/pe/` (gitignored) by
+`external_signal.pe` and read with h5py; the event → file id mapping is `overtone.data.PE_FILES`. The pipeline's
+generic configuration uses this model for every event with a PE file and falls back to the `signal` search
+otherwise (`overtone.pipeline.signal_choice`).
+
+## Fitting method
+`fit_event` only. The PSD is the signal model's (`_psd`, once per run, reused from `previous`). The waveform is
+generated once per run and detector (cached); each pass only refits the common amplitude.
+
+## Evidence
+`docs/research/2026-12-24-lvktemplate.md` (conventions checked: ι, the stored optimal SNRs up to bilby's Tukey
+factor, zero-lag peak on our data |Δt| ≤ 0.7 ms and phase ≤ 0.11 rad, legacy flags) and
+`docs/research/2026-12-23-multi-event.md` ("LVK template"). Tests: synthetic injection of a precessing sample
+(amplitude recovery, zero outside the protected window, peak time, sample choice).
+
+## References
+GWTC-2.1 PE data release, Zenodo 6513631; bilby 1.0.4 / bilby_pipe 1.0.2 waveform conventions; LALSimulation
+IMRPhenomXPHM (Pratten et al. 2021).

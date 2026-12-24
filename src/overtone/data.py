@@ -180,3 +180,14 @@ def pick_scattered(index, ifo, n=10):
     import numpy as np
     sub = index[index.ifo == ifo].reset_index(drop=True)
     return sub.iloc[np.unique(np.round(np.linspace(0, len(sub) - 1, n)).astype(int))]
+
+
+#: the event's file id in the LVK PE data releases (overtone.models.external_signal.pe; GWTC-2.1, Zenodo 6513631)
+PE_FILES = {
+    "GW150914": "GW150914_095045",
+    "GW151226": "GW151226_033853",
+    "GW170104": "GW170104_101158",
+    "GW170814": "GW170814_103043",
+    "GW190412": "GW190412_053044",
+    "GW190521": "GW190521_030229",
+}
