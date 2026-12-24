@@ -25,12 +25,13 @@ import numpy as np
 NAMES = ("response", "mains", "calibration", "comb", "resonance", "signal")
 BANDS = ((15, 60), (60, 300), (300, 1000), (1000, 2000))
 
-#: GWTC-2.1-confident medians from the GWOSC event API (source frame; detector frame = source x (1 + z))
+#: GWTC-2.1-confident medians from the GWOSC event API (source frame; detector frame = source x (1 + z)); dt_ms: the
+#: H1 - L1 arrival time from the discovery papers (docs/research/2026-12-24-delaysign.md)
 PUBLISHED = {
-    "GW150914": dict(m1=34.6, m2=30.0, z=0.10, snr=26.0, chi_eff=-0.04),
-    "GW151226": dict(m1=14.2, m2=7.5, z=0.10, snr=12.7, chi_eff=0.20),
-    "GW170104": dict(m1=28.7, m2=20.8, z=0.22, snr=13.8, chi_eff=-0.04),
-    "GW170814": dict(m1=30.9, m2=24.9, z=0.13, snr=17.7, chi_eff=0.08),
+    "GW150914": dict(m1=34.6, m2=30.0, z=0.10, snr=26.0, chi_eff=-0.04, dt_ms=6.9),
+    "GW151226": dict(m1=14.2, m2=7.5, z=0.10, snr=12.7, chi_eff=0.20, dt_ms=1.1),
+    "GW170104": dict(m1=28.7, m2=20.8, z=0.22, snr=13.8, chi_eff=-0.04, dt_ms=-3.0),
+    "GW170814": dict(m1=30.9, m2=24.9, z=0.13, snr=17.7, chi_eff=0.08, dt_ms=8.0),
     "GW190412": dict(m1=31.0, m2=8.0, z=0.15, snr=17.9, chi_eff=0.20),   # IAS-O3a entry (latest on GWOSC)
     "GW190521": dict(m1=98.4, m2=57.2, z=0.56, snr=14.3, chi_eff=-0.14),
 }
@@ -240,6 +241,101 @@ def merger_checks(dec, window=(-0.3, 0.1)):
     return out
 
 
+#: the leftover check's template family: chirp mass x factor of the fitted one, mass ratio, aligned spin (plus the
+#: fitted point). Wide in q and chi because they are degenerate with each other (a mismatched fit sits elsewhere).
+LEFTOVER_FAMILY = ((0.97, 1.0, 1.03), (1.0, 0.75, 0.55, 0.4, 0.25), (-0.2, 0.0, 0.2, 0.4, 0.6))
+
+
+def leftover(dec, half=256.0, window=0.005, family=LEFTOVER_FAMILY):
+    """Signal left in the residual at the merger: matched-filter each residual (+-``half`` s around the merger) with a
+    template family about the fitted point, and compare with the same statistic at off-source times.
+
+    Statistics, each maximised over the family and over a time window: per detector, max |z| within ``window`` +
+    max_delay of the time; network, max over t of |z_ref(t)|^2 + max_{|dt| <= max_delay} |z_other(t + dt)|^2 within
+    ``window`` (the signal model's joint statistic). On-source: the window about the fitted merger (mean of the
+    detectors' fitted peaks). Null: the same statistic in every non-overlapping window whose template support stays
+    clear of the protected window. p = (1 + #null >= observed) / (1 + n_null). The PSD is the residual's own
+    (the signal model's ``_psd`` on the residual: 512 s before the protected window)."""
+    from dataclasses import replace
+    from pycbc.filter import matched_filter
+    from overtone.models.signal.model import (SNR_EDGE, _condition, _masses, _series, chirp_mass, inband_duration)
+    from scipy.ndimage import maximum_filter1d
+    event = dec.event
+    comp = next(c for c in dec.components if c.name == "signal")
+    sig = dec.states["signal"]
+    ifos = list(event.segments)
+    ref = sig[ifos[0]]
+    m1, m2, chi = ref.m1, ref.m2, float(getattr(ref, "chi", 0.0))
+    mc, q = chirp_mass(m1, m2), m2 / m1
+    points = {(m1, m2, chi)}
+    for fm in family[0]:
+        for qq in family[1]:
+            for cc in family[2]:
+                points.add(_masses(mc * fm, qq) + (float(cc),))
+    data, psds = {}, {}
+    for ifo, seg in event.segments.items():
+        rseg = replace(seg, data=dec.residual(ifo))
+        data[ifo] = _condition(_series(rseg, event.gps - half, event.gps + half))
+        psds[ifo] = comp._psd(rseg, event.gps, data[ifo].delta_f, len(data[ifo]) // 2 + 1)
+    starts = {float(d.start_time) for d in data.values()}
+    lens = {len(d) for d in data.values()}
+    if len(starts) > 1 or len(lens) > 1:
+        raise ValueError("leftover: the detectors' residual spans differ")
+    dt = float(data[ifos[0]].delta_t)
+    hd = int(np.floor(comp.settings["max_delay"] / dt + 1e-9))
+    nw = int(round(2 * window / dt))                    # samples per window
+    t_on = float(np.mean([event.segments[i].t0 + sig[i].t_peak for i in ifos]))
+    zmax = {ifo: None for ifo in ifos}
+    netmax = None
+    used, longest = 0, 0.0
+    t_first = None
+    for m_1, m_2, c in sorted(points):
+        try:
+            snrs = comp._snr(m_1, m_2, data, psds, c)
+        except (RuntimeError, ValueError):
+            continue
+        used += 1
+        longest = max(longest, inband_duration(chirp_mass(m_1, m_2), comp.settings["f_lower"]))
+        a = {i: np.abs(z.numpy()) for i, (z, _) in snrs.items()}
+        t0 = float(snrs[ifos[0]][0].start_time)
+        if t_first is None:                             # window grid: one window centred on t_on
+            t_first = t0
+            k0 = int(round((t_on - t0) / dt)) - nw // 2
+            k0 = k0 % nw
+            nb = (len(a[ifos[0]]) - k0) // nw
+        net = a[ifos[0]] ** 2
+        for i in ifos[1:]:
+            net = net + maximum_filter1d(a[i] ** 2, 2 * hd + 1, mode="constant", cval=0.0)
+        b = net[k0:k0 + nb * nw].reshape(nb, nw).max(axis=1)
+        netmax = b if netmax is None else np.maximum(netmax, b)
+        for i in ifos:
+            wide = maximum_filter1d(a[i], 2 * hd + 1, mode="constant", cval=0.0)
+            b = wide[k0:k0 + nb * nw].reshape(nb, nw).max(axis=1)
+            zmax[i] = b if zmax[i] is None else np.maximum(zmax[i], b)
+    if not used:
+        raise ValueError("leftover: no template of the family could be generated")
+    centres = t_first + (k0 + nw * (np.arange(nb) + 0.5)) * dt
+    on = int(np.argmin(np.abs(centres - t_on)))
+    prot = [m for seg in event.segments.values() for m in seg.masks if m.purpose == "protected"]
+    p0 = min(m.start for m in prot) if prot else event.gps - 4
+    p1 = max(m.end for m in prot) if prot else event.gps + 1
+    # a window at T uses data [T - template duration, T + 1 s]; keep the protected window and the wrapped
+    # filter start (one template duration after the first valid sample) out of it
+    clear = ((centres + window + 1.0 < p0) | (centres - window - longest - 1.0 > p1)) & \
+            (centres - window - longest - 1.0 > t_first)
+    null = np.flatnonzero(clear)
+    out = {"leftover_family": used, "leftover_null_n": int(len(null)),
+           "leftover_rho2": float(netmax[on]),
+           "leftover_p": float((1 + np.sum(netmax[null] >= netmax[on])) / (1 + len(null))),
+           "leftover_rho2_null_q99": float(np.quantile(netmax[null], 0.99)),
+           "leftover_rho2_null_median": float(np.median(netmax[null]))}
+    for i in ifos:
+        out[f"leftover_z_{i}"] = float(zmax[i][on])
+        out[f"leftover_p_{i}"] = float((1 + np.sum(zmax[i][null] >= zmax[i][on])) / (1 + len(null)))
+        out[f"leftover_z_null_q99_{i}"] = float(np.quantile(zmax[i][null], 0.99))
+    return out
+
+
 def components_found(dec):
     """What each component found, per ifo (compact, JSON-able)."""
     from overtone.diagnostics import response_summary
@@ -302,12 +398,14 @@ def summarise(dec, info=None):
         out[f"snr_{ifo}"] = float(abs(s.snr))
         out[f"t_peak_{ifo}"] = float(event.segments[ifo].t0 + s.t_peak)
     out["m1_det"], out["m2_det"] = float(sig["H1"].m1), float(sig["H1"].m2)
+    out["chi"] = float(getattr(sig["H1"], "chi", 0.0))
     out["network_snr"] = float(np.hypot(abs(sig["H1"].snr), abs(sig["L1"].snr)))
     out["dt_ms"] = float(1e3 * (sig["H1"].t_peak + event.segments["H1"].t0 - sig["L1"].t_peak - event.segments["L1"].t0))
     pub = PUBLISHED.get(event.name)
     if pub:
         out["published"] = {**pub, "m1_det": pub["m1"] * (1 + pub["z"]), "m2_det": pub["m2"] * (1 + pub["z"])}
     out.update(merger_checks(dec))
+    out.update(leftover(dec))
     # lines and Gaussianity
     rep = report(dec)
     out["report"] = rep.replace({np.nan: None}).to_dict(orient="records")
