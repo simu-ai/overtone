@@ -31,7 +31,20 @@ class Release:
 #: lalsimulation 2.4.0: PrecVersion 223, HM release 122019, FinalSpinMod 3)
 GWTC2P1 = Release(name="GWTC-2.1", zenodo="6513631", pattern="IGWN-GWTC2p1-v2-{id}_PEDataRelease_mixed_cosmo.h5",
                   label="C01:IMRPhenomXPHM", waveform={"prec": 223, "hm": 122019, "fsm": 3})
-RELEASES = {GWTC2P1.name: GWTC2P1}
+#: GWTC-3 (Zenodo 8177023, v2 files), O3b: the same generator (bilby 1.0.4, analysis label C01:IMRPhenomXPHM) and
+#: the lalsimulation defaults of the time, so the same legacy waveform settings
+GWTC3 = Release(name="GWTC-3", zenodo="8177023", pattern="IGWN-GWTC3p0-v2-{id}_PEDataRelease_mixed_cosmo.h5",
+                label="C01:IMRPhenomXPHM", waveform={"prec": 223, "hm": 122019, "fsm": 3})
+RELEASES = {GWTC2P1.name: GWTC2P1, GWTC3.name: GWTC3}
+
+#: first GPS second of O3b: later events are in GWTC-3, earlier ones (O1, O2, O3a) in GWTC-2.1
+O3B_START = 1256655618
+
+
+def release_for(event: str) -> Release:
+    """The PE release holding ``event``: GWTC-3 for O3b events, else GWTC-2.1 (by the registry's GPS time)."""
+    from overtone.data import EVENTS
+    return GWTC3 if EVENTS[event] >= O3B_START else GWTC2P1
 
 
 def pe_dir() -> Path:

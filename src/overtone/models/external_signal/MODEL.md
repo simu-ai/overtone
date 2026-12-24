@@ -2,7 +2,7 @@
 name: external_signal
 stage: research
 kind: signal
-version: 1.0
+version: 1.1
 ---
 
 # External signal model (LVK posterior sample)
@@ -32,7 +32,7 @@ GW190521; these match within 0.1 %).
 ## Parameters
 Settings: the signal model's (`f_lower` 20 Hz for the matched filter, `window`, `psd_span`, `max_delay`,
 `approximant` IMRPhenomD for the peak time and the leftover family) plus `event` (catalogue name; None: the event's
-name), `release` "GWTC-2.1", `sample` "maxL" (largest `log_likelihood`) or a row index, `calibrate` True,
+name), `release` "auto" (GWTC-3 for O3b events, GPS ≥ 1256655618, else GWTC-2.1; v1.1) or a release name, `sample` "maxL" (largest `log_likelihood`) or a row index, `calibrate` True,
 `amplitude` "common", `f_min` 15 Hz, `taper` (15, 18) Hz, `samples` (tests only: a structured array and metadata).
 
 State per detector: `ExternalSignalState`, a `SignalState` with the sample's detector-frame `m1`, `m2` and `chi` =
@@ -61,5 +61,6 @@ factor, zero-lag peak on our data |Δt| ≤ 0.7 ms and phase ≤ 0.11 rad, legac
 (amplitude recovery, zero outside the protected window, peak time, sample choice).
 
 ## References
-GWTC-2.1 PE data release, Zenodo 6513631; bilby 1.0.4 / bilby_pipe 1.0.2 waveform conventions; LALSimulation
+GWTC-2.1 PE data release, Zenodo 6513631; GWTC-3 PE data release, Zenodo 8177023 (v2 files; same bilby 1.0.4
+generator, label C01:IMRPhenomXPHM, legacy flags assumed for its lalsimulation of the time); bilby 1.0.4 / bilby_pipe 1.0.2 waveform conventions; LALSimulation
 IMRPhenomXPHM (Pratten et al. 2021).

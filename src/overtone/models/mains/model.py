@@ -44,7 +44,7 @@ class HarmonicFit:
 
 class MainsComponent(Component):
     name = "mains"
-    version = "1.4"
+    version = "1.4.1"
     kind = "noise"
 
     @classmethod

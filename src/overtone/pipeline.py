@@ -38,8 +38,42 @@ PUBLISHED = {
     "GW151226": dict(m1=14.2, m2=7.5, z=0.10, snr=12.7, chi_eff=0.20, dt_ms=1.1),
     "GW170104": dict(m1=28.7, m2=20.8, z=0.22, snr=13.8, chi_eff=-0.04, dt_ms=-3.0),
     "GW170814": dict(m1=30.9, m2=24.9, z=0.13, snr=17.7, chi_eff=0.08, dt_ms=8.0),
-    "GW190412": dict(m1=31.0, m2=8.0, z=0.15, snr=17.9, chi_eff=0.20),   # IAS-O3a entry (latest on GWOSC)
+    "GW190412": dict(m1=27.7, m2=9.0, z=0.15, snr=19.8, chi_eff=0.21),
     "GW190521": dict(m1=98.4, m2=57.2, z=0.56, snr=14.3, chi_eff=-0.14),
+    # batch 2026-12-25 (GWTC-2.1-confident / GWTC-3-confident medians, GWOSC event API)
+    "GW151012": dict(m1=24.8, m2=13.6, z=0.2, snr=9.3, chi_eff=0.12),
+    "GW170729": dict(m1=54.7, m2=30.2, z=0.44, snr=10.7, chi_eff=0.29),
+    "GW170809": dict(m1=34.1, m2=24.2, z=0.21, snr=12.8, chi_eff=0.07),
+    "GW170818": dict(m1=34.8, m2=27.6, z=0.21, snr=12.0, chi_eff=-0.06),
+    "GW170823": dict(m1=38.3, m2=29.0, z=0.36, snr=12.2, chi_eff=0.05),
+    "GW190408_181802": dict(m1=24.8, m2=18.5, z=0.29, snr=14.6, chi_eff=-0.03),
+    "GW190421_213856": dict(m1=42.0, m2=32.0, z=0.45, snr=10.7, chi_eff=-0.1),
+    "GW190512_180714": dict(m1=23.2, m2=12.5, z=0.28, snr=12.7, chi_eff=0.02),
+    "GW190517_055101": dict(m1=39.2, m2=24.0, z=0.33, snr=10.8, chi_eff=0.49),
+    "GW190519_153544": dict(m1=65.1, m2=40.8, z=0.45, snr=15.9, chi_eff=0.33),
+    "GW190521_074359": dict(m1=43.4, m2=33.4, z=0.21, snr=25.9, chi_eff=0.1),
+    "GW190602_175927": dict(m1=71.8, m2=44.8, z=0.49, snr=13.2, chi_eff=0.12),
+    "GW190706_222641": dict(m1=74.0, m2=39.4, z=0.6, snr=13.4, chi_eff=0.28),
+    "GW190707_093326": dict(m1=12.1, m2=7.9, z=0.17, snr=13.1, chi_eff=-0.04),
+    "GW190720_000836": dict(m1=14.2, m2=7.5, z=0.16, snr=10.9, chi_eff=0.19),
+    "GW190727_060333": dict(m1=38.9, m2=30.2, z=0.52, snr=11.7, chi_eff=0.09),
+    "GW190728_064510": dict(m1=12.5, m2=8.0, z=0.18, snr=13.1, chi_eff=0.13),
+    "GW190828_063405": dict(m1=31.9, m2=25.8, z=0.38, snr=16.5, chi_eff=0.15),
+    "GW190828_065509": dict(m1=23.7, m2=10.4, z=0.29, snr=10.2, chi_eff=0.05),
+    "GW190915_235702": dict(m1=32.6, m2=24.5, z=0.32, snr=13.1, chi_eff=-0.03),
+    "GW191129_134029": dict(m1=10.7, m2=6.7, z=0.16, snr=13.1, chi_eff=0.06),
+    "GW191204_171526": dict(m1=11.7, m2=8.4, z=0.13, snr=17.4, chi_eff=0.16),
+    "GW191215_223052": dict(m1=24.9, m2=18.1, z=0.35, snr=11.2, chi_eff=-0.04),
+    "GW191222_033537": dict(m1=45.1, m2=34.7, z=0.51, snr=12.5, chi_eff=-0.04),
+    "GW191230_180458": dict(m1=49.4, m2=37.0, z=0.69, snr=10.4, chi_eff=-0.05),
+    "GW200128_022011": dict(m1=42.2, m2=32.6, z=0.56, snr=10.6, chi_eff=0.12),
+    "GW200202_154313": dict(m1=10.1, m2=7.3, z=0.09, snr=10.8, chi_eff=0.04),
+    "GW200208_130117": dict(m1=37.7, m2=27.4, z=0.4, snr=10.8, chi_eff=-0.07),
+    "GW200219_094415": dict(m1=37.5, m2=27.9, z=0.57, snr=10.7, chi_eff=-0.08),
+    "GW200224_222234": dict(m1=40.0, m2=32.7, z=0.32, snr=20.0, chi_eff=0.1),
+    "GW200225_060421": dict(m1=19.3, m2=14.0, z=0.22, snr=12.5, chi_eff=-0.12),
+    "GW200311_115853": dict(m1=34.2, m2=27.7, z=0.23, snr=17.8, chi_eff=-0.02),
+    "GW200316_215756": dict(m1=13.1, m2=7.8, z=0.22, snr=10.3, chi_eff=0.13),
 }
 
 
@@ -785,3 +819,46 @@ def save_whitened(dec, path, wr=None):
         arrays[f"{ifo}_clean"] = wr[f"{ifo}_clean"][k]
         arrays[f"{ifo}_asd_f"], arrays[f"{ifo}_asd"] = wr[f"{ifo}_asd_f"], wr[f"{ifo}_asd"]
     np.savez_compressed(path, **arrays)
+
+
+# ---------------------------------------------------------------- compact full-span residual (cross-event analyses)
+
+def save_residual(dec, path):
+    """Save what a residual analysis needs, without the run pickle: per ifo, over the whole analysed span, the residual
+    and the known-noise-removed strain (data - known noise) as float32, the signal template as float32 over its
+    non-zero support only (``{ifo}_template_start``: its first sample), the fit mask (bit-packed) and the residual's
+    own PSD (:func:`residual_psd`, float64); plus t0, fs, gps, event. :func:`load_residual` restores full arrays."""
+    event = dec.event
+    arrays = {"event": event.name, "gps": float(event.gps)}
+    for ifo, seg in event.segments.items():
+        sig = dec.signal(ifo)
+        nz = np.flatnonzero(sig)
+        i0, i1 = (int(nz[0]), int(nz[-1]) + 1) if len(nz) else (0, 0)
+        f, P = residual_psd(dec, ifo)
+        arrays.update({f"{ifo}_t0": float(seg.t0), f"{ifo}_fs": float(seg.fs), f"{ifo}_n": int(seg.n),
+                       f"{ifo}_residual": dec.residual(ifo).astype(np.float32),
+                       f"{ifo}_clean": (seg.data - dec.known_noise(ifo)).astype(np.float32),
+                       f"{ifo}_template": sig[i0:i1].astype(np.float32), f"{ifo}_template_start": i0,
+                       f"{ifo}_fit_mask": np.packbits(seg.fit_mask()),
+                       f"{ifo}_psd_f": f, f"{ifo}_psd": P})
+    np.savez_compressed(path, **arrays)
+
+
+def load_residual(path) -> dict:
+    """Read a :func:`save_residual` file: {"event", "gps", "ifos", and per ifo a dict with t0, fs, residual, clean,
+    template (full length), fit_mask (bool), psd_f, psd}. Arrays stay float32 (the strain is ~1e-21, well inside
+    float32's range; relative precision 6e-8)."""
+    with np.load(path, allow_pickle=False) as z:
+        d = {k: z[k] for k in z.files}
+    ifos = sorted({k.split("_", 1)[0] for k in d if k.endswith("_residual")})
+    out = {"event": str(d["event"]), "gps": float(d["gps"]), "ifos": ifos}
+    for ifo in ifos:
+        n = int(d[f"{ifo}_n"])
+        tpl = np.zeros(n, dtype=np.float32)
+        i0 = int(d[f"{ifo}_template_start"])
+        tpl[i0:i0 + len(d[f"{ifo}_template"])] = d[f"{ifo}_template"]
+        out[ifo] = {"t0": float(d[f"{ifo}_t0"]), "fs": float(d[f"{ifo}_fs"]), "residual": d[f"{ifo}_residual"],
+                    "clean": d[f"{ifo}_clean"], "template": tpl,
+                    "fit_mask": np.unpackbits(d[f"{ifo}_fit_mask"], count=n).astype(bool),
+                    "psd_f": d[f"{ifo}_psd_f"], "psd": d[f"{ifo}_psd"]}
+    return out
