@@ -44,6 +44,12 @@ class Component(abc.ABC):
     def footprint(self, ifo: str) -> Footprint:
         raise NotImplementedError(f"{self.name} does not declare a footprint")
 
+    def occupied(self, state, ifo: str) -> tuple[tuple[float, float], ...]:
+        """Frequency bands (Hz) where the fitted ``state``'s template lives: what another component's line search
+        (e.g. the resonance census) must leave alone. Default: the footprint (the maximum set); models whose
+        template depends on the data override it with the bands the fit actually uses."""
+        return tuple(self.footprint(ifo).bands)
+
     @abc.abstractmethod
     def fit(self, segment: Segment, previous=None, context=None) -> Any:
         """Fit this component to ``segment``; ``previous`` is its state from the last pass (or None).

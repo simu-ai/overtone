@@ -85,7 +85,7 @@ def test_registry_finds_calibration():
 
 
 def test_version_and_requires():
-    assert CalibrationComponent.version == "1.1"
+    assert CalibrationComponent.version == "1.2"
     assert CalibrationComponent().requires == ("response",)
     assert CalibrationComponent({"gain_aware": False}).requires == ()
     assert "gain_aware=False" in CalibrationComponent.requires_help

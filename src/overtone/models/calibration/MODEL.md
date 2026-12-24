@@ -2,7 +2,7 @@
 name: calibration
 stage: research
 kind: noise
-version: 1.1
+version: 1.2
 ---
 
 # Calibration model
@@ -37,7 +37,20 @@ fast g shrinks c through errors-in-variables. `c = 0` unless the line passes the
 
 ## Parameters
 Settings:
-- `frequencies` (per detector);
+- `frequencies` (per detector), or "auto" (v1.2): the catalogue of the observing run containing the segment start
+  (`CATALOGUE`, `run_of`): O1 and O2 the lines above (the O2 GWOSC strain has residues of exactly these lines:
+  GW170104 / GW170814 H1 census z 3–73 at 35.9, 36.7, 37.3, 331.9 Hz; most of each line was removed in the release);
+  O3 the O3 set as remembered (H1 15.6, 16.4, 17.1, 17.6, 410.3, 1083.7; L1 15.1, 15.7, 16.3, 17.1, 17.6, 434.9,
+  1083.1 Hz), not verified against a document; outside O1–O3 the union of all catalogues. Every candidate is gated,
+  so a wrong or absent catalogue entry costs nothing;
+- `presence_alpha` (1e-3; v1.2): the presence gate. Per candidate, z = the largest bin of P / floor within
+  f0 ± (`search_halfwidth` + 2 bins) of the resonance census's spectrum (64 s Blackman–Harris Welch over fully
+  usable segments of the faded data, 4 Hz running-median floor corrected for the Gamma(K_eff) median bias; shorter
+  segments on segments < 256 s). The line is fitted only if z exceeds the Gamma(K_eff) level of false-alarm
+  probability presence_alpha over all candidates' searched bins (Bonferroni; z > ~2 on an hour). A line that fails
+  keeps `present=False`, amplitude 0, and is not fitted (no sinusoid fitted to noise). None: fit every line (v1.1);
+- `occupied_halfwidth` (0.1 Hz): `occupied(state)` = ± this around each present line, the band the resonance census
+  leaves to this component;
 - `search_halfwidth` (0.02 Hz);
 - `band_halfwidth` (1.0 Hz);
 - `gain_aware` (True).
@@ -78,7 +91,9 @@ With a response state in `context` (gain-aware):
 **Assumption:** calibration lines are driven at steady amplitude, so the gate's envelope order 2 is enough.
 Envelope drift beyond order 2 costs the gate power: such a line would fail the gate and stay unmodulated.
 
-Signal safety: the zero-fill happens before any filtering, and g comes from the response component, which uses
+Signal safety: the presence gate reads the zero-filled, faded data through Welch segments with no faded sample
+(tested: a x1000 burst on a line inside the window leaves z and the decision bit-identical, `tests/test_presence.py`).
+The zero-fill happens before any filtering, and g comes from the response component, which uses
 no protected samples. So a hard-edged burst inside the protected window leaves every template bit-identical,
 with and without the gain (tested).
 

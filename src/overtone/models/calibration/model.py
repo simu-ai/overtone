@@ -26,6 +26,9 @@ class CalibrationLine:
     amplitude: complex
     coupling: complex = 0j                  # c in A (1 + c g(t)); 0 unless the gate passed
     gate: GateResult | None = None          # None when fitted without a response state
+    present: bool = True                    # passed the presence gate (absent lines: amplitude 0, not fitted)
+    presence_z: float = float("nan")        # the gate's statistic (nan: gate off)
+    threshold: float | None = None          # the gate's threshold
 
 
 @dataclass
@@ -49,9 +52,62 @@ def _gain_at(gain_t, gain_g, t):
     return CubicSpline(gain_t, gain_g)(np.clip(t, gain_t[0], gain_t[-1]))
 
 
+# Observing runs (GPS start, end) and their calibration-line catalogues per detector (Hz). O1 and O2: the photon
+# calibrator and actuator lines, the same frequencies in both runs (checked on GW170104 and GW170814: residues of the
+# O1 lines are present at exactly these frequencies in the O2 GWOSC strain, most lines were removed from it). O3: the
+# O3 line set as remembered (Pcal 17.1, 410.3 / 434.9, 1083.7 / 1083.1 Hz; actuator lines 15-18 Hz): not verified, the
+# presence gate decides (the O3 GWOSC strain has the lines removed: none passes on GW190521).
+RUNS = {"O1": (1126051217, 1137254417), "O2": (1164556817, 1187733618), "O3": (1238166018, 1269363618)}
+CATALOGUE = {
+    "O1": {"H1": (35.9, 36.7, 37.3, 331.9, 1083.7), "L1": (33.7, 34.7, 35.3, 331.3, 1083.1)},
+    "O2": {"H1": (35.9, 36.7, 37.3, 331.9, 1083.7), "L1": (33.7, 34.7, 35.3, 331.3, 1083.1)},
+    "O3": {"H1": (15.6, 16.4, 17.1, 17.6, 410.3, 1083.7), "L1": (15.1, 15.7, 16.3, 17.1, 17.6, 434.9, 1083.1)},
+}
+
+
+def run_of(gps: float) -> str | None:
+    """Observing run containing ``gps`` (None outside O1-O3)."""
+    return next((r for r, (a, b) in RUNS.items() if a <= gps <= b), None)
+
+
+def catalogue(ifo: str, gps: float | None) -> tuple[float, ...]:
+    """Candidate calibration lines for ``ifo`` at ``gps``: the run's catalogue, or the union of all runs' catalogues
+    if the run is unknown (each candidate is gated for presence, so absent lines cost nothing)."""
+    run = None if gps is None else run_of(gps)
+    if run is not None:
+        return tuple(CATALOGUE[run].get(ifo, ()))
+    return tuple(sorted({f for c in CATALOGUE.values() for f in c.get(ifo, ())}))
+
+
+def presence_z(x, w, fs, freqs, half, seconds=64.0, floor_hz=4.0):
+    """Presence statistic of narrow lines: the largest z = P / floor within f +- (half + 2 bins) of each f in a
+    Blackman-Harris Welch spectrum of ``seconds`` segments that are fully usable (``w`` >= 1), floor = 4 Hz running
+    median / Gamma median bias (the resonance census's spectrum). Returns (z per line, K_eff, bins searched/line)."""
+    from scipy.stats import gamma as gamma_dist
+    from overtone.models.resonance.census import ENBW_OVERLAP, _bh_welch
+    f, P, K = _bh_welch(x, w, fs, seconds)
+    df = f[1] - f[0]
+    keff = K / ENBW_OVERLAP
+    lo_all, hi_all = min(freqs) - floor_hz, max(freqs) + floor_hz
+    k = (f >= lo_all) & (f <= hi_all)
+    zs, nb = [], 0
+    from scipy.ndimage import median_filter
+    floor = np.full(len(f), np.nan)
+    floor[k] = median_filter(P[k], size=int(floor_hz / df) | 1, mode="nearest") / (gamma_dist.median(keff) / keff)
+    for f0 in freqs:
+        j = np.abs(f - f0) <= half + 2 * df
+        nb = max(nb, int(j.sum()))
+        if not j.any():                        # above Nyquist
+            zs.append(float("nan"))
+            continue
+        with np.errstate(divide="ignore", invalid="ignore"):
+            zs.append(float(np.max(np.where(floor[j] > 0, P[j] / floor[j], np.where(P[j] > 0, np.inf, 0.0)))))
+    return np.array(zs), keff, nb
+
+
 class CalibrationComponent(Component):
     name = "calibration"
-    version = "1.1"
+    version = "1.2"
     kind = "noise"
     requires_help = ("Put a ResponseComponent() before calibration in the component list, or use "
                      "CalibrationComponent({'gain_aware': False}) (gain_aware=False: no gain modulation).")
@@ -59,12 +115,19 @@ class CalibrationComponent(Component):
     @classmethod
     def default_settings(cls) -> dict:
         return {
+            # per detector, or "auto": the catalogue of the observing run containing the segment (CATALOGUE; all
+            # runs' lines if the run is unknown)
             "frequencies": {
                 "H1": (35.9, 36.7, 37.3, 331.9, 1083.7),
                 "L1": (33.7, 34.7, 35.3, 331.3, 1083.1),
             },
             "search_halfwidth": 0.02,   # Hz
             "band_halfwidth": 1.0,      # Hz
+            # presence gate (v1.2): a line is fitted only if its census-spectrum z (presence_z) exceeds the
+            # Gamma(K_eff) level of false-alarm probability presence_alpha over all candidates' searched bins;
+            # None: fit every line (v1.1)
+            "presence_alpha": 1e-3,
+            "occupied_halfwidth": 0.1,  # Hz around a fitted line, left alone by other components' line searches
             "gain_aware": True,         # use the response component's g(t) (it must come earlier in the run)
         }
 
@@ -72,15 +135,24 @@ class CalibrationComponent(Component):
     def requires(self) -> tuple[str, ...]:
         return ("response",) if self.settings["gain_aware"] else ()
 
-    def _frequencies(self, ifo: str) -> tuple[float, ...]:
+    def _frequencies(self, ifo: str, gps: float | None = None) -> tuple[float, ...]:
         freqs = self.settings["frequencies"]
+        if freqs == "auto":
+            return catalogue(ifo, gps)
         if ifo not in freqs:
             raise KeyError(f"calibration: no 'frequencies' setting for detector {ifo!r}")
         return tuple(freqs[ifo])
 
     def footprint(self, ifo: str) -> Footprint:
+        """+-band_halfwidth around every candidate line (with frequencies "auto": every run's catalogue)."""
         h = self.settings["band_halfwidth"]
         return Footprint(bands=tuple((f - h, f + h) for f in self._frequencies(ifo)))
+
+    def occupied(self, state: CalibrationState, ifo: str) -> tuple[tuple[float, float], ...]:
+        """+-occupied_halfwidth around each fitted (present) line."""
+        h = self.settings["occupied_halfwidth"]
+        return tuple((ln.frequency - h, ln.frequency + h) for ln in state.lines
+                     if getattr(ln, "present", True))
 
     def fit(self, segment: Segment, previous=None, context=None) -> CalibrationState:
         """Fit each line from scratch (``previous`` is ignored), using only unprotected samples. With the response
@@ -109,7 +181,22 @@ class CalibrationComponent(Component):
             gate_ok = okd & meas & (td >= edge) & (td <= segment.duration - edge) & (dist >= GATE_GUARD / w)
 
         lines = []
-        for f0 in self._frequencies(segment.ifo):
+        freqs = self._frequencies(segment.ifo, segment.t0)
+        present = np.ones(len(freqs), bool)
+        zs = np.full(len(freqs), np.nan)
+        thr = None
+        if self.settings.get("presence_alpha") and len(freqs):
+            from scipy.stats import gamma as gamma_dist
+            from overtone.dsp import fade_gaps
+            xg, wg = fade_gaps(data, ok, segment.fs, 0.5)
+            # 64 s segments (the census's), shorter on short segments (>= 4 segments)
+            zs, keff, nb = presence_z(xg, wg, segment.fs, freqs, h, seconds=min(64.0, segment.duration / 4))
+            thr = float(gamma_dist.isf(self.settings["presence_alpha"] / (len(freqs) * nb), keff) / keff)
+            present = zs > thr                     # nan (above Nyquist) is absent
+        for f0, here, z0 in zip(freqs, present, zs):
+            if not here:
+                lines.append(CalibrationLine(float(f0), 0j, present=False, presence_z=float(z0), threshold=thr))
+                continue
             # The band is centred on the nominal f0 and the mask is cos^2 peaking at its centre, so the gain is
             # ~1 within +-0.02 Hz of f0: the amplitude fitted here refers to the raw data.
             z = baseband(data, segment.fs, f0, 2 * w)          # analytic signal of f0 +- w, shifted down by f0
@@ -130,7 +217,7 @@ class CalibrationComponent(Component):
             # baseband tapers the segment ends (Tukey 0.1, i.e. 5% each side), which would bias the
             # amplitude low: fit the amplitude only on the untapered interior (and unprotected samples).
             sol, *_ = np.linalg.lstsq(basis[k], x[k], rcond=None)
-            line = CalibrationLine(float(f), complex(sol[0], sol[1]))
+            line = CalibrationLine(float(f), complex(sol[0], sol[1]), presence_z=float(z0), threshold=thr)
             if response is not None:
                 # remove the line's offset from f0, so the gate's slow envelope only has to follow its amplitude
                 zg = np.where(okd, zd_all, 0.0) * np.exp(-2j * np.pi * (f - f0) * td)
@@ -153,6 +240,8 @@ class CalibrationComponent(Component):
         for ln in state.lines:
             if isinstance(ln, tuple):       # pre-v1.1 states hold (frequency, amplitude) tuples
                 ln = CalibrationLine(*ln)
+            if not getattr(ln, "present", True):
+                continue
             if ln.coupling == 0:
                 out += np.real(ln.amplitude * np.exp(2j * np.pi * ln.frequency * t))
             else:
