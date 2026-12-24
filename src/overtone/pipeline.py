@@ -26,16 +26,17 @@ PUBLISHED = {
 }
 
 
-def components(workers: int = 8):
-    """The six components with the GW150914 notebook's settings (signal: ``mass_grid="auto"``)."""
+def components(workers: int = 8, drop: tuple[str, ...] = ()):
+    """The six components with the GW150914 notebook's settings (signal: ``mass_grid="auto"``); ``drop``: names left
+    out (variant runs only)."""
     from overtone.core import registry
     calibration_footprint = {ifo: registry.get("calibration")().footprint(ifo).bands for ifo in ("H1", "L1")}
     settings = {"resonance": {"census": True, "workers": workers, "exclude": calibration_footprint},
                 "signal": {"mass_grid": "auto"}}
-    return [registry.get(n)(settings.get(n)) for n in NAMES]
+    return [registry.get(n)(settings.get(n)) for n in NAMES if n not in drop]
 
 
-def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True):
+def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True, drop: tuple[str, ...] = ()):
     """Load ``name`` (cropping NaN gaps), refine, and return (decomposition, info dict with timings and warnings)."""
     from overtone.core import refine
     from overtone.data import load_event
@@ -48,7 +49,7 @@ def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True):
             print(f"{name}: {err}; cropping")
         event, cropped = load_event(name, crop_nans=True), True
     t_load = time.perf_counter() - t_start
-    comps = components(workers)
+    comps = components(workers, drop)
     fit_seconds = {c.name: [] for c in comps}
     for c in comps:
         def timed(ev, previous=None, context=None, _fit=c.fit_event, _name=c.name):
@@ -66,7 +67,7 @@ def run(name: str, max_passes: int = 4, workers: int = 8, verbose: bool = True):
         t_fit = time.perf_counter() - t
     seg = event.segments["H1"]
     info = {"event": name, "gps": event.gps, "t0": seg.t0, "duration": seg.duration, "cropped": cropped,
-            "load_seconds": t_load, "fit_seconds": t_fit, "passes": len(dec.history), "converged": bool(dec.converged),
+            "dropped": list(drop), "load_seconds": t_load, "fit_seconds": t_fit, "passes": len(dec.history), "converged": bool(dec.converged),
             "component_seconds": {k: float(np.sum(v)) for k, v in fit_seconds.items()},
             "warnings": sorted({f"{w.category.__name__}: {w.message}" for w in caught
                                 if "swiglal" not in str(w.message)})}
@@ -192,7 +193,7 @@ def components_found(dec):
         r = resp[resp.ifo == ifo].iloc[0]
         d["response"] = {"lines": [round(f, 3) for f in r["lines"]], "g_rms": float(r["g_rms"]),
                          "g_merger": float(r["g_merger"])}
-        ms = dec.states["mains"][ifo]
+        ms = dec.states["mains"][ifo] if "mains" in dec.states else None
         params = getattr(ms, "params", {}) or {}
         env = params.get("envelope", {}) or {}
         d["mains"] = {"harmonics": [int(n) for n in getattr(ms, "harmonics", ())],

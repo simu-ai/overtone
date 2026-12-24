@@ -1,0 +1,195 @@
+# Multi-event run: is the GW150914 pipeline generic? (2026-12-23)
+
+**Question.** Does the smart-filters pipeline tuned on GW150914 work unchanged on unseen events? Four new events, H1+L1,
+GWOSC 4 kHz: GW151226 (O1, low mass), GW170104 (O2), GW170814 (O2), GW190521 (O3a, very high mass), plus GW150914
+rerun by the same runner. No per-event tuning, no validation study: the code's own fits and checks.
+
+**Verdict.** The *framework* is generic: every event ran end to end without a crash, the violin census, the signal
+fit and the residual checks behave on all five, and the full-band whitened residual is white to within 1–3 % above
+15 Hz in every detector. The *priors* are not: the calibration, comb, response and low-frequency resonance settings
+are O1 (mostly GW150914-hour) line lists. On O1 data (GW151226) they still find their lines; on O2/O3 data they find
+nothing (calibration lines absent, no comb present, no response lines in O3) and the lines those runs actually have
+stay in the residual. Generic is two steps away: census-driven line lists (the resonance census already is) and
+data-driven mains/calibration presence gates.
+
+## What had to change in src (generic, minimal)
+
+1. `data.py`: event registry (GPS + GWOSC url per event, one line each; `register_event()` for run time), the
+   analysis span as file start + 256 s, 3840 s (GW150914 unchanged), and `clean_span()` to crop NaN gaps to the
+   longest clean span containing the merger. GW151226: the O1 bulk file has only 540 s of H1 data (lock starts
+   122 s before the merger), so the GWTC-1 event file (4096 s centred on the merger) is used; cropped to the
+   2171 s H1 lock stretch (merger 122 s from the start). No event needed substitution by GW190412.
+2. `signal/model.py`: `mass_grid="auto"` (coarse detector-frame chirp mass 4–150 M☉ × q ∈ {1 … 0.2}, then a fine
+   ±3 % × q ≥ 0.15 grid). The GW150914 box (m1 30–46, m2 24–42 M☉) cannot fit GW151226 or GW190521. Default left
+   as it was; the runner uses `auto` for all five events. Test added.
+3. `overtone/pipeline.py` + `scripts/run_event.py <EVENT>`: the notebook's configuration as one call, the per-event
+   summary (the notebooks' metric code), and the full-band whitened residual (±32 s npz, the stacking input).
+
+## Cross-event table
+
+| run | span s | fit min | passes/conv | BNS H1 raw→res | BNS L1 raw→res | SNR H1/L1/net (GWTC) | m1+m2 det fit (GWTC) | Mc fit/GWTC | dt ms | proj H1/L1 | coh resid p | largest line H1 / L1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GW150914-rerun | 3840 | 32 | 3/y | 71.7→72.2 | 61.0→61.5 | 20.5/13.9/24.7 (26.0) | 36+36 (38+33) | 1.02 | +7.1 | -0.05/+0.02 | 0.52 | 8@1484.6 / 66@515.9 |
+| GW151226 | 2171* | 14 | 3/y | 79.7→80.3 | 58.0→58.2 | 9.6/7.4/12.1 (12.7) | 11+11 (16+8) | 0.97 | -0.7 | -0.02/+0.23 | 0.17 | 24@56.8 / 471@503.2 |
+| GW170104 | 3840 | 34 | 4/n | 73.8→74.0 | 86.7→86.7 | 9.4/10.0/13.7 (13.8) | 37+24 (35+25) | 1.01 | -2.7 | +0.08/+0.20 | 0.86 | 23@69.5 / 188@503.2 |
+| GW170814 | 3840 | 25 | 4/n | 67.1→67.2 | 97.7→97.8 | 9.4/14.0/16.9 (17.7) | 30+30 (35+28) | 0.97 | +8.3 | -0.11/-0.10 | 0.50 | 7@1472.5 / 9@1510.7 |
+| GW190521 | 3840 | 23 | 4/n | 103.5→103.6 | 135.1→135.2 | 8.5/11.9/14.6 (14.3) | 130+130 (154+89) | 1.12 | +2.9 | +0.15/+0.07 | 0.34 | 440@21.9 / 6@509.4 |
+
+`*` cropped span. SNR: |matched-filter peak| (GWTC: network SNR, GW170814 with Virgo). Masses: detector frame,
+non-spinning IMRPhenomD; GWTC = GWTC-2.1 source median × (1+z). dt = t(H1) − t(L1). proj: whitened 30–350 Hz residual
+on the whitened template over −0.3…+0.1 s (0 = the template took the signal's shape; ±0.2 is the noise level at these
+SNRs). coh resid p: H1–L1 residual coherence at the merger against 200 off-source windows. Largest line: max
+PSD/continuum ratio of the residual (16 s spectra, 20–2000 Hz).
+
+Uniformity (gallery round-1 metric, hour-mean excess in Hz-eq and z > 10 cell rate / e^-10; Gaussian null in the
+last column), raw → residual:
+
+Excess [Hz-eq]:
+
+| ifo band | 150914 raw→res | 151226 raw→res | 170104 raw→res | 170814 raw→res | 190521 raw→res | null range |
+|---|---|---|---|---|---|---|
+| H1 15-60 | 3.73e+03→1.78 | 4.69e+03→3.82 | 15.3→4.74 | 6.31→2.56 | 71.2→64.9 | 0.13…0.21 |
+| H1 60-300 | 404→5.01 | 421→1.51 | 24.3→11.3 | 20.8→6.37 | 26.1→7.74 | -0.76…0.34 |
+| H1 300-1000 | 2.17e+05→5 | 9.2e+04→5.45 | 6.58e+03→1.79 | 1.19e+05→2.73 | 3.02e+05→5.42 | -0.47…0.058 |
+| H1 1000-2000 | 6.47e+04→1.77 | 5.87e+04→1.44 | 5.66e+05→9.08 | 5.18e+04→2.05 | 9.93e+04→2.33 | 0.45…1.6 |
+| L1 15-60 | 2.19e+03→3.97 | 850→26.3 | 6.06→5.56 | 3.16→2.77 | 4.16→4.11 | 0.034…0.2 |
+| L1 60-300 | 415→1.91 | 235→4.55 | 3.93→3.01 | 0.997→0.623 | 0.285→-0.195 | -0.68…0.47 |
+| L1 300-1000 | 7.5e+05→32 | 1.4e+05→125 | 7.2e+04→97.8 | 3.64e+04→5.05 | 1.32e+03→3.13 | -0.59…0.33 |
+| L1 1000-2000 | 2.48e+05→11.9 | 1.28e+04→5.12 | 5.43e+04→23 | 3.87e+04→2.04 | 1.68e+03→0.701 | 0.43…1.9 |
+
+z > 10 rate / Gaussian:
+
+| ifo band | 150914 raw→res | 151226 raw→res | 170104 raw→res | 170814 raw→res | 190521 raw→res | null range |
+|---|---|---|---|---|---|---|
+| H1 15-60 | 289→9.89 | 322→39.2 | 111→47.3 | 93.2→49.4 | 229→193 | 1.3…2.5 |
+| H1 60-300 | 45.6→8.68 | 43.7→4.63 | 26.4→16.3 | 19.2→10.2 | 18.9→8.55 | 1.1…1.3 |
+| H1 300-1000 | 89.7→3.63 | 84.4→3.52 | 57.7→2 | 58.9→2.56 | 57.2→4.49 | 1…1.1 |
+| H1 1000-2000 | 76.6→2.21 | 62.5→1.83 | 69.6→3.7 | 82.1→2.24 | 66.4→1.78 | 1…1.2 |
+| L1 15-60 | 160→35.3 | 332→220 | 74.4→69.8 | 30.6→24.4 | 53→52.3 | 1.1…2.2 |
+| L1 60-300 | 37→2.1 | 42.6→8.56 | 6.11→4.1 | 2.57→1.43 | 2.82→1.41 | 1.1…1.3 |
+| L1 300-1000 | 106→30.1 | 122→63.1 | 96→54 | 44.9→4.76 | 50.1→4.76 | 1…1.2 |
+| L1 1000-2000 | 82.1→7.58 | 64.9→3.21 | 78.1→16.6 | 47.2→1.89 | 33→1.5 | 1…1.2 |
+
+## What generalises
+
+- **The violin census and the resonance model** (all events, both detectors): 300–2000 Hz excess goes from
+  10³–10⁵ Hz-eq to 0.7–12 Hz-eq in 16 of 20 band×detector cells (all 10 in H1, z > 10 rates 1.8–4.5×, null
+  1.0–1.2). 62–106 census bands per detector per event, fitted without a crash. The exceptions are L1: 300–1000 Hz
+  in GW150914 (32), GW151226 (125) and GW170104 (98), and 1000–2000 Hz in GW170104 (23): the dense L1 503/515 Hz
+  violin clusters (residual ratio 471 at 503.2 Hz in GW151226, 188 in GW170104, 66 at 515.9 Hz in GW150914), left
+  by the over-subtraction safeguard. A known limitation (GW150914 already has it), not a generalisation failure.
+- **The signal model with the auto mass search**: network SNR within 5 % of GWTC for all five (12.1 vs 12.7 …
+  14.6 vs 14.3); detector-frame chirp mass within 3 % for the three ~30 M☉ events and GW151226; GW190521 12 %
+  high (equal masses 130+130 at the q = 1 edge: a non-spinning, non-precessing template on a 4-cycle signal).
+  Time delays match the discovery papers for GW150914 (+7.1 ms) and GW170814 (+8.3 ms); GW151226 (−0.7 vs about
+  +1.1 ms) and GW170104 (−2.7 vs about +3 ms) have the wrong sign: at per-detector SNR 7–10 the joint peak can
+  pick the neighbouring cycle. This changes the template phase, not the noise models.
+- **Residual at the merger**: H1–L1 residual coherence p = 0.17–0.86 (no common structure left), template
+  projections within ±0.23 (noise level at SNR 7–14).
+- **Reproducibility**: the GW150914 rerun by the runner (auto mass search) reproduces the notebook run: 36.2+36.2 vs
+  36+36 M☉, network SNR 24.7, BNS 71.7→72.2 / 61.0→61.5 Mpc, converged in 3 passes.
+- **The machinery**: convergence diagnostics, NaN crop, response fallback (O3: no reference line → g = 0 with a
+  warning, no crash), run time 14–34 min per event (resonance 60–75 % of it).
+- **Full-band whitened residual** (section below): flat to 1–3 % from 15 Hz to Nyquist in all ten detector-events.
+
+## What broke, and why
+
+1. **Calibration lines absent outside O1** (`calibration/model.py:62–65`, fixed O1 frequencies, no presence test).
+   Raw line excess at the five frequencies: O1 (GW150914, GW151226) 10²–10⁴; GW170104/GW170814 H1 1.2–8.5,
+   L1 ≈ 1.0; GW190521 1.0 everywhere. The model then fits a sinusoid to noise at each (amplitudes 10⁻²⁴ –
+   10⁻²³, harmless) and whatever calibration lines the O2/O3 files carry are left unmodelled. (The O2/O3 raw strain is far cleaner at low frequency anyway: raw H1
+   15–60 Hz excess 6–71 Hz-eq against 3.7·10³–4.7·10³ in O1, consistent with lines already removed in those releases.)
+2. **Mains does not converge where the 60 Hz line is (nearly) absent**: H1 in GW170104, GW170814, GW190521
+   (raw 60 Hz excess 3.9, 1.4, 2.1; template change per pass 0.2–0.9, never below 10⁻³). All three O2/O3 runs end
+   unconverged after 4 passes because of H1 mains alone (every other component < 10⁻³). The tracker follows a
+   wobble prior fitted on the GW150914 hour (`mains/model.py:54–56`) and, with no line, tracks noise.
+   Variant run GW170814 without mains (`--drop mains`): converged in 2 passes (12 min instead of 25), H1 residual
+   unchanged (H1 60–300 Hz 6.37 → 6.47 Hz-eq, same SNR and masses), but L1 loses its 60 Hz removal (L1 60–300 Hz
+   0.62 → 1.00 Hz-eq; largest L1 residual line becomes 60.0 Hz, ratio 10). The H1 mains template was fitting
+   noise; what is needed is a per-detector presence gate, not "mains off".
+3. **No comb present in O2/O3** (`comb/model.py:202–223`): all seven candidate combs (H1 16 Hz, 8 Hz-odd,
+   1 Hz+0.5; L1 1 Hz+0.25, 1.9464 Hz, 0.1 Hz grid, 11.985 Hz) fail the presence test in GW170104, GW170814 and
+   GW190521. On GW151226 the H1 combs and the L1 0.1 Hz grid are found (stack z 7–107). Correct behaviour of the
+   gate, but the O2/O3 combs are simply not on the list.
+4. **Low-frequency lines outside the fixed resonance bands stay** (`resonance/model.py:113–124`; the census only
+   searches the violin regions, `:31`): GW190521 H1 21.88 Hz (ratio 440, plus 20.1, 20.8, 17.8 Hz) is the
+   largest residual line of all runs; H1 15–60 Hz excess 71 → 65 Hz-eq. GW170104 H1 69.5 Hz (23), 197.6,
+   105.3 Hz; GW151226 H1 56.8 Hz (24), L1 35.94 Hz (68), 71.9, 24.0 Hz.
+5. **Response reference lines are O1 violin frequencies** (`response/model.py:186–190`): GW190521 has none above
+   min_line_snr in either detector (O3 violins moved, e.g. H1 998.06, 1000.44 Hz), so g = 0 (graceful). GW170104 L1
+   finds four lines but g(t) has 277 % rms: obviously wrong; it has no effect only because no L1 calibration
+   line passes the gate. The per-detector low-pass (`:190`) is a GW150914 choice too.
+6. **Glitches are not modelled** (by design, not GW150914-specific): GW190521 H1 off-source kurtosis 5.5·10⁵ (one
+   loud glitch; whitened std 1.44), GW170104 L1 kurtosis 45; z > 10 cell rates in 15–60 Hz stay at 25–220× the
+   Gaussian expectation in every run (null 1.1–2.5).
+7. **Protect window fixed at −4…+1 s**: GW151226's signal is about 5 s long from 20 Hz (detector-frame chirp mass
+   9.5), so its first second is outside the protected window and visible to the noise fits. Negligible at SNR 12,
+   but the window should scale with the template duration.
+
+## GW150914-specific pieces (file:line)
+
+| piece | where | effect on new events |
+|---|---|---|
+| calibration frequencies per ifo (O1) | `models/calibration/model.py:62–65` | lines absent in O2/O3; fits noise |
+| response reference violin lines, per-ifo low-pass | `models/response/model.py:186–190` | O3: none found; O2 L1: g wrong |
+| mains wobble prior σ, ℓ, slow (GW150914 hour) | `models/mains/model.py:54–56` | non-convergence where 60 Hz is weak |
+| mains at 60 Hz (US grid; fine for LIGO) | `models/mains/witness.py:15`, `mains/model.py:90` | none for H1/L1; Virgo would need 50 Hz |
+| comb candidates (O1 census, GW150914 spacing fits) | `models/comb/model.py:202–223` | none present in O2/O3 |
+| comb exclude bands (O1 violins, O1 calibration ±10 mHz) | `models/comb/model.py:229–235` | stale outside O1 |
+| resonance fixed low-frequency bands | `models/resonance/model.py:113–124` | O2/O3 low-f lines missed |
+| census violin regions | `models/resonance/model.py:31` | still cover O2/O3 violins (fine) |
+| signal mass box | `models/signal/model.py:102` | default; `auto` added |
+| resonance census exclude = O1 calibration footprint | `pipeline.py:33` (as in the notebook) | excludes empty bands |
+| protect window −4…+1 s | `data.py` `load_event(protect=)` | too short for long inspirals |
+
+## The full-band whitened residual (stacking input)
+
+Residual whitened by its own PSD (4 s median Welch over the unprotected samples), no band-pass, 0–2048 Hz; saved
+±32 s around each merger in `data/runs/<run>_residual_whitened.npz` (residual, template and known-noise-removed
+strain on the same whitening, the ASD, fs). Per detector-event, off-source = the span outside ±30 s:
+
+| run ifo | std off | kurt off | >5σ off/Gauss | std on | flat 0-15 | 15-60 | 60-300 | 300-1000 | 1000-1700 | 1700-2048 | near 15-60 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| GW150914-rerun H1 | 1.001 | 0.000832 | 1.58 | 1.025 | 0.806 | 0.994 | 1.000 | 1.000 | 1.000 | 1.000 | 1.081 |
+| GW150914-rerun L1 | 1.002 | 0.016 | 2.6 | 0.995 | 0.749 | 0.992 | 1.001 | 0.998 | 1.000 | 1.000 | 1.021 |
+| GW151226 H1 | 1.001 | 0.00299 | 2.24 | 1.058 | 0.803 | 0.990 | 0.999 | 0.999 | 0.999 | 1.000 | 1.002 |
+| GW151226 L1 | 1.007 | 0.227 | 134 | 1.013 | 0.729 | 0.981 | 0.998 | 0.997 | 1.000 | 1.000 | 0.980 |
+| GW170104 H1 | 1.002 | 0.916 | 13.8 | 0.997 | 0.832 | 0.993 | 0.997 | 1.000 | 1.000 | 1.000 | 1.065 |
+| GW170104 L1 | 1.006 | 44.6 | 6.68 | 0.990 | 0.848 | 0.990 | 1.000 | 0.998 | 0.999 | 1.001 | 0.974 |
+| GW170814 H1 | 1.000 | 0.132 | 10.6 | 1.046 | 0.814 | 0.997 | 0.999 | 1.000 | 1.000 | 1.000 | 0.981 |
+| GW170814 L1 | 1.000 | 0.0209 | 2.26 | 1.006 | 0.867 | 0.993 | 1.001 | 1.000 | 1.000 | 1.000 | 1.201 |
+| GW190521 H1 | 1.441 | 5.51e+05 | 93.2 | 0.989 | 0.603 | 0.971 | 1.000 | 1.000 | 1.001 | 1.001 | 1.016 |
+| GW190521 L1 | 1.010 | 0.112 | 15.6 | 1.000 | 0.590 | 0.995 | 1.000 | 1.000 | 1.000 | 1.000 | 1.044 |
+
+- **Flat**: 15 Hz–Nyquist band means are 0.97–1.00 off-source in all ten detector-events. Below 15 Hz the whitened
+  PSD is 0.6–0.87 (and near 0 below 8 Hz around the GW190521 merger): a 4 s hour PSD does not follow the seismic
+  wall, so the stacking should start at 15–20 Hz. Near the merger (±32 s, protected window excluded) the 15–60 Hz band is 0.97–1.20: the floor
+  wanders on minute scales (L1 GW170814 1.20), which a per-event hour PSD does not follow.
+- **Gaussian**: the bulk is N(0, 1) (std 1.000–1.010, histograms on N(0,1) down to 10⁻⁵), but the tails are not:
+  > 5σ samples at 2–134× the Gaussian rate off-source, from glitches; GW190521 H1 is dominated by one (std 1.44,
+  kurtosis 5.5·10⁵). On-source (−0.5…+0.2 s) std 0.99–1.06, max |x| 3.3–4.5: nothing beyond noise.
+- **For stacking**: gate glitches (or use a robust statistic) before combining, normalise each event by a local
+  (±32 s) PSD rather than the hour's, and drop < 15 Hz.
+
+## Recommended changes (ranked)
+
+1. **Census-driven line lists everywhere.** Extend the resonance census from the violin regions to 15–2000 Hz
+   (minus mains/comb footprints) so low-frequency lines like GW190521 H1 21.9 Hz are found per run; replace the
+   fixed resonance bands by census output.
+2. **Calibration: presence gate + per-run line list.** Test each candidate (line excess > a threshold) and take
+   candidates from a per-run list or the census; drop absent lines. O2/O3 line frequencies should come from the
+   data, not a table.
+3. **Mains: presence gate per detector/harmonic** (as the extra harmonics already have): skip tracking when the
+   60 Hz excess is below ~5; this alone would make GW170104/GW170814/GW190521 converge (see variant).
+4. **Response: pick reference lines from the census** (strongest isolated violin modes of this run) and sanity-
+   check g (rms > a few % → off with a warning).
+5. **Comb candidates from a per-run comb search** (the fold machinery is generic; only the candidate list is O1).
+6. **Signal**: make `mass_grid="auto"` the default; add aligned spins (or a spin grid) — GW190521 masses and the
+   two wrong-sign time delays point at template mismatch; scale the protected window with the template duration.
+7. **Glitch gating** before the residual statistics and stacking.
+
+## Files
+
+`scripts/run_event.py`, `src/overtone/pipeline.py`, `src/overtone/data.py`, `src/overtone/models/signal/model.py`;
+runs in `data/runs/<run>_{smart_filters.pkl,summary.json,residual_whitened.npz}` (gitignored);
+`Notebooks/multi_event.ipynb` (cross-event tables and per-event figures).

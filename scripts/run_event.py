@@ -40,6 +40,7 @@ def main():
     ap.add_argument("event")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--tag", default="", help="suffix for the output files (e.g. a variant run)")
+    ap.add_argument("--drop", nargs="*", default=[], help="components to leave out (variant runs)")
     ap.add_argument("--summary-only", action="store_true", help="re-summarise a saved run, no refit")
     a = ap.parse_args()
     out = DATA_DIR / "runs"
@@ -50,9 +51,9 @@ def main():
         dec = Decomposition.load(pkl)
         info = json.loads(js.read_text()) if js.exists() else {}
         info = {k: info[k] for k in ("gps", "t0", "duration", "cropped", "load_seconds", "fit_seconds", "passes",
-                                     "converged", "component_seconds", "warnings") if k in info}
+                                     "converged", "component_seconds", "warnings", "dropped") if k in info}
     else:
-        dec, info = run(a.event, workers=a.workers)
+        dec, info = run(a.event, workers=a.workers, drop=tuple(a.drop))
         print(f"{a.event}: fit {info['fit_seconds']:.0f} s, {info['passes']} passes, converged {info['converged']}")
         dec.save(pkl)
     t = time.perf_counter()
