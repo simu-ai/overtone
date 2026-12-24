@@ -344,6 +344,63 @@ Notes on the table:
 - GW151226 run logged a LinAlgWarning (ill-conditioned matrix) and an invalid log: no effect on convergence or the
   metrics; not traced.
 
+## Spins (2026-12-24, branch feature/spins)
+
+Why: the non-spinning template left about 19 % of GW151226's signal power in the residual and flipped its H1−L1
+delay (`docs/research/2026-12-24-delaysign.md`): a merger-correlated fake "deviation" for residual stacking.
+
+**What changed.** Signal model v1.3 (`src/overtone/models/signal/MODEL.md`): equal aligned spins χ1z = χ2z = χ
+(= χ_eff) in IMRPhenomD. After the χ = 0 coarse chirp-mass × q stage, every χ in −0.3…0.6 (step 0.1) × chirp mass
+±8 % (2 % steps) × q ∈ {1 … 0.12}, then a refinement about the best point (±2 % in 0.5 %, q ±0.1 in 0.05, χ ±0.06 in
+0.03). χ is fixed after the first pass, like the masses. A new summary column, the **leftover check**
+(`overtone.pipeline.leftover`), matched-filters each residual (±256 s, the residual's own PSD) with 75 templates
+about the fit (chirp mass ×0.97/1/1.03, q 1…0.25, χ −0.2…0.6). It takes the largest |z| per detector and the joint
+network ρ² (|Δt| ≤ 10 ms), each within ±5 ms of the fitted merger. It ranks these against the same statistic in every
+other 10 ms window clear of the protected window (8 000–49 000 windows). Runs: `<EVENT>-generic-spin`
+(`scripts/run_event.py <EVENT> --tag=-generic-spin`, generic configuration, two at a time). The "generic" leftover
+values are the same check run afterwards on the v1.2 runs. Notebook: `Notebooks/multi_event.ipynb` §1c.
+
+| event | run | SNR H1 / L1 / net | ρ² net | m1+m2 det (GWTC) | χ (GWTC χ_eff) | H1−L1 ms (published) | leftover \|z\| H1 (p) | L1 (p) | leftover ρ² (p) | signal fit s / refine min |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GW150914 | generic | 20.41 / 13.93 / 24.71 | 610.7 | 36.2+36.2 (38.1+33.0) | 0 (−0.04) | +7.08 (+6.9) | 2.98 (0.56) | 2.36 (0.92) | 9.6 (0.93) | 156 / 31.5 |
+| | spin | 20.41 / 13.94 / 24.72 | 610.9 | 36.6+34.7 | −0.03 | +7.08 | 3.07 (0.49) | 2.38 (0.92) | 9.8 (0.93) | 212 / 34.0 |
+| GW151226 | generic | 9.57 / 7.54 / 12.18 | 148.4 | 10.9+10.9 (15.6+8.2) | 0 (0.20) | **−0.73** (+1.1) | 3.92 (0.25) | 3.96 (0.21) | 25.0 (0.12) | 160 / 13.5 |
+| | spin | 10.68 / 8.05 / 13.37 | **178.8** | 13.9+9.0 | **0.20** | **+0.98** | 2.76 (0.98) | 3.75 (0.34) | 19.5 (0.50) | 258 / 15.7 |
+| GW170104 | generic | 9.61 / 10.10 / 13.94 | 194.4 | 38.4+23.1 (35.0+25.4) | 0 (−0.04) | −2.69 (−3.0) | 2.70 (0.81) | 3.01 (0.62) | 14.5 (0.59) | 153 / 24.8 |
+| | spin | 9.59 / 10.18 / 13.98 | 195.5 | 38.6+21.2 | −0.10 | −2.69 | 2.82 (0.74) | 2.83 (0.77) | 13.4 (0.73) | 246 / 26.5 |
+| GW170814 | generic | 9.46 / 14.08 / 16.96 | 287.7 | 30.3+30.3 (34.9+28.1) | 0 (0.08) | +8.30 (+8) | 4.12 (0.04) | 2.86 (0.73) | 18.8 (0.20) | 25 / 17.8 |
+| | spin | 9.47 / 14.11 / 17.00 | 289.0 | 30.8+30.8 | 0.04 | +8.30 | 3.96 (0.05) | 2.86 (0.72) | 19.2 (0.18) | 28 / 17.5 |
+| GW190521 | generic | 8.72 / 11.93 / 14.78 | 218.3 | 130.1+130.1 (153.5+89.2) | 0 (−0.14) | +2.69 (n/c) | 1.65 (0.89) | 3.92 (0.01) | 16.5 (0.05) | 159 / 18.0 |
+| | spin | 8.72 / 11.91 / 14.76 | 217.8 | 134.0+134.0 | 0.10 | +2.69 | 1.81 (0.82) | 3.76 (0.02) | 15.2 (0.08) | 185 / 16.1 |
+
+**Findings.**
+- **GW151226 is fixed.** The fit moves to 13.9+9.0 M☉ with χ = 0.20 (GWTC: 15.6+8.2, χ_eff 0.20). ρ² rises from
+  148.4 to 178.8 (+30.4, close to the delaysign estimate of +28). The H1−L1 delay is now +0.98 ms (published
+  +1.1 ± 0.3), so its sign is right. The leftover ρ² falls from 25.0 (p 0.12) to 19.5 (p 0.50), and H1's leftover
+  |z| from 3.92 to 2.76.
+- **The other four barely move.** χ lands at −0.10…+0.10 (GW150914 −0.03 against −0.04), Δρ² ≤ 1.3, the delays are
+  unchanged, and all three published delays are matched. Mass ratios move with χ (the q–χ degeneracy), but the
+  chirp masses do not.
+- **The pipeline still converges** in 3 passes everywhere. The signal fit costs 30–100 s more (all passes, two runs at a
+  time; single-threaded, 188 s for the GW151226 first pass alone). The refinement time is within noise of v1.2.
+- **The leftover check is a weak per-event test.** Maximising over 75 templates, ±5 ms and ±10 ms of delay puts the
+  null median of ρ² at 9–20. The v1.2 GW151226 leftover, which was really about 19 % of the signal power, only
+  reaches p 0.12. In the synthetic test (`tests/test_pipeline_leftover.py`), an unsubtracted SNR 25 injection gives p at the floor,
+  and the fitted residual gives p 0.95. On-source values run slightly low because the fit absorbs a little noise. The
+  check is for stacking: per-event p-values, or z-scores against each event's own null, combine over many events.
+  One event at a time it only flags gross misfits.
+
+**What still fails.**
+- **GW190521**: 134+134 M☉ at the q = 1 edge (GWTC 153+89, detector frame), χ 0.10 against χ_eff −0.14. Aligned
+  spins do not fix a ~4-cycle, possibly precessing, heavy binary. Refitting the signal alone on the same v1.2 data
+  gives network SNR 14.78 for both, so the search is no worse. The ρ² difference in the table (−0.6) comes from the
+  noise components' refit. Its L1 leftover |z| is 3.8–3.9 with p 0.01–0.02 (both runs; network p 0.05–0.08), the
+  most notable value in the table: 1 of 15 p-values at ≤ 0.02. That is a candidate for a higher-mode or precessing
+  template (IMRPhenomXPHM) and for glitch gating (GW190521 has loud glitches in the hour), not yet evidence.
+- **GW170814 H1** leftover |z| 4.0–4.1 (p 0.04–0.05) in both runs, so it is not a spin effect. It is single-detector,
+  and the network p is 0.18.
+- Only χ_eff is measured. Unequal spins, precession and higher modes are not modelled.
+
 ## Recommended changes (ranked)
 
 (1–6 implemented in the generic configuration above; 7 open.)
@@ -359,7 +416,7 @@ Notes on the table:
 4. **Response: pick reference lines from the census** (strongest isolated violin modes of this run) and sanity-
    check g (rms > a few % → off with a warning).
 5. **Comb candidates from a per-run comb search** (the fold machinery is generic; only the candidate list is O1).
-6. **Signal**: make `mass_grid="auto"` the default; add aligned spins (or a spin grid) — GW190521 masses and the
+6. **Signal**: make `mass_grid="auto"` the default; add aligned spins (or a spin grid; done 2026-12-24, signal v1.3, see "Spins") — GW190521 masses and the
    wrong-sign GW151226 time delay point at template mismatch; scale the protected window with the template duration.
 7. **Glitch gating** before the residual statistics and stacking.
 
@@ -369,7 +426,9 @@ Notes on the table:
 runs in `data/runs/<run>_{smart_filters.pkl,summary.json,residual_whitened.npz}` (gitignored);
 `Notebooks/multi_event.ipynb` (cross-event tables and per-event figures). Generic configuration:
 `overtone.pipeline.settings_for`, `models/comb/search.py`, the mains/calibration presence gates, `Component.occupied`,
-`tests/test_generic_burst.py`; runs `data/runs/<EVENT>-generic_*`.
+`tests/test_generic_burst.py`; runs `data/runs/<EVENT>-generic_*`. Spins: signal v1.3, `overtone.pipeline.leftover`,
+`tests/test_pipeline_leftover.py`; runs `data/runs/<EVENT>-generic-spin_*`, the v1.2 leftover values in
+`data/runs/leftover_before_generic.json`.
 
 **Note (review, 2026-12-24).** `--config gw150914` on this branch is close to, but not bit-identical with, the
 pre-generic runs: the census no longer pads bands into other components' footprints (commit 165cd55; e.g. H1
