@@ -77,7 +77,10 @@ Settings:
   Each is folded from its lowest line − one spacing to its highest + one spacing, snapped to the 1/T grid where that
   moves the highest tooth by < 0.1/T (FFT read-off instead of a chirp-z transform), with `select="significant"`
   (only teeth above the presence threshold), and passes the same presence test as a listed comb. With `combs={}`
-  the search alone proposes candidates (the generic pipeline, with `exclude` = the violin regions). On GW150914 it
+  the search alone proposes candidates (the generic pipeline, with `exclude` = the violin regions). The search runs
+  on the first pass only: later passes fold the same candidates (`CombState.searched`, read from `previous`), so the
+  lines other components take later do not change which combs are tried. `occupied` claims every tooth of a present
+  comb in its fold range (kept or not), so the resonance census exclusions do not flip with the tooth selection. On GW150914 it
   finds H1 16 Hz (59 teeth kept) and L1 0.999975 Hz + 0.2507 Hz (23) and 1.946429 Hz (17, untracked); on GW151226 H1
   1 Hz + 0.5 Hz (34) and 16 Hz (39) and L1 11.9849 Hz (10); on GW170104 nothing. Not found: the weak combs
   detected only by stacking (H1 8 Hz odd teeth) and the L1 0.1 Hz lattice; the tracked 1.9464 Hz comb is folded

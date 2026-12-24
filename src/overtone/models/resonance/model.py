@@ -130,6 +130,9 @@ class ResonanceComponent(Component):
             "census_min_excess": 0.1,        # Hz-eq
             "census_budget": 400.0,          # cost cap, units of a single-mode 1 Hz band (see census.py)
             "census_max_span": 0.4,          # Hz; wider groups are split (keeps fsd = 1 Hz bands)
+            # Hz; groups wider than this outside the violin regions (VIOLIN_REGIONS: forests of narrow modes) are
+            # broadband humps of the floor, not lines, and are left alone (inf: v1.0, every group is split)
+            "census_max_group": np.inf,
             # bands the census must not touch (by hand); mains harmonics 60 n +- 1 Hz always, unless "mains" is in
             # exclude_from
             "exclude": {},
@@ -243,7 +246,8 @@ class ResonanceComponent(Component):
             st.census = census(x, w, fs, self.settings["census_regions"], exclude=self._exclude(ifo, context),
                                alpha=self.settings["census_alpha"], max_span=self.settings["census_max_span"],
                                min_excess=self.settings["census_min_excess"], max_modes=self.settings["max_modes"],
-                               budget=self.settings["census_budget"], T=T)
+                               budget=self.settings["census_budget"], T=T,
+                               max_group=self.settings.get("census_max_group", np.inf), forest_regions=VIOLIN_REGIONS)
             specs += [(b.lo, b.hi, self.settings["census_kind"], "census") for b in st.census.bands if b.kept]
         gt = gg = None
         response = (context or {}).get("response")

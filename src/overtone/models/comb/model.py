@@ -58,11 +58,14 @@ class CombFit:
     track_path: str = ""      # "" (no track_phase), "fixed" (absent), "tracked", "rejected" (gain <= penalty), "no-psd"
     track_dcost: float = 0.0  # cost_fixed - cost_tracked of the tracked fit (whitened chi^2 + priors)
     track_penalty: float = 0.0  # what it had to exceed: effective track dof + 3 sqrt(2 dof)
+    fmin: float | None = None # fold range (Hz) of this comb
+    fmax: float | None = None
 
 
 @dataclass
 class CombState:
     combs: list[CombFit] = field(default_factory=list)
+    searched: list | None = None   # the per-run search's candidate specs (reused by later passes); None: no search
 
 
 def _highpass(x, fs, fc, width=4.0):
@@ -330,15 +333,20 @@ class CombComponent(Component):
         return Footprint(bands=tuple((float(a), float(b)) for a, b in bands))
 
     def occupied(self, state: CombState, ifo: str) -> tuple[tuple[float, float], ...]:
-        """+-footprint_halfwidth Hz around every kept tooth (a tracked comb's: its timing-modulation halfwidth),
-        overlaps merged."""
+        """+-footprint_halfwidth Hz around every tooth of a present comb in its fold range (kept or not: which teeth
+        pass the selection may change between passes, the comb's claim on them should not; a tracked comb: its
+        timing-modulation halfwidth), overlaps merged. States without a fold range: the kept teeth."""
         h0 = self.settings["footprint_halfwidth"]
         lo_hi = []
         for c in state.combs:
-            if len(c.k) == 0:
+            if not c.present or len(c.k) == 0:
                 continue
             h = max(h0, c.track.get("halfwidth", _track.DEFAULTS["halfwidth"])) if c.track else h0
-            f = np.asarray(c.k) * c.spacing + c.offset
+            if getattr(c, "fmin", None) is not None:
+                k = np.arange(np.ceil((c.fmin - c.offset) / c.spacing), np.floor((c.fmax - c.offset) / c.spacing) + 1)
+                f = k[k >= 0] * c.spacing + c.offset
+            else:
+                f = np.asarray(c.k) * c.spacing + c.offset
             lo_hi += list(zip(f - h, f + h))
         bands = []
         for a, b in sorted(lo_hi):
@@ -392,7 +400,13 @@ class CombComponent(Component):
         n_drop = self.settings["min_sig_teeth"]
         specs = self._combs(segment.ifo)
         if self.settings.get("search") is not None:
-            specs = specs + self._searched(z, use, fs, segment.ifo)
+            # the search runs once per run (first pass); later passes fold the same candidates, so that lines the
+            # other components take in later passes do not change which combs are tried (backfitting converges)
+            searched = getattr(previous, "searched", None)
+            if searched is None:
+                searched = self._searched(z, use, fs, segment.ifo)
+            state.searched = searched
+            specs = specs + list(searched)
         for name, sp, off, lo, hi, parent, extra in specs:
             K = int(np.floor((hi - off) / sp)) + 1
             if K < 1:
@@ -468,7 +482,7 @@ class CombComponent(Component):
             shrink = 1 - 1 / snr2[keep]               # positive-part James-Stein weight
             k = np.nonzero(keep)[0]
             state.combs.append(CombFit(name, sp, off, k, a[keep] * shrink, snr2[keep], is_present, n_ok, n_sig,
-                                       n_null, stack_z, thr, trk, path, dcost, penalty))
+                                       n_null, stack_z, thr, trk, path, dcost, penalty, float(lo), float(hi)))
             taken = np.sort(np.r_[taken, f[keep]])
         return state
 

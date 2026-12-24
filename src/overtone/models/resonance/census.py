@@ -12,6 +12,9 @@ Rule (all thresholds are settings; the significance threshold is derived, not tu
 4. Groups: significant bins closer than ``merge`` Hz join a group; a group wider than ``max_span`` Hz is split at its
    widest internal gap (or, for a contiguous forest, at the lowest z between its lines) until every piece fits. A group's
    excess is sum(z - 1) df over its bins (Hz-eq of the floor); groups below ``min_excess`` are dropped (before splitting).
+   Groups wider than ``max_group`` Hz whose centre lies outside ``forest_regions`` are broadband features (a hump
+   of the floor, e.g. GW150914 H1 74-79 Hz, L1 15-16 Hz), not lines: dropped and reported in ``Census.broad``.
+   Inside ``forest_regions`` (the violin families: dense forests of narrow modes) they are split as above.
 5. Bands: each group padded by ``margin`` Hz (less where a neighbouring group is closer: bands never overlap), kind
    ``kind``. The modes inside a band are found and accepted by the fit (``build_cluster``).
 6. Cost cap: bands are taken in decreasing excess until the estimated cost sum(fsd * T * (m + 1)^2), m the number of
@@ -47,6 +50,7 @@ class Census:
     k_segments: int
     n_bins: int
     seconds: float         # segment length
+    broad: list = None     # (lo, hi, excess) of the dropped broadband groups (max_group)
 
 
 def _bh_welch(x, w, fs, seg):
@@ -70,7 +74,8 @@ def _bh_welch(x, w, fs, seg):
 
 
 def census(x, w, fs, regions, exclude=(), seg=64.0, floor_hz=4.0, alpha=1e-3, merge=0.2, max_span=0.4,
-           margin=0.15, min_excess=0.1, max_modes=8, budget=np.inf, T=None) -> Census:
+           margin=0.15, min_excess=0.1, max_modes=8, budget=np.inf, T=None, max_group=np.inf,
+           forest_regions=()) -> Census:
     f, P, K = _bh_welch(x, w, fs, seg)
     df = f[1] - f[0]
     keff = K / ENBW_OVERLAP
@@ -110,9 +115,16 @@ def census(x, w, fs, regions, exclude=(), seg=64.0, floor_hz=4.0, alpha=1e-3, me
             i = min(max(i, 1), len(g) - 2)
         split(g[:i + 1]); split(g[i + 1:])
 
+    broad = []
     for g in groups:
-        if float(np.sum(z[g] - 1) * df) >= min_excess:      # the excess test is on the whole group
-            split(g)
+        exc_g = float(np.sum(z[g] - 1) * df)
+        if exc_g < min_excess:                              # the excess test is on the whole group
+            continue
+        fc = 0.5 * (f[g[0]] + f[g[-1]])
+        if (f[g[-1]] - f[g[0]]) > max_group and not any(lo <= fc <= hi for lo, hi in forest_regions):
+            broad.append((float(f[g[0]]), float(f[g[-1]]), exc_g))
+            continue
+        split(g)
     T = T if T is not None else len(x) / fs
     out = []
     lo_all = [f[g[0]] for g in pieces]
@@ -134,4 +146,4 @@ def census(x, w, fs, regions, exclude=(), seg=64.0, floor_hz=4.0, alpha=1e-3, me
         if spent + b.cost <= budget:
             b.kept = True
             spent += b.cost
-    return Census(out, thr, K, nb, seg)
+    return Census(out, thr, K, nb, seg, broad)

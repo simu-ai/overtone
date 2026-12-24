@@ -105,6 +105,11 @@ Settings:
   over 15–2040 Hz (`census_regions=((15, 2040),)`), so low-frequency lines of any run are found from the data (O2/O3:
   GW190521 H1 21.88 Hz, GW170104 H1 69.5 Hz, GW151226 L1 35.94 Hz), with the same derived threshold (Bonferroni over
   the searched bins: more bins, a slightly higher z).
+- `census_max_group` (inf; the generic pipeline: 1 Hz): a census group wider than this whose centre lies outside the
+  violin regions is a broadband hump of the floor, not a line, and is left alone (`Census.broad` lists them). In the
+  first generic GW150914 run the full-band census split H1 74–79 Hz and L1 14.9–16.1 Hz into abutting 0.4 Hz bands:
+  no gain in the uniformity metric (H1 60–300 Hz 5.01 → 4.99 Hz-eq), and the bands' in-window predictions changed
+  from pass to pass (the run did not converge in 4 passes). Violin forests (L1 503/515 Hz) are still split.
 - `mains_harmonics`: 20. Always excluded from the census are 60 n ± 1 Hz for n ≤ 3 and 60 n ± (0.1 + 0.02 n) Hz for
   4 ≤ n ≤ 20.
 - `max_modes` 8 per band, `dll` 15, `fade` 0.5 s, `guard` 8 envelope samples, `sweeps` 3.

@@ -62,3 +62,16 @@ def test_search_protected_burst_bit_identical():
         assert np.array_equal(x.k, y.k) and np.array_equal(x.amp, y.amp)
     seg = _segment()
     assert np.array_equal(comp.template(a, seg), comp.template(b, seg))
+
+
+def test_later_passes_reuse_the_search():
+    comp = _comp()
+    first = comp.fit(_segment())
+    assert first.searched
+    later = comp.fit(_segment(comb=False), previous=first)     # the same candidates are folded (and fail)
+    assert later.searched == first.searched
+    assert [c.name for c in later.combs] == [c.name for c in first.combs] and not any(c.present for c in later.combs)
+    # occupied: every tooth of the present comb in its fold range, kept or not
+    occ = comp.occupied(first, "H1")
+    c = next(c for c in first.combs if c.present)
+    assert len(occ) >= int((c.fmax - c.fmin) / c.spacing)

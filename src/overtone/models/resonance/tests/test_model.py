@@ -257,3 +257,20 @@ def test_exclude_from_protected_burst_bit_identical(seed):
                 assert np.array_equal(getattr(x.fit, k), getattr(y.fit, k))
             assert x.fit.R == y.fit.R
     assert np.array_equal(comp.template(a, s0), comp.template(b, s1))
+
+
+def test_census_drops_broad_humps_outside_forests():
+    """A 1.5 Hz-wide hump of the floor is not a line: with max_group it is dropped (reported in .broad); a narrow line
+    next to it is still found."""
+    rng = np.random.default_rng(11)
+    n = int(FS * T)
+    t = np.arange(n) / FS
+    X = np.fft.rfft(rng.standard_normal(n) * np.sqrt(FS / 2))
+    f = np.fft.rfftfreq(n, 1 / FS)
+    X *= np.where((f > 70.5) & (f < 72), 2.0, 1.0)                      # 4 x the floor over 1.5 Hz
+    x = np.fft.irfft(X, n) + 30.0 * np.cos(2 * np.pi * 90.3 * t)
+    c = census(x, np.ones(n), FS, ((20.0, 120.0),), seg=16.0, max_group=1.0, forest_regions=())
+    assert c.broad and all(lo > 69 and hi < 74 for lo, hi, _ in c.broad)
+    assert not any(70 < b.lo < 73 for b in c.bands) and any(b.lo < 90.3 < b.hi for b in c.bands)
+    c2 = census(x, np.ones(n), FS, ((20.0, 120.0),), seg=16.0)              # default: split into bands
+    assert any(70 < b.lo < 73 for b in c2.bands)
