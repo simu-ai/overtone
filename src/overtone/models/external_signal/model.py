@@ -35,14 +35,14 @@ class ExternalSignalComponent(SignalComponent):
     """Kind "signal"; inherits the PSD, matched filter and template machinery of the signal model (v1.3), which the
     leftover check and the comparison with our own search use."""
     name = "external_signal"
-    version = "1.0"
+    version = "1.1"
     kind = "signal"
 
     @classmethod
     def default_settings(cls) -> dict:
         return {**SignalComponent.default_settings(),
                 "event": None,                  # catalogue name (overtone.data.PE_FILES); None: event.name
-                "release": "GWTC-2.1",
+                "release": "auto",              # a pe.RELEASES name; "auto": pe.release_for(event)
                 "sample": "maxL",               # "maxL" or a row index of the posterior samples
                 "calibrate": True,              # apply the sample's calibration spline
                 "amplitude": "common",          # "common": one amplitude refit for all detectors; None: 1
@@ -58,8 +58,9 @@ class ExternalSignalComponent(SignalComponent):
         if self.settings["samples"] is not None:
             s, meta = self.settings["samples"]
             return s, {"release": "injected", "file": None, "label": None, **meta}
-        rel = pe.RELEASES[self.settings["release"]]
-        return pe.load(self.settings["event"] or event.name, rel)
+        name = self.settings["event"] or event.name
+        rel = pe.release_for(name) if self.settings["release"] == "auto" else pe.RELEASES[self.settings["release"]]
+        return pe.load(name, rel)
 
     def strain(self, p, meta, seg: Segment) -> tuple[np.ndarray, float]:
         """Detector strain of sample row ``p`` on ``seg`` (zero outside the protected window)."""

@@ -2,7 +2,7 @@
 
     uv run python scripts/run_event.py GW151226 [--workers 8] [--summary-only]
 
-Writes data/runs/<EVENT>_smart_filters.pkl, <EVENT>_summary.json and <EVENT>_residual_whitened.npz (the
+Writes data/runs/<EVENT>_smart_filters.pkl (with --compact: <EVENT>_states.pkl and <EVENT>_residual_full.npz), <EVENT>_summary.json and <EVENT>_residual_whitened.npz (the
 full-band whitened residual +-32 s around the merger, the stacking input); with the LVK signal also
 <EVENT>_leftover_posterior.npz (the posterior-marginalised leftover per draw and its off-source null). A new event needs one entry in
 overtone.data.EVENTS / _H1_FILES (GPS and the GWOSC 4 kHz file url) and, for the mass comparison, in
@@ -19,7 +19,7 @@ import numpy as np
 
 from overtone.core import Decomposition
 from overtone.data import DATA_DIR
-from overtone.pipeline import fullband_stats, run, save_whitened, summarise, whitened_residual
+from overtone.pipeline import fullband_stats, run, save_residual, save_whitened, summarise, whitened_residual
 
 
 def _jsonable(x):
@@ -47,11 +47,16 @@ def main():
                     help="signal component: auto = the LVK PE sample when the event has a PE file (generic), else ours")
     ap.add_argument("--posterior", type=int, default=100, help="posterior draws for the marginalised leftover (0: off)")
     ap.add_argument("--summary-only", action="store_true", help="re-summarise a saved run, no refit")
+    ap.add_argument("--compact", action="store_true",
+                    help="no full run pickle: save the states only (<run>_states.pkl, the strain is re-downloaded on "
+                         "load) and the full-span residual file <run>_residual_full.npz (pipeline.save_residual)")
     a = ap.parse_args()
     out = DATA_DIR / "runs"
     out.mkdir(parents=True, exist_ok=True)
     stem = f"{a.event}{a.tag}"
     pkl, js = out / f"{stem}_smart_filters.pkl", out / f"{stem}_summary.json"
+    if a.compact:
+        pkl = out / f"{stem}_states.pkl"
     if a.summary_only:
         dec = Decomposition.load(pkl)
         info = json.loads(js.read_text()) if js.exists() else {}
@@ -61,7 +66,7 @@ def main():
     else:
         dec, info = run(a.event, workers=a.workers, drop=tuple(a.drop), config=a.config, signal=a.signal)
         print(f"{a.event}: fit {info['fit_seconds']:.0f} s, {info['passes']} passes, converged {info['converged']}")
-        dec.save(pkl)
+        dec.save(pkl, include_data=not a.compact)
     t = time.perf_counter()
     summary = summarise(dec, info, posterior=a.posterior)
     arrays = summary.pop("_posterior_arrays", None)
@@ -72,6 +77,8 @@ def main():
     wr = whitened_residual(dec)
     summary["fullband"] = fullband_stats(dec, wr)
     save_whitened(dec, out / f"{stem}_residual_whitened.npz", wr)
+    if a.compact:
+        save_residual(dec, out / f"{stem}_residual_full.npz")
     summary["summary_seconds"] = time.perf_counter() - t
     js.write_text(json.dumps(_jsonable(summary), indent=1))
     print(f"wrote {pkl.name}, {js.name}; network SNR {summary['network_snr']:.1f}, "
