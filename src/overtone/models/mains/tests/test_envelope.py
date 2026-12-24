@@ -189,7 +189,7 @@ def test_fixed_hyperparameters_and_old_states():
     old = replace(st, params={k: v for k, v in st.params.items() if k not in ("envelope", "envelope_gate")})
     plain = MainsComponent({"envelope": None})
     assert np.array_equal(plain.template(old, seg), plain.template(replace(st, params={**st.params, "envelope": {}}), seg))
-    assert MainsComponent.version == "1.3"
+    assert MainsComponent.version == "1.4"
     # a detector without an entry gets no envelope
     assert MainsComponent({"envelope": {"H1": "auto"}})._ifo_settings("L1")["envelope"] is None
 

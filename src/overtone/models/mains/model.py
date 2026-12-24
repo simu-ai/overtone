@@ -44,7 +44,7 @@ class HarmonicFit:
 
 class MainsComponent(Component):
     name = "mains"
-    version = "1.3"
+    version = "1.4"
     kind = "noise"
 
     @classmethod
@@ -70,6 +70,12 @@ class MainsComponent(Component):
             "envelope": "auto",
             "envelope_harmonics": (1, 2, 3),
             "envelope_gate": {"min_dlnl": 50.0, "min_gain": 0.05, "z": 2.0},
+            # presence gate (v1.4): track only if the 60 Hz line is strong enough for the tracker to hold its phase.
+            # rho^2 = (excess - 1) * 2 * half * ell: the line's power SNR over one prior correlation time ell (excess:
+            # in-band power within 60 +- half Hz over the floor 1-3 Hz away, 16 s Welch of the faded data). Below
+            # min_snr2 the phase error per ell exceeds ~1/sqrt(min_snr2) = 0.22 rad and the tracker follows noise:
+            # the state is empty (zero template). None: always track (v1.3)
+            "presence": {"min_snr2": 20.0, "half": 0.15},
         }
 
     def _ifo_settings(self, ifo: str) -> dict:
@@ -105,11 +111,48 @@ class MainsComponent(Component):
                            slow=s["slow"], bandwidth=s["bandwidth"], knot_spacing=s["knot_spacing"],
                            iterations=iterations, exclude=exclude)
 
+    def presence(self, segment: Segment) -> dict:
+        """The presence gate's statistic on the faded data (protected samples zeroed): see ``presence``."""
+        x, _ = self._prepare(segment)
+        return self._presence(x, segment.fs, self._ifo_settings(segment.ifo))
+
+    @staticmethod
+    def _presence(x, fs, s) -> dict:
+        from overtone.dsp import line_excess
+        p = s.get("presence")
+        if not p:
+            return {"present": True, "excess": None, "snr2": None, "min_snr2": None}
+        excess = float(line_excess(x, fs, F_NOM, half=p["half"]))
+        snr2 = (excess - 1.0) * 2 * p["half"] * float(s["ell"])
+        return {"present": bool(snr2 >= p["min_snr2"]), "excess": excess, "snr2": float(snr2),
+                "min_snr2": float(p["min_snr2"])}
+
+    @staticmethod
+    def _absent(segment: Segment, gate: dict) -> MainsTrack:
+        """Empty state (no harmonic, zero template) for a detector whose mains line fails the presence gate."""
+        z2 = np.zeros(2)
+        return MainsTrack(t=np.array([0.0, segment.duration]), phi=z2, dfreq=z2, dfreq_rate=z2, phi_std=z2,
+                          dfreq_std=z2, harmonics=(), coeffs=np.zeros((0, 1)), R=np.zeros(0),
+                          Z=np.zeros((0, 2), complex), loglik=0.0, nis=np.zeros(0),
+                          params={"coupling_order": 0, "knot_spacing": None, "extra": [], "envelope": {},
+                                  "envelope_gate": {}, "presence": gate})
+
+    def occupied(self, state: MainsTrack, ifo: str) -> tuple[tuple[float, float], ...]:
+        """+-1 Hz around the tracked harmonics (carrier envelope sidebands reach 60 +- 0.22 Hz) and +-(0.1 + 0.02 n)
+        Hz around the kept template-only ones (their wobble is n x 10-20 mHz); nothing for an absent mains."""
+        out = [(F_NOM * n - 1.0, F_NOM * n + 1.0) for n in state.harmonics]
+        out += [(F_NOM * h.n - (0.1 + 0.02 * h.n), F_NOM * h.n + (0.1 + 0.02 * h.n))
+                for h in state.params.get("extra", [])]
+        return tuple(sorted(out))
+
     def fit(self, segment: Segment, previous=None) -> MainsTrack:
         """Track the mains phase from scratch (``previous`` is ignored, so a refit from scratch equals the
-        driver's result); protected samples are excluded."""
+        driver's result); protected samples are excluded. A detector failing the presence gate gets an empty state."""
         x, use = self._prepare(segment)
         s = self._ifo_settings(segment.ifo)
+        gate = self._presence(x, segment.fs, s)
+        if not gate["present"]:
+            return self._absent(segment, gate)
         track = self._track(x, segment.fs, s, exclude=~use)
         # The band-limiting mask is far from flat over 50-190 Hz, so the couplings fitted on the filtered
         # data are not those of the raw strain. Refit them on the raw (faded) data with the phase held fixed,
@@ -118,7 +161,7 @@ class MainsComponent(Component):
         extra = self._fit_extra(track, x, segment.fs, s)
         envelope, gates = self._fit_envelope(track, x, segment.fs, s, coeffs)
         return replace(track, coeffs=coeffs, params={**track.params, "extra": extra, "envelope": envelope,
-                                                     "envelope_gate": gates})
+                                                     "envelope_gate": gates, "presence": gate})
 
     def _fit_envelope(self, track, x, fs, s, coeffs):
         """Stochastic carrier envelope (amplitude/phase modulation) of the tracked harmonics. Reads only the samples

@@ -92,7 +92,7 @@ def test_protected_edge_does_not_leak(fade, close):
     seg, t = _synthetic()
     seg = seg.with_data(seg.data + 1e5 * np.sin(2 * np.pi * 0.7 * t + 0.3))
     masked = replace(seg, masks=(Interval(1e9 + 30, 1e9 + 34),))
-    comp = MainsComponent({"fade": fade})
+    comp = MainsComponent({"fade": fade, "presence": None})     # without the fade the gate itself sees the step
     c0, c1 = comp.fit(seg).coeffs[[0, 2]], comp.fit(masked).coeffs[[0, 2]]
     err = np.max(np.abs(c1 - c0) / np.abs(c0))
     assert bool(err < 0.05) is close

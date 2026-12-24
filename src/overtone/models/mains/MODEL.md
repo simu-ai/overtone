@@ -2,7 +2,7 @@
 name: mains
 stage: fit
 kind: noise
-version: 1.3
+version: 1.4
 ---
 
 # Mains model
@@ -115,6 +115,22 @@ gain, its standard error)}}). `calibrate` tunes only the tracker prior. The temp
 (`HarmonicFit`: n, basis, coefficients, p-value, CV gain, nuisance amplitude). Settings for a detector with no entry raise
 `KeyError`. The fitted state is a `MainsTrack` (phase, frequency, couplings, log-likelihood).
 
+**Presence gate (v1.4)**: `presence` {min_snr2 20, half 0.15 Hz} (None: always track, v1.3). Before tracking, the
+gate measures the 60 Hz line on the faded data (protected samples zeroed): excess = in-band power within 60 ± half
+Hz over the floor 1–3 Hz away (16 s Welch, `dsp.line_excess`), and rho² = (excess − 1) · 2 half · ell, the line's
+power SNR over one correlation time of the detector's wobble prior. Below min_snr2 = 20 (phase error per ell above
+~1/sqrt(20) = 0.22 rad) the tracker follows noise; the state is then empty (`harmonics` = (), zero template, no
+extra harmonics, `occupied` = ()), and `state.params["presence"]` holds the statistic either way. `occupied(state)`
+gives the bands other line searches must leave alone: ±1 Hz around the tracked harmonics, ±(0.1 + 0.02 n) Hz
+around the kept template-only ones.
+
+Evidence (multi-event run, docs/research/2026-12-23-multi-event.md): with v1.3 the H1 mains of GW170104,
+GW170814 and GW190521 (raw 60 Hz excess 3.9, 1.4, 2.1; rho² 17, 2.2, 6.4) never converged (template change
+0.2–0.9 per pass); the L1 mains of GW170814 (excess 3.9, rho² 28) and GW190521 (3.35, rho² 23) converged and
+removed their line. The threshold 20 separates these five detector-events, but it is set on them (chosen, not
+derived): between rho² 17 and 23 the gate decides on a handful of cases. O1 lines are far above it (excess
+400–3200).
+
 ## Fitting method
 `fit` first zero-fills the protected samples and fades the usable samples next to them to zero with a
 raised-cosine ramp of `fade` seconds. Then it band-limits the strain to `band` (FFT mask with a 2 s end taper; v1.2
@@ -162,7 +178,10 @@ with Nelder-Mead (2 refit iterations, data prepared as in `fit`), one detector a
   H1 identical to 2e-12. Notebook numbers: `Notebooks/smart_filters.ipynb`, mains v1.3 section.
 - Signal safety. (1) Protected window: hard-edged x1000 burst at a sideband frequency inside it, seeds 0-2, auto
   envelope active: full state (including ML hyperparameters and gate statistics) and template identical to the bit
-  (`tests/test_envelope.py`). (2) Signal outside the window: a GW150914-like chirp (Newtonian, Mc 30 Msun, 20-300
+  (`tests/test_envelope.py`). The presence gate (v1.4) reads the faded data only: a x1000 burst on the 60 Hz line
+  inside the window leaves its statistic and decision bit-identical, for an absent and a present line
+  (`tests/test_presence.py`; in a backfitting run with calibration and the resonance census: `tests/test_generic_burst.py`).
+  (2) Signal outside the window: a GW150914-like chirp (Newtonian, Mc 30 Msun, 20-300
   Hz, peak strain 1e-21; 7.5 % of its whitened SNR^2 lies in 55-65 Hz) injected into L1 with its merger 5.0 s,
   4.6 s (its last 0.4 s in the fade) before the window start, 1.6 s after the window end, 60 s before and 300 s
   after the merger. Fraction of the chirp's whitened SNR^2 the mains template absorbs (projection of the template
