@@ -2,7 +2,7 @@
 name: resonance
 stage: research
 kind: noise
-version: 1.0
+version: 1.1
 ---
 
 # Resonance model
@@ -55,8 +55,10 @@ component's own reference modes.
 where env = carrier + IFFT(G · FFT(u)).
 
 - The carrier is the RTS-smoothed carrier states, times h for the g kinds.
-- u is the band's envelope minus the carrier. Missing samples (protected window, guard, ends) are filled with the
-  smoother's prediction first. The series is zero-padded to 2n.
+- u is the band's envelope minus the carrier. Missing samples are filled first (v1.1, `gap_fill`): each interior
+  gap (protected window plus fade and 1 s) by least-squares AR interpolation of u (an AR of `gap_fill` = 24 s of
+  memory, fitted on the observed u of the hour; Janssen et al. 1986), the ends by the smoother's prediction. The
+  series is zero-padded to 2n. See "Gap behaviour" for why not the smoother inside gaps.
 - G = 1 − sqrt(R / (S_L + R)) is the square-root Wiener gain, with S_L the fitted Lorentzian spectrum. The residual
   spectrum is then |1 − G|² (S_L + R) = R: flat at the floor.
   - The smoother mean (G = S_L / (S_L + R)) would leave a Wiener notch: R² / (S_L + R) < R in the line core. With it,
@@ -114,7 +116,10 @@ Settings:
   from pass to pass (the run did not converge in 4 passes). Violin forests (L1 503/515 Hz) are still split.
 - `mains_harmonics`: 20. Always excluded from the census are 60 n ± 1 Hz for n ≤ 3 and 60 n ± (0.1 + 0.02 n) Hz for
   4 ≤ n ≤ 20.
-- `max_modes` 8 per band, `dll` 15, `fade` 0.5 s, `guard` 8 envelope samples, `sweeps` 3.
+- `max_modes` 8 per band, `dll` 15, `fade` 0.5 s, `guard` 8 envelope samples (fit), `sweeps` 3.
+- `template_guard` 0 envelope samples and `gap_fill` 24 s (v1.1): the template step's missing samples (within
+  `template_guard` / fsd + 1 s of a faded sample) and the AR memory of the in-gap fill. `gap_fill=None` restores
+  v1.0 (the smoother's prediction, and the fit's guard, in the template step).
 - `workers` 1: the number of processes for the band fits. The result does not depend on it (tested).
 
 State: `ResonanceState`, holding the `bands` (a list of `BandState`), `census` and `seconds`. Each `BandState` holds:
@@ -145,7 +150,10 @@ plus the census regions when the census is on.
    - Cost cap: bands in decreasing excess up to `census_budget` (cost ∝ fsd · T · (m + 1)², m the significant peaks).
    - Tested: no false alarm on white noise.
 3. **Envelopes.** Per band, the envelope is extracted. Samples within `guard` / fsd + 1 s of any faded sample, and of
-   the ends, are missing: the Kalman filter makes no update there.
+   the ends, are missing for the fit: the Kalman filter makes no update there. The template step (sweeps ≥ 1) uses
+   a narrower set, within `template_guard` / fsd + 1 s: its envelope is extracted with the band's own previous
+   template in-painted into the faded samples (step 4), so the fade no longer pulls the envelope down next to
+   the gap.
 4. **Sweeps** (backfitting between bands):
    - Sweep 0: fixed sinusoids at the Welch peaks inside each band's own interval.
    - Sweep 1: greedy ML build of the band's kind, starting from the strongest peak.
@@ -162,7 +170,8 @@ plus the census regions when the census is on.
    - FWHM in [0.05 / T, 0.05 Hz];
    - R in [0.5, 2] × the local white level (median / ln 2 of the periodogram of the longest clean stretch, over the
      band's own interval).
-6. **Template**: the smoother plus the square-root-Wiener filter (Model).
+6. **Template**: the smoother's carrier plus the square-root-Wiener filter of u, with the gaps of u filled by AR
+   interpolation (Model).
 
 `previous` is ignored: the fit is deterministic and a refit from scratch equals the driver's result (tested). No
 held-out data are used in production: the kind is a setting, and model selection by held-out prediction was done in
@@ -170,7 +179,8 @@ round 2A only.
 
 ## Signal safety
 - Nothing after step 1 reads a protected sample. The census only uses Welch segments without any faded sample, and the
-  Kalman filter treats the guard as missing.
+  Kalman filter treats the guard as missing. The AR fill is fitted on, and interpolates from, observed envelope
+  samples only; the in-painted template comes from earlier sweeps.
 - A hard-edged burst of 1000 × the noise rms inside the protected window leaves all of these bit-identical
   (`np.array_equal`; seeds 0–2, with the census on and a carrier in the census region):
   - the census bands;
@@ -183,9 +193,11 @@ round 2A only.
   gate), calibration (presence gate) and the census-only resonance every template is (`tests/test_generic_burst.py`).
 - On the real H1 hour, a GW150914-like chirp cut to the window leaves the template bit-identical (round 2A, and the
   table below).
-- Inside the window the template is the smoother's prediction across window + guard (~23 s). Its posterior variance is
-  kept in `BandState.variance`. For an SNR-24 36+36 M☉ chirp, the prediction's 1σ error is 0.03 in matched-filter SNR,
-  against ~0.08 if the lines were left in (round 2A).
+- Inside the window the template is a prediction: v1.0 the smoother's across window + guard (~23 s for −4…+1 s),
+  v1.1 the AR interpolation across window + fade + 1 s each side (~8 s). `BandState.variance` keeps the Kalman
+  smoother's posterior variance over the fit's missing samples (an upper bound where a Lorentzian at the width
+  bound stands in for a steady line, see "Gap behaviour"). For an SNR-24 36+36 M☉ chirp, the v1.0 prediction's 1σ
+  error is 0.03 in matched-filter SNR, against ~0.08 if the lines were left in (round 2A).
 
 ## Signal absorption (injections; `docs/research/resonance-injections/inject.py`)
 With the stochastic part subtracted, each band is a reduced-sensitivity band. The residual responds to anything
@@ -251,6 +263,23 @@ census on).
   the mains model has no term at 59.52 Hz, and the notebook checks that no mains harmonic, calibration line or kept
   comb tooth lies inside any resonance band.
 - **Round-2A model selection** (held-out prediction) is in `docs/research/2026-12-24-uniform-r2a.md`.
+
+## Gap behaviour (v1.1; `docs/research/2026-12-25-line-gap.md`)
+The template must continue the lines across the protected window as the data do. Measured with a held-out fake gap:
+a second protected interval of the same length placed off-source (+300 s), where the data are known; the residual's
+band power in every fitted band, normalised by its off-source mean, averaged over the bands, within the gap ± 20 s
+(1 = the off-gap level).
+
+- **v1.0 failed.** Within the window, the guard (8 envelope samples + 1 s each side, ~23–32 s in all) and the fade, the
+  template was the Kalman smoother's prediction. A Lorentzian prediction relaxes to the carrier within
+  ~1 / (π γ). Where the C kind describes a steady but non-Lorentzian line (a slow drift or modulation) by a carrier
+  plus a pedestal at or near the 50 mHz width bound, the prediction loses most of the line inside the gap while
+  the square-root-Wiener template removes it outside. GW190517 H1 504.8 Hz and GW151226 H1 508.6 Hz were this.
+- **v1.1** fills the gaps of u by AR interpolation, which continues such a line from both sides, and extracts the
+  template's envelope with the own template in-painted, so the template guard can be 0 (only fade + 1 s missing).
+- Synthetic regression test (`test_fake_gap_line_continued_across_the_gap`): a line wandering by ±0.03 Hz, gap ± 10 s
+  band power / off-gap 70–86 (v1.0) → 1.1–1.7 (v1.1).
+- The real-data numbers per event are in the report.
 
 ## Known limits
 - The kind is fixed per band (C). Cg would remove more of the loudest violin modes' gain wobble in held-out tests, but

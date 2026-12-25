@@ -285,3 +285,54 @@ def test_census_band_padding_stops_at_excluded_bands():
     c = census(x, np.ones(n), FS, ((20.0, 120.0),), seg=16.0, exclude=((50.1, 50.3),))
     b = next(b for b in c.bands if b.lo < 50.0 < b.hi)
     assert b.hi <= 50.1 and b.lo < 49.95
+
+
+def test_lsar_fill_continues_a_steady_line_across_a_gap():
+    """AR interpolation of a sum of steady complex sinusoids across a 20-sample gap: error at the noise level; the
+    observed samples and a run touching an end are left as they are."""
+    from overtone.models.resonance.fit import lsar_fill
+    rng = np.random.default_rng(3)
+    k = np.arange(2000)
+    clean = 5 * np.exp(2j * np.pi * 0.04 * k) + 3 * np.exp(-2j * np.pi * 0.11 * k + 1.0)
+    y = clean + 0.3 * (rng.standard_normal(len(k)) + 1j * rng.standard_normal(len(k)))
+    miss = np.zeros(len(k), bool)
+    miss[1000:1020] = True
+    miss[-5:] = True
+    out = lsar_fill(np.where(miss, 0, y), miss, 24)
+    assert np.array_equal(out[~miss], y[~miss])
+    assert np.all(out[-5:] == 0)
+    assert np.mean(np.abs(out[1000:1020] - clean[1000:1020]) ** 2) < 0.18 * 2     # noise variance 0.18
+
+
+def _drifting_line(seed):
+    """White noise plus a steady line at 40.9 Hz whose frequency wanders by +-0.03 Hz over ~40-90 s: deterministic
+    and steady across any gap, but the C kind describes it as a carrier plus a ~5 mHz Lorentzian pedestal."""
+    rng = np.random.default_rng(seed)
+    n = int(FS * T)
+    t = np.arange(n) / FS
+    x = rng.standard_normal(n) * np.sqrt(FS / 2)
+    ph = 2 * np.pi * np.cumsum(0.03 * np.sin(2 * np.pi * t / 37) + 0.02 * np.sin(2 * np.pi * t / 91 + 1)) / FS
+    return x + 20 * np.cos(2 * np.pi * 40.9 * t + ph)
+
+
+@pytest.mark.parametrize("seed", [3, 4])
+def test_fake_gap_line_continued_across_the_gap(seed):
+    """Held-out gap: a second protected interval where the data are known. The residual's band power around it
+    stays near the off-gap level (v1.0, the smoother's fill, left 70-80 x the floor there)."""
+    masks = (Interval(1e9 + 100, 1e9 + 105), WINDOW)
+    x = _drifting_line(seed)
+    s = Segment(x, FS, 1e9, "H1", "synthetic", masks=masks)
+    t = np.arange(len(x)) / FS
+    near, off = (t > 290) & (t < 315), (t > 150) & (t < 250)
+
+    def ratio(**kw):
+        comp = _component(sweeps=3, **kw)
+        r = x - comp.template(comp.fit(s), s)
+        X = np.fft.rfft(r)
+        f = np.fft.rfftfreq(len(r), 1 / FS)
+        X[(f < 40.6) | (f > 41.2)] = 0
+        e = np.fft.irfft(X, len(r)) ** 2
+        return e[near].mean() / e[off].mean()
+
+    assert ratio() < 2.0
+    assert ratio(gap_fill=None) > 20.0
