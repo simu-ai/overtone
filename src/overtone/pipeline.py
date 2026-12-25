@@ -338,10 +338,14 @@ def _family_points(sig, family):
     return sorted(points)
 
 
-def _leftover_scan(dec, residuals=None, half=256.0, window=0.005, family=LEFTOVER_FAMILY, keep=False):
+def _leftover_scan(dec, residuals=None, half=256.0, window=0.005, family=LEFTOVER_FAMILY, keep=False, keep_at=(),
+                   psd_residuals=None):
     """The leftover check's scan (see :func:`leftover`). ``residuals``: {ifo: array} instead of dec.residual.
     ``keep``: also return, per template, the complex z of each detector on the on-source block +- 2 max_delay
-    (the input of :func:`posterior_leftover`'s linear update)."""
+    (the input of :func:`posterior_leftover`'s linear update). ``keep_at``: window indices whose blocks are kept
+    the same way (``kept_at``: {window: [per template {ifo: z}]}; overtone.combine.injection_null).
+    ``psd_residuals``: {ifo: array} to estimate the PSD from instead of the scanned residuals (e.g. the ungated
+    residual when the scanned one is gated)."""
     from dataclasses import replace
     from pycbc.filter import sigma
     from overtone.models.signal.model import _condition, _series, chirp_mass, inband_duration
@@ -355,7 +359,8 @@ def _leftover_scan(dec, residuals=None, half=256.0, window=0.005, family=LEFTOVE
         r = dec.residual(ifo) if residuals is None else residuals[ifo]
         rseg = replace(seg, data=r)
         data[ifo] = _condition(_series(rseg, event.gps - half, event.gps + half))
-        psds[ifo] = comp._psd(rseg, event.gps, data[ifo].delta_f, len(data[ifo]) // 2 + 1)
+        pseg = rseg if psd_residuals is None else replace(seg, data=psd_residuals[ifo])
+        psds[ifo] = comp._psd(pseg, event.gps, data[ifo].delta_f, len(data[ifo]) // 2 + 1)
     starts = {float(d.start_time) for d in data.values()}
     lens = {len(d) for d in data.values()}
     if len(starts) > 1 or len(lens) > 1:
@@ -369,6 +374,7 @@ def _leftover_scan(dec, residuals=None, half=256.0, window=0.005, family=LEFTOVE
     used, longest = [], 0.0
     t_first = None
     kept, sigmas = [], []
+    kept_at = {int(w): [] for w in keep_at}
     for m_1, m_2, c in points:
         try:
             snrs = comp._snr(m_1, m_2, data, psds, c)
@@ -395,8 +401,12 @@ def _leftover_scan(dec, residuals=None, half=256.0, window=0.005, family=LEFTOVE
             wide = maximum_filter1d(a[i], 2 * hd + 1, mode="constant", cval=0.0)
             b = wide[k0:k0 + nb * nw].reshape(nb, nw).max(axis=1)
             zmax[i] = b if zmax[i] is None else np.maximum(zmax[i], b)
-        if keep:
-            kept.append({i: snrs[i][0].numpy()[sl].copy() for i in ifos})
+        for w in kept_at:
+            j = k0 + int(w) * nw
+            kept_at[w].append({i: snrs[i][0].numpy()[j - 2 * hd:j + nw + 2 * hd].copy() for i in ifos})
+        if keep or kept_at:
+            if keep:
+                kept.append({i: snrs[i][0].numpy()[sl].copy() for i in ifos})
             sigmas.append({i: float(sigma(snrs[i][1], psd=psds[i], low_frequency_cutoff=comp.settings["f_lower"]))
                            for i in ifos})
     if not used:
@@ -411,9 +421,10 @@ def _leftover_scan(dec, residuals=None, half=256.0, window=0.005, family=LEFTOVE
             (centres - window - longest - 1.0 > t_first)
     null = np.flatnonzero(clear)
     scan = {"ifos": ifos, "netmax": netmax, "zmax": zmax, "on": on, "null": null, "used": used, "psds": psds,
-            "dt": dt, "hd": hd, "nw": nw, "comp": comp}
-    if keep:
-        scan.update(kept=kept, sigmas=sigmas, t_slice0=t_first + (j0 - 2 * hd) * dt)
+            "dt": dt, "hd": hd, "nw": nw, "comp": comp, "centres": centres, "t_on": t_on, "longest": longest,
+            "protected": (p0, p1)}
+    if keep or kept_at:
+        scan.update(kept=kept, sigmas=sigmas, t_slice0=t_first + (j0 - 2 * hd) * dt, kept_at=kept_at)
     return scan
 
 
