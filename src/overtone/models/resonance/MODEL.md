@@ -279,7 +279,24 @@ band power in every fitted band, normalised by its off-source mean, averaged ove
   template's envelope with the own template in-painted, so the template guard can be 0 (only fade + 1 s missing).
 - Synthetic regression test (`test_fake_gap_line_continued_across_the_gap`): a line wandering by ±0.03 Hz, gap ± 10 s
   band power / off-gap 70–86 (v1.0) → 1.1–1.7 (v1.1).
-- The real-data numbers per event are in the report.
+- Real data (fake gap +300 s, +600 s for GW190517 L1; saved v1.0 runs' partial residuals; `fakegap.py` in
+  `docs/research/line-gap/code/`), band power within the gap ± 20 s, v1.0 → v1.1, and the level there without a gap:
+
+  | | v1.0 | v1.1 | no gap |
+  |---|---|---|---|
+  | GW190517 H1 (104 bands) | 23.5 | 0.92 | 0.87 |
+  | GW190720 L1 (68) | 162 | 0.98 | 0.86 |
+  | GW150914 H1 (92) | 5.09 | 0.99 | 0.95 |
+  | GW151226 H1 (94) | 2.05 | 1.12 | 0.99 |
+  | GW151226 L1 (100) | 1.75 | 1.07 | 1.01 |
+  | GW190517 L1 (68) | 1.46 | 1.01 | 0.97 |
+  | GW150914 L1 (104) | 1.25 | 0.94 | 0.88 |
+
+  What is left is mostly genuinely stochastic lines (GW151226 H1 40.94 Hz: FWHM 0.7–1.6 mHz, 6 × its off-gap
+  level in v1.1, 18 × in v1.0). Single worst bands, v1.0 → v1.1: GW190517 H1 504.41–504.79 Hz 1223 → < 1.5,
+  GW190720 L1 508.38–508.66 Hz 7638 → 4.5. `template_guard` 2 instead of 0 gives 0.94–1.16 on the same events.
+- The other line components (mains, calibration, comb) do not drift across a gap: same test, fake-gap / no-gap
+  within +10 % (their template change there is ≤ 5 % of the floor).
 
 ## Known limits
 - The kind is fixed per band (C). Cg would remove more of the loudest violin modes' gain wobble in held-out tests, but

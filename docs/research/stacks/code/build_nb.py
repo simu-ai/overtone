@@ -54,4 +54,28 @@ rows = [{"injection": k, **r} for k, v in R["noviolin"]["injections"].items() fo
 display(pd.DataFrame(rows).pivot(index="rho", columns="injection", values="p_global").round(4))
 display(Image(D / "sensitivity.png"))
 """)
+md(r"""
+## 4. Re-run with the fixed line model (resonance v1.1, `docs/research/2026-12-25-line-gap.md`)
+
+Sections 1–3 are v1.0. All 39 events were re-run with the resonance model that continues the lines across the
+protected window, then masks, nulls and the stacks were redone (`STACKS_KEEP_ALL=1 STACKS_OUT=docs/research/stacks/v1`,
+`STACKS_MAIN=full`). GW190517 H1 is back in, and the main variant is `full`: every cell, violin band kept.
+""")
+code(r"""
+V1 = D / "v1"
+R1 = {v: json.loads((V1 / f"results_{v}.json").read_text()) for v in ("full", "noviolin")}
+rows = []
+for v in ("full", "noviolin"):
+    for k, s in R1[v]["stacks"].items():
+        rows.append({"variant": v, "stack": k, "max z": s["zmax"], "global p": s["p_global"],
+                     "min z": s.get("zmin"), "p deficit": s.get("p_global_deficit")})
+print(R1["full"]["n_det"], "detector-events")
+pd.DataFrame(rows).round(3)
+""")
+code(r"""
+display(Image(V1 / "stacks.png")); display(Image(V1 / "nulls.png")); display(Image(V1 / "sensitivity.png"))
+LG = Path("..") / "docs/research/line-gap"
+print(json.dumps(json.loads((LG / "before_after.json").read_text()), indent=1)[:4000])
+display(Image(LG / "before_after.png")); display(Image(LG / "lines.png"))
+""")
 nbf.write(nb, ROOT / "Notebooks/stacks.ipynb")
