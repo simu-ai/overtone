@@ -2,7 +2,7 @@
 name: signal
 stage: research
 kind: signal
-version: 1.3
+version: 1.3.1
 ---
 
 # Signal model

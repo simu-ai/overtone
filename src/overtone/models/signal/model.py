@@ -116,7 +116,7 @@ def _sliding_max(x: np.ndarray, half: int) -> np.ndarray:
 
 class SignalComponent(Component):
     name = "signal"
-    version = "1.3"
+    version = "1.3.1"
     kind = "signal"
 
     @classmethod
@@ -166,8 +166,8 @@ class SignalComponent(Component):
         over-subtracts (a notch below the floor in a line core) must not make the matched filter trust those
         bins more than the noise floor."""
         end = _protected_start(seg, gps) - PSD_GAP
-        pieces = [_series(seg, end - self.settings["psd_span"], end)]
-        if pieces[0].duration < MIN_PSD:
+        pieces = [_series(seg, end - self.settings["psd_span"], end)] if end - seg.t0 >= MIN_PSD else []
+        if not pieces or pieces[0].duration < MIN_PSD:           # v1.3.1: also when the span starts after `end`
             pieces = [ts for ts in _unprotected_runs(seg) if ts.duration >= MIN_PSD]
             if not pieces:
                 raise ValueError(f"signal: {seg.ifo} has no {MIN_PSD:g} s of unprotected data for the PSD")
