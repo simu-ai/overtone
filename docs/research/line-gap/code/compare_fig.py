@@ -80,8 +80,10 @@ for v in ("v1.0", "v1.1"):
                 p = np.sort(list(s["p_per_event"][k].values()))
                 ax[2].plot(p, np.arange(1, len(p) + 1) / len(p), color=C[v], ls=ls, drawstyle="steps-post",
                            label=f"{v} {k} (KS p {s['p'][k]['ks_p']:.2f})")
-ticks = [k for k, t in enumerate(tc) if np.any(np.isclose(t, (-1.75, -0.875, -0.3, 0.0, 0.3, 0.875), atol=0.03))]
-ax[0].set_xticks(ticks, [f"{tc[k]:.2g}" for k in ticks])
+ticks = [k for k, t in enumerate(tc) if np.any(np.isclose(t, (-1.75, -0.3, 0.3, 0.875), atol=0.03))]
+k0 = int(np.argmin(np.abs(tc)))
+ticks = sorted(ticks + [k0])
+ax[0].set_xticks(ticks, [f"{tc[k]:.2g}" if k != k0 else "0" for k in ticks])
 ax[0].axhline(0, color="0.6", lw=0.5)
 ax[0].set_xlabel("time bin centre [s from merger] (stack 1, non-uniform bins)")
 ax[0].set_ylabel("stacked on-source / null mean − 1 [%]")
