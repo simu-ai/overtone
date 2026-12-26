@@ -35,7 +35,7 @@ class ExternalSignalComponent(SignalComponent):
     """Kind "signal"; inherits the PSD, matched filter and template machinery of the signal model (v1.3), which the
     leftover check and the comparison with our own search use."""
     name = "external_signal"
-    version = "1.1"
+    version = "1.2"
     kind = "signal"
 
     @classmethod
@@ -66,6 +66,8 @@ class ExternalSignalComponent(SignalComponent):
         """Detector strain of sample row ``p`` on ``seg`` (zero outside the protected window)."""
         rel = pe.RELEASES.get(meta.get("release"))
         settings = rel.waveform if rel else waveform.LEGACY
+        if settings is None:                    # the release leaves the flags to the file (GWTC-4.0)
+            settings = meta.get("flags", {})
         prot = [m for m in seg.masks if m.purpose == "protected"]
         if not prot:
             raise ValueError("external_signal: the segment has no protected window")
@@ -129,7 +131,7 @@ class ExternalSignalComponent(SignalComponent):
             t_peaks = {ifo: previous[ifo].t_peak for ifo in h}
         else:
             t_peaks = self.peak_times(p, event, hs, psds, m1, m2, chi)
-        prov = {k_: meta.get(k_) for k_ in ("release", "file", "label", "approximant", "f_ref", "event")}
+        prov = {k_: meta.get(k_) for k_ in ("release", "file", "label", "approximant", "f_ref", "event", "flags")}
         prov.update(sample=k, sample_choice=self.settings["sample"], calibrate=self.settings["calibrate"],
                     amplitude=self.settings["amplitude"],
                     log_likelihood=float(p["log_likelihood"]) if "log_likelihood" in p.dtype.names else None)

@@ -2,7 +2,7 @@
 name: external_signal
 stage: research
 kind: signal
-version: 1.1
+version: 1.2
 ---
 
 # External signal model (LVK posterior sample)
@@ -32,7 +32,7 @@ GW190521; these match within 0.1 %).
 ## Parameters
 Settings: the signal model's (`f_lower` 20 Hz for the matched filter, `window`, `psd_span`, `max_delay`,
 `approximant` IMRPhenomD for the peak time and the leftover family) plus `event` (catalogue name; None: the event's
-name), `release` "auto" (GWTC-3 for O3b events, GPS ≥ 1256655618, else GWTC-2.1; v1.1) or a release name, `sample` "maxL" (largest `log_likelihood`) or a row index, `calibrate` True,
+name), `release` "auto" (GWTC-4.0 for O4a events, GPS ≥ 1368975618, v1.2; GWTC-3 for O3b events, GPS ≥ 1256655618, else GWTC-2.1; v1.1) or a release name, `sample` "maxL" (largest `log_likelihood`) or a row index, `calibrate` True,
 `amplitude` "common", `f_min` 15 Hz, `taper` (15, 18) Hz, `samples` (tests only: a structured array and metadata).
 
 State per detector: `ExternalSignalState`, a `SignalState` with the sample's detector-frame `m1`, `m2` and `chi` =
@@ -50,6 +50,16 @@ PE files are fetched once from the release's Zenodo record into `data/pe/` (giti
 generic configuration uses this model for every event with a PE file and falls back to the `signal` search
 otherwise (`overtone.pipeline.signal_choice`).
 
+**GWTC-4.0 (v1.2).** Zenodo 17602505 (the 2026-05 rerun files, version 38214bd95_724). The analysis is the first
+present of `C00:IMRPhenomXPHM-SpinTaylor`, `C00:IMRPhenomXPHM` (`Release.labels`); SEOBNRv5PHM, NRSur7dq4 and the
+Mixed sets are not used (lalsimulation's ChooseFDWaveform cannot generate them here). The waveform flags are read
+from the analysis' `meta_data/approximant_flags` (`Release.waveform` None; O4a: PhenomXPrecVersion 320,
+PhenomXHMReleaseVersion 122022, PhenomXPFinalSpinMod 2) and inserted by name. Check: the max-L sample's H1
+optimal SNR with the file's PSD is reproduced to 1e-3 (GW240109: 10.172 / 10.172; legacy flags give 10.06).
+**Slim files.** Files downloaded from v1.2 on are reduced to the chosen analysis (`pe.slim`: posterior samples,
+meta data, config; ~15–30 MB instead of 60–300 MB) and stored as `<file stem>.slim.h5`; a full file already on
+disk is preferred.
+
 ## Fitting method
 `fit_event` only. The PSD is the signal model's (`_psd`, once per run, reused from `previous`). The waveform is
 generated once per run and detector (cached); each pass only refits the common amplitude.
@@ -61,6 +71,6 @@ factor, zero-lag peak on our data |Δt| ≤ 0.7 ms and phase ≤ 0.11 rad, legac
 (amplitude recovery, zero outside the protected window, peak time, sample choice).
 
 ## References
-GWTC-2.1 PE data release, Zenodo 6513631; GWTC-3 PE data release, Zenodo 8177023 (v2 files; same bilby 1.0.4
+GWTC-2.1 PE data release, Zenodo 6513631; GWTC-4.0 PE data release, Zenodo 17602505; GWTC-3 PE data release, Zenodo 8177023 (v2 files; same bilby 1.0.4
 generator, label C01:IMRPhenomXPHM, legacy flags assumed for its lalsimulation of the time); bilby 1.0.4 / bilby_pipe 1.0.2 waveform conventions; LALSimulation
 IMRPhenomXPHM (Pratten et al. 2021).

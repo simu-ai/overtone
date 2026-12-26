@@ -20,14 +20,18 @@ import numpy as np
 LEGACY = {"prec": 223, "hm": 122019, "fsm": 3}
 
 
+_SHORT = {"prec": "PhenomXPrecVersion", "hm": "PhenomXHMReleaseVersion", "fsm": "PhenomXPFinalSpinMod"}
+
+
 def _laldict(settings):
+    """LAL dict of waveform flags: ``settings`` maps a flag to its value, either by the short names of LEGACY
+    (prec, hm, fsm) or by the LAL name as a PE file's ``approximant_flags`` stores it (e.g. PhenomXPrecVersion),
+    inserted with SimInspiralWaveformParamsInsert<name>."""
     import lal
     import lalsimulation as ls
     d = lal.CreateDict()
-    if settings:
-        ls.SimInspiralWaveformParamsInsertPhenomXPrecVersion(d, settings["prec"])
-        ls.SimInspiralWaveformParamsInsertPhenomXHMReleaseVersion(d, settings["hm"])
-        ls.SimInspiralWaveformParamsInsertPhenomXPFinalSpinMod(d, settings["fsm"])
+    for k, v in (settings or {}).items():
+        getattr(ls, f"SimInspiralWaveformParamsInsert{_SHORT.get(k, k)}")(d, int(v))
     return d
 
 
