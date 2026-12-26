@@ -48,3 +48,26 @@ def test_laldict_accepts_short_and_lal_names():
     d = waveform._laldict({"PhenomXPrecVersion": 320, "hm": 122019})
     assert ls.SimInspiralWaveformParamsLookupPhenomXPrecVersion(d) == 320
     assert ls.SimInspiralWaveformParamsLookupPhenomXHMReleaseVersion(d) == 122019
+
+
+def test_regrid_keeps_the_analysis_window_and_the_common_frequencies():
+    import numpy as np
+    from overtone.models.external_signal import waveform
+    fs, dur, post, T = 256.0, 8.0, 2.0, 32.0
+    n_gen, n = int(fs * dur), int(fs * T)
+    x = np.zeros(n_gen)
+    x[n_gen - int(5 * fs)] = 1.0            # t = -5 s (inspiral side, wrapped to the end)
+    x[int(1 * fs)] = 0.5                    # t = +1 s (inside the post-trigger part)
+    h = np.fft.rfft(x)
+    y = np.fft.irfft(waveform.regrid(h, 1 / dur, 1 / T, fs, post), n)
+    assert np.flatnonzero(np.abs(y) > 1e-9).tolist() == [int(1 * fs), n - int(5 * fs)]
+    assert np.allclose(waveform.regrid(h, 1 / dur, 1 / T, fs, post)[:: int(T / dur)], h)
+
+
+def test_resolution_rule():
+    from overtone.models.external_signal.model import ExternalSignalComponent as C
+    o4a = {"f_start": 13.33, "f_low": 20.0, "duration": 32.0, "post_trigger": 2.0}
+    assert C.resolution(o4a, 13.33) == (32.0, 2.0)
+    assert C.resolution({**o4a, "f_start": 20.93}, 15.0) is None     # starting below the PE's start: own grid
+    assert C.resolution({"f_low": 20.0, "duration": 4.0}, 15.0) is None   # GWTC-2.1 / 3 from 15 Hz
+    assert C.resolution({"f_low": 20.0}, 20.0) is None                # no duration in the file

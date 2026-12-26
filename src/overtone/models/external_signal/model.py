@@ -35,7 +35,7 @@ class ExternalSignalComponent(SignalComponent):
     """Kind "signal"; inherits the PSD, matched filter and template machinery of the signal model (v1.3), which the
     leftover check and the comparison with our own search use."""
     name = "external_signal"
-    version = "1.2"
+    version = "1.3"
     kind = "signal"
 
     @classmethod
@@ -77,7 +77,22 @@ class ExternalSignalComponent(SignalComponent):
         f_min = min(self.settings["f_min"], meta.get("f_start", np.inf))
         return waveform.strain_on_segment(p, meta["f_ref"], seg, window, f_min=f_min,
                                           taper=self.settings["taper"], calibrate=self.settings["calibrate"],
-                                          settings=settings, approximant=meta.get("approximant", "IMRPhenomXPHM"))
+                                          settings=settings, approximant=meta.get("approximant", "IMRPhenomXPHM"),
+                                          resolution=self.resolution(meta, f_min))
+
+    @staticmethod
+    def resolution(meta, f_min) -> tuple[float, float] | None:
+        """(duration, post-trigger duration) of the PE analysis when the waveform is generated on its grid, else
+        None. v1.3: on the analysis' own grid df = 1/duration whenever the file gives the duration and the waveform
+        starts no lower than the analysis' own start frequency (f_start, else f_low), so it fits the analysis'
+        window as it did in the PE (GWTC-4.0: from 13.33 Hz; the SpinTaylor precession depends on df, see
+        waveform.strain_on_segment). GWTC-2.1 / GWTC-3 start at 15 Hz, below their 20 Hz, and keep the chunk's grid
+        (their PrecVersion 223 waveforms do not depend on df: overlap 1 - 2e-6)."""
+        if "duration" not in meta:
+            return None
+        if f_min < meta.get("f_start", meta.get("f_low", np.inf)) - 1e-9:
+            return None
+        return meta["duration"], meta.get("post_trigger", 2.0)
 
     def peak_times(self, p, event: Event, hs: dict, psds: dict, m1: float, m2: float, chi: float,
                    search: float = 0.02) -> dict[str, float]:
@@ -135,7 +150,8 @@ class ExternalSignalComponent(SignalComponent):
         else:
             t_peaks = self.peak_times(p, event, hs, psds, m1, m2, chi)
         prov = {k_: meta.get(k_) for k_ in ("release", "file", "label", "approximant", "f_ref", "event", "flags")}
-        prov.update(sample=k, sample_choice=self.settings["sample"], calibrate=self.settings["calibrate"],
+        prov.update(resolution=self.resolution(meta, min(self.settings["f_min"], meta.get("f_start", np.inf))),
+                    sample=k, sample_choice=self.settings["sample"], calibrate=self.settings["calibrate"],
                     amplitude=self.settings["amplitude"],
                     log_likelihood=float(p["log_likelihood"]) if "log_likelihood" in p.dtype.names else None)
         states = {}
