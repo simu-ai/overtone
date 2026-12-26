@@ -65,6 +65,12 @@ high-passed at 15 Hz and matched-filtered as in notebook 2 (commit 54e547a).
 - **Joint peak.** Maximise `sum_i |z_i(t_i)|^2` with `|t_i - t_ref| <= max_delay`, not each detector alone.
 - The signal is not a noise component: it fits inside the protected window, where the merger is.
 
+- **v1.3.1 (robustness, batch2).** The one-off PSD falls back to the unprotected stretches when a cropped span
+  starts inside the 16 s PSD gap (before: an empty series raised; GW190725_174728 and three O4a events). A template
+  longer than the data window (light binaries from f_lower 20 Hz, e.g. GW230627_015337, M_c,det 6.4 Msun) keeps its
+  last samples, the merger end, with a 1 s sin² taper at the new start (before: ValueError). Runs that worked are
+  unchanged.
+
 ## Evidence
 - Synthetic: 36+36 Msun injection in white noise, SNR 20 (H1) and 15 (L1, +7 ms, sign flipped) is recovered
   (masses on the coarse 2 Msun grid, |SNR| within 10%, delay within 1 ms).
