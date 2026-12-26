@@ -5,6 +5,7 @@ uv run python docs/research/stacks/code/stack.py
 uv run python docs/research/stacks/code/stack.py [noviolin|full]
 Output: docs/research/stacks/results_<variant>.{json,npz}"""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,9 +15,12 @@ import numpy as np
 
 import lib
 
-SCR = Path("/private/tmp/claude-501/s/888114121113/scratchpad/stacks/maps")
+SCR = Path(os.environ.get("STACKS_SCR", "/private/tmp/claude-501/s/888114121113/scratchpad/stacks/maps"))
 OUT = HERE.parent
-PARAMS = json.loads((OUT / "params.json").read_text())
+# STACKS_OUT: results directory (default docs/research/stacks; the line-gap re-run writes stacks/v1)
+OUT = Path(os.environ.get("STACKS_OUT", OUT))
+OUT.mkdir(parents=True, exist_ok=True)
+PARAMS = json.loads((HERE.parent / "params.json").read_text())
 N_NULL = 5000
 M_FIT = (1, 8, 15)        # fitted directions for the expected deficit: our amplitude refit; LVK max-L (lin ~8, lin_01 ~15)
 RHO = (0, 1, 2, 3, 4, 5, 6, 8, 10)

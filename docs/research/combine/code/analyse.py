@@ -4,6 +4,7 @@ pvalues.png,depletion.png}.
 
 uv run python docs/research/combine/code/analyse.py"""
 import json
+import os
 import sys
 import warnings
 from pathlib import Path
@@ -22,6 +23,9 @@ import runs
 from overtone.pipeline import combine_leftover
 
 HERE = Path(__file__).resolve().parents[1]
+# COMBINE_OUT: output directory (default docs/research/combine; the line-gap re-run writes combine/v1)
+HERE = Path(os.environ.get("COMBINE_OUT", HERE))
+HERE.mkdir(parents=True, exist_ok=True)
 H1C, L1C = "#d6604d", "#4393c3"
 VARIANTS = ("naive", "amp", "lin", "lin_time", "lin_02", "lin_01", "own")
 BINS = ((0.0, 0.006), (0.006, 0.02), (0.02, 0.05), (0.05, 0.1), (0.1, 0.2), (0.2, 0.5), (0.5, 1.0), (1.0, 2.0),

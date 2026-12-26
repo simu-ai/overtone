@@ -9,8 +9,10 @@ estimate of the stochastic part, which leaves the residual flat at the floor (no
 Signal safety: protected samples (and the segment's first/last sample) are zeroed with a 0.5 s raised-cosine fade
 before anything else, and the census only reads fully usable Welch segments; nothing downstream reads them, so a
 burst inside the window cannot change the fit. Envelope samples within `guard` of a faded sample are missing in the
-Kalman (no update). Inside the window the template is the smoother's prediction from both sides (filtered by G),
-with its variance kept in the state. `previous` is not used: a refit from scratch equals the driver's result.
+Kalman fit (no update). Inside the window the template is an AR interpolation of the envelope from both sides
+(v1.1; filtered by G), fitted on observed samples only: the Lorentzian smoother's prediction (v1.0) relaxes to zero
+across the gap where a pedestal at the width bound stands in for a steady line. The smoother's variance is kept in
+the state. `previous` is not used: a refit from scratch equals the driver's result.
 """
 from __future__ import annotations
 
@@ -72,8 +74,9 @@ def _floor_psd(X, N, fs, lo, hi, side=2.0):
     return float(np.median(2 * np.abs(X[j]) ** 2 / (fs * N)) / np.log(2))
 
 
-def _fit_band(y, miss, g, fsd, T, kind, prev, sweep, allowed, max_modes, dll):
-    """One band, one sweep (module level so that a process pool can run it)."""
+def _fit_band(y, miss, g, fsd, T, kind, prev, sweep, allowed, max_modes, dll, miss_t=None, fill=None):
+    """One band, one sweep (module level so that a process pool can run it). ``miss_t``: the missing samples of the
+    template step (default ``miss``); ``fill``: the AR order of the in-gap fill (None: the smoother's prediction)."""
     Rx = local_R(y, miss, fsd, allowed)
     gk = g if kind.endswith("g") else None
     if sweep == 0:          # fixed sinusoids first (cannot absorb a neighbouring band's line)
@@ -95,13 +98,14 @@ def _fit_band(y, miss, g, fsd, T, kind, prev, sweep, allowed, max_modes, dll):
     # (biased high by a strong line's skirts) and the floor 2 Hz either side (= 1 in these units; biased high
     # inside a forest of lines)
     R_floor = min(Rx, 1.0) if f.R <= 0.5 * Rx * (1 + 1e-6) else None
-    env, V, ll, tr = template_envelope(f, y, miss, g=gk, allowed=allowed, R_floor=R_floor)
+    env, V, ll, tr = template_envelope(f, y, miss if miss_t is None else miss_t, g=gk, allowed=allowed,
+                                       R_floor=R_floor, fill=fill)
     return f, env, V, tr
 
 
 class ResonanceComponent(Component):
     name = "resonance"
-    version = "1.0"
+    version = "1.1"
     kind = "noise"
     requires_help = ("Put a ResponseComponent() before resonance, or use only kinds without 'g' (the default 'C').")
 
@@ -144,7 +148,13 @@ class ResonanceComponent(Component):
             "max_modes": 8,
             "dll": 15.0,          # log-likelihood gain to accept another mode (3 parameters: p ~ 1e-6, Wilks)
             "fade": 0.5,          # s, raised-cosine fade at protected samples
-            "guard": 8.0,         # envelope samples within guard / fsd + 1 s of a faded sample are missing
+            "guard": 8.0,         # envelope samples within guard / fsd + 1 s of a faded sample are missing (fit)
+            # template step (v1.1): the envelope is extracted with the band's own template in-painted into the
+            # faded samples (sweeps >= 1), so only template_guard / fsd + 1 s next to them is missing there, and
+            # interior gaps are filled by AR interpolation with gap_fill seconds of memory (None: the v1.0
+            # smoother fill and the fit's guard)
+            "template_guard": 0.0,
+            "gap_fill": 24.0,
             "sweeps": 3,          # 0: fixed sinusoids; 1: greedy build of the band's kind; 2+: refit (others removed)
             "workers": 1,         # processes for the band fits (results do not depend on it)
         }
@@ -268,7 +278,8 @@ class ResonanceComponent(Component):
             S = _floor_psd(X0, n, fs, lo, hi)
             t = np.arange(int(round(fsd * T))) / fsd
             g = None if gt is None else np.interp(t, gt, gg)
-            prep.append((np.sqrt(2 * S), self._missing(t, faded_t, fsd, T, fs), g))
+            prep.append((np.sqrt(2 * S), self._missing(t, faded_t, fsd, T, fs), g,
+                         self._missing(t, faded_t, fsd, T, fs, self._template_guard())))
         Z_own = [None] * len(bands)
         fits = [None] * len(bands)
         res = [None] * len(bands)
@@ -281,10 +292,13 @@ class ResonanceComponent(Component):
                 jobs = []
                 for i, (lo, hi, kind, src, j0, fsd) in enumerate(bands):
                     X = Xw if Z_own[i] is None else Xw + Z_own[i]
-                    scale, miss, g = prep[i]
+                    scale, miss, g, miss_t = prep[i]
                     y = extract(X, n, fs, j0, fsd) / scale
+                    gap_fill = self.settings.get("gap_fill")
+                    fill = None if gap_fill is None else max(2, int(round(gap_fill * fsd)))
+                    # sweep 0 has no in-painted template yet: its (fixed-sinusoid) template keeps the fit's guard
                     args = (y, miss, g, fsd, T, kind, fits[i], sweep, (lo - j0 / T, hi - j0 / T),
-                            self.settings["max_modes"], self.settings["dll"])
+                            self.settings["max_modes"], self.settings["dll"], miss_t if sweep else miss, fill)
                     jobs.append(pool.submit(_fit_band, *args) if pool else args)
                 out = [j.result() if pool else _fit_band(*j) for j in jobs]
                 Z_all = np.zeros_like(X0)
@@ -307,8 +321,14 @@ class ResonanceComponent(Component):
         st.seconds = time.perf_counter() - t_start
         return st
 
-    def _missing(self, t, t_faded, fsd, T, fs):
-        G = self.settings["guard"] / fsd + 1.0
+    def _template_guard(self):
+        """The template step's guard (envelope samples): template_guard, or the fit's guard in v1.0 mode."""
+        if self.settings.get("gap_fill") is None:
+            return self.settings["guard"]
+        return self.settings.get("template_guard", self.settings["guard"])
+
+    def _missing(self, t, t_faded, fsd, T, fs, guard=None):
+        G = (self.settings["guard"] if guard is None else guard) / fsd + 1.0
         miss = np.zeros(len(t), bool)
         if len(t_faded):
             # faded samples form a few runs: merge them into intervals, then mark envelope samples within G

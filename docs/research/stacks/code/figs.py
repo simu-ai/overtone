@@ -2,6 +2,7 @@
 
 uv run python docs/research/stacks/code/figs.py"""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -15,6 +16,12 @@ import numpy as np
 import lib
 
 OUT = HERE.parent
+# STACKS_OUT: results directory (default docs/research/stacks; the line-gap re-run writes stacks/v1)
+OUT = Path(os.environ.get("STACKS_OUT", OUT))
+# STACKS_MAIN: the main variant (default noviolin; the line-gap re-run: full); ALT the other
+MAIN = os.environ.get("STACKS_MAIN", "noviolin")
+ALT = "full" if MAIN == "noviolin" else "noviolin"
+ALT_LABEL = "violin row kept" if ALT == "full" else "violin row dropped"
 R = {v: json.loads((OUT / f"results_{v}.json").read_text()) for v in ("noviolin", "full")}
 Z = {v: np.load(OUT / f"results_{v}.npz") for v in ("noviolin", "full")}
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False})
@@ -35,14 +42,14 @@ def tf(ax, A, T, F, cmap, vmin, vmax, title, tlab, flab, flog=True):
 
 
 # 1. the two stacks
-z = Z["noviolin"]
+z = Z[MAIN]
 fig, ax = plt.subplots(2, 2, figsize=(10, 6.4))
 for r, (g, T, F, tl, fl) in enumerate((("1", lib.T1, lib.F1, "t − merger [s] (bin edges)", "f [Hz]"),
                                        ("2", lib.T2, lib.F2, "t / M_total (bin edges)", "f / f_220"))):
     k = f"s{g}_all"
-    rr = R["noviolin"]["stacks"][k]
+    rr = R[MAIN]["stacks"][k]
     tf(ax[r, 0], z[f"{k}_on"] - 1, T, F, "RdBu_r", -0.3, 0.3,
-       f"stack {g}: on-source mean power − 1 (77 detector-events)", tl, fl)
+       f"stack {g}: on-source mean power − 1 ({R[MAIN]['n_det']} detector-events)", tl, fl)
     tf(ax[r, 1], z[f"{k}_z"], T, F, "RdBu_r", -5, 5,
        f"stack {g}: z vs 5000 off-source stacks; max z {rr['zmax']:.1f}, global p {rr['p_global']:.2f}", tl, fl)
 fig.tight_layout()
@@ -54,19 +61,19 @@ for g, c in (("1", BLUE), ("2", ORANGE)):
     nu = z[f"s{g}_all_zmaxnull"]
     ax[0].hist(nu, bins=60, range=(1.5, 9), histtype="step", color=c, lw=1.2, density=True,
                label=f"stack {g}: null max z")
-    ax[0].axvline(R["noviolin"]["stacks"][f"s{g}_all"]["zmax"], color=c, lw=1.5, label=f"stack {g} on-source")
-ax[0].axvline(R["full"]["stacks"]["s1_all"]["zmax"], color=BLUE, lw=1.2, ls="--",
-              label="stack 1 with the 383–531 Hz row (violin)")
+    ax[0].axvline(R[MAIN]["stacks"][f"s{g}_all"]["zmax"], color=c, lw=1.5, label=f"stack {g} on-source")
+ax[0].axvline(R[ALT]["stacks"]["s1_all"]["zmax"], color=BLUE, lw=1.2, ls="--",
+              label=f"stack 1, {ALT_LABEL}")
 ax[0].set_xlabel("max over cells of z"), ax[0].set_ylabel("density"), ax[0].legend(fontsize=7, frameon=False)
 ax[0].set_title("look-elsewhere: max-cell statistic", fontsize=8)
 names = ["all", "heavy", "light", "chi_high", "chi_low", "O1O2", "O3", "heavy-light", "chi_high-chi_low", "O1O2-O3"]
 y = np.arange(len(names))
 for g, c, dy in (("1", BLUE, -0.15), ("2", ORANGE, 0.15)):
-    p = [R["noviolin"]["stacks"][f"s{g}_{n}"]["p_global"] for n in names]
+    p = [R[MAIN]["stacks"][f"s{g}_{n}"]["p_global"] for n in names]
     ax[1].scatter(p, y + dy, color=c, s=22, label=f"stack {g}", zorder=3)
-    pf = [R["full"]["stacks"][f"s{g}_{n}"]["p_global"] for n in names]
+    pf = [R[ALT]["stacks"][f"s{g}_{n}"]["p_global"] for n in names]
     ax[1].scatter(pf, y + dy, facecolor="none", edgecolor=c, s=22, lw=0.8, zorder=2,
-                  label=f"stack {g}, violin row kept")
+                  label=f"stack {g}, {ALT_LABEL}")
 ax[1].set_xscale("log"), ax[1].set_xlim(1e-3, 1.2)
 ax[1].axvline(0.05, color="0.5", lw=0.6, ls=":"), ax[1].axvline(0.05 / 20, color="0.5", lw=0.6, ls="--")
 ax[1].text(0.05 / 20, len(names) - 0.4, "0.05/20", fontsize=6, color="0.4")
@@ -80,17 +87,17 @@ fig.savefig(OUT / "nulls.png", dpi=95)
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
 for (kind, ls) in (("ringdown", "-"), ("burst", "--")):
     for g, c in (("1", BLUE), ("2", ORANGE)):
-        rows = R["noviolin"]["injections"][f"{kind}_s{g}"]
+        rows = R[MAIN]["injections"][f"{kind}_s{g}"]
         ax[0].plot([r["rho"] for r in rows], [r["p_global"] for r in rows], ls, color=c, marker="o", ms=4,
                    lw=1.5, label=f"{kind} → stack {g}")
 ax[0].set_yscale("log"), ax[0].axhline(1 / 5001, color="0.6", lw=0.6, ls=":")
-ax[0].set_xlabel("injected whitened SNR per detector (all 77)"), ax[0].set_ylabel("global p")
+ax[0].set_xlabel(f"injected whitened SNR per detector (all {R[MAIN]['n_det']})"), ax[0].set_ylabel("global p")
 ax[0].legend(fontsize=7, frameon=False), ax[0].set_title(
     "sanity injections into the real residuals at the merger\nringdown: f_220, τ_220 of each event; burst: 250 Hz, Q 8, +20 ms",
     fontsize=8)
 lab, on, ex = [], [], []
 for g in ("1", "2"):
-    tw = R["noviolin"][f"tplweighted{g}"]
+    tw = R[MAIN][f"tplweighted{g}"]
     ax[1].errorbar([int(g) - 1], [tw["on"] - tw["null_mean"]], yerr=[tw["null_sd"]], fmt="o", color="k",
                    label="on-source − null (±1σ null)" if g == "1" else None)
     for m, c in (("m1", "#9ab"), ("m8", "#579"), ("m15", "#235")):

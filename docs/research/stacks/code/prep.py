@@ -6,6 +6,7 @@ uv run python docs/research/stacks/code/prep.py [--workers 4] [EVENT ...]
 Output: <scratch>/stacks/maps/<EVENT>.npz"""
 import argparse
 import json
+import os
 import sys
 import time
 import zlib
@@ -25,12 +26,13 @@ from scipy.signal import hilbert
 import lib
 import runs
 
-SCR = Path("/private/tmp/claude-501/s/888114121113/scratchpad/stacks/maps")
+SCR = Path(os.environ.get("STACKS_SCR", "/private/tmp/claude-501/s/888114121113/scratchpad/stacks/maps"))
 N_FAKE = 1500
 LOCAL = (-3.0, 2.0)
 OFF = 30.0          # off-source: |t - merger| > OFF s
 EDGE = 16.0
-EXCLUDE = {("GW190517_055101", "H1")}     # resonance-model artefact at 504.8 Hz around the merger (step 0)
+# resonance-model artefact at 504.8 Hz around the merger (step 0); fixed in resonance v1.1 (line-gap): STACKS_KEEP_ALL=1
+EXCLUDE = set() if os.environ.get("STACKS_KEEP_ALL") else {("GW190517_055101", "H1")}
 PARAMS = json.loads((HERE.parent / "params.json").read_text())
 
 

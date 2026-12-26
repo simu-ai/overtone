@@ -12,6 +12,7 @@ noise models fitted. Writes docs/research/combine/asymmetry.json.
 uv run python docs/research/combine/code/asymmetry.py [--workers 4]"""
 import argparse
 import json
+import os
 import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
@@ -25,7 +26,7 @@ import numpy as np
 import runs
 from masks import window_from
 
-OUT = Path(__file__).resolve().parents[1] / "asymmetry.json"
+OUT = Path(os.environ.get("COMBINE_OUT", Path(__file__).resolve().parents[1])) / "asymmetry.json"
 
 
 def one(name):

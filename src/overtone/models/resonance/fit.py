@@ -258,7 +258,49 @@ def pedestal_spectrum(fit: ClusterFit, theta):
 CHECK_HZ = 1 / 32   # Hz (0: no check); resolution at which the template's line spectrum is checked against the data
 
 
-def template_envelope(fit: ClusterFit, y, miss, g=None, allowed=None, R_floor=None):
+def _runs(mask):
+    """(start, stop) index pairs of the runs of True in a boolean array."""
+    d = np.diff(np.r_[0, np.asarray(mask, int), 0])
+    return list(zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)))
+
+
+def ar_coefficients(u, good, p):
+    """Complex AR(p) coefficients a (u_k = sum_j a_j u_{k-j} + e_k) by least squares over every window of p + 1
+    samples that are all ``good``; None if there are fewer than 4 p such windows."""
+    win = np.convolve(np.asarray(good, int), np.ones(p + 1, int), "valid") == p + 1   # [i - p, i] all good
+    rows = np.flatnonzero(win) + p
+    if len(rows) < 4 * p:
+        return None
+    A = np.stack([u[rows - j] for j in range(1, p + 1)], 1)
+    return np.linalg.lstsq(A, u[rows], rcond=None)[0]
+
+
+def lsar_fill(u, miss, p):
+    """Fill each interior run of missing samples of the complex series u by least-squares AR interpolation:
+    the AR(p) is fitted on the observed samples only, and the missing samples minimise the summed squared
+    prediction error over the run and p samples either side (Janssen et al. 1986). Runs touching an end and
+    series too short for the AR fit are left as they are. Only observed samples (and earlier fills) enter."""
+    u = np.array(u, complex)
+    a = ar_coefficients(u, ~np.asarray(miss, bool), p)
+    if a is None:
+        return u
+    c = np.r_[1.0, -a][::-1]                        # e_k = c . u[k - p : k + 1]
+    n = len(u)
+    for s, e in _runs(miss):
+        if s == 0 or e == n:
+            continue
+        lo, hi = max(0, s - p), min(n, e + p)
+        m = hi - lo
+        E = np.zeros((m - p, m), complex)
+        for r in range(m - p):
+            E[r, r:r + p + 1] = c
+        unk = np.arange(s - lo, e - lo)
+        kn = np.r_[np.arange(0, s - lo), np.arange(e - lo, m)]
+        u[s:e] = np.linalg.lstsq(E[:, unk], -E[:, kn] @ u[lo:hi][kn], rcond=None)[0]
+    return u
+
+
+def template_envelope(fit: ClusterFit, y, miss, g=None, allowed=None, R_floor=None, fill=None):
     """The envelope to subtract, its posterior variance, the log-likelihood, and the transfer (nu [Hz from the
     band centre], G) of the stochastic part.
 
@@ -267,8 +309,14 @@ def template_envelope(fit: ClusterFit, y, miss, g=None, allowed=None, R_floor=No
     smoothed fixed amplitudes) is subtracted as is, and the rest of the band, u = y - carrier, is filtered with the
     square-root Wiener gain G = 1 - sqrt(R / (S_L + R)) (S_L the fitted Lorentzian spectrum), so that the residual
     spectrum |1 - G|^2 (S_L + R) is exactly R: flat at the floor. Missing samples (protected, guard, ends) are
-    filled with the smoother's prediction first, so no missing sample's data enters. Zero-padded to 2n (no
-    wrap-around of the ends).
+    filled first, so no missing sample's data enters. Zero-padded to 2n (no wrap-around of the ends).
+
+    ``fill``: None, the smoother's prediction (v1.0); or p, an integer AR order: interior gaps of u are filled by
+    least-squares AR(p) interpolation (`lsar_fill`, AR fitted on the observed u), the ends by the smoother. The
+    Lorentzian prediction relaxes to zero within ~1 / (pi gamma) of the gap's edges, which on real data loses lines
+    the fitted model describes badly but which are steady across the gap (a pedestal at the width bound standing in
+    for a slow drift of the line: GW151226 H1 508.4-508.8 Hz, residual 15 x the floor over a held-out gap with the
+    smoother, 1.2 x with the AR fill; MODEL.md).
 
     ``allowed`` = (nu_lo, nu_hi): G is zero outside the band's own interval, so that bands which partition the
     frequency axis never take the same data (a neighbour's line inside this band's flat part is the neighbour's;
@@ -294,6 +342,8 @@ def template_envelope(fit: ClusterFit, y, miss, g=None, allowed=None, R_floor=No
     if h is not None:
         carrier = carrier * h
     u = np.where(miss, s, y) - carrier
+    if fill is not None:
+        u = lsar_fill(u, miss, int(fill))
     n = len(y)
     N2 = 2 * n
     theta = 2 * np.pi * np.fft.fftfreq(N2)
