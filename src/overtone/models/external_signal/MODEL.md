@@ -54,7 +54,10 @@ otherwise (`overtone.pipeline.signal_choice`).
 present of `C00:IMRPhenomXPHM-SpinTaylor`, `C00:IMRPhenomXPHM` (`Release.labels`); SEOBNRv5PHM, NRSur7dq4 and the
 Mixed sets are not used (lalsimulation's ChooseFDWaveform cannot generate them here). The waveform flags are read
 from the analysis' `meta_data/approximant_flags` (`Release.waveform` None; O4a: PhenomXPrecVersion 320,
-PhenomXHMReleaseVersion 122022, PhenomXPFinalSpinMod 2) and inserted by name. Check: the max-L sample's H1
+PhenomXHMReleaseVersion 122022, PhenomXPFinalSpinMod 2) and inserted by name. The waveform is generated from the
+release's start frequency `f_start` when it lies below `f_min` (GWTC-4.0: 13.33 Hz; the SpinTaylor precession
+depends on it: GW230904_051013's H1 waveform changes by overlap 0.975, 0.68 rad between 13.33 and 15 Hz); the taper
+is unchanged. Check: the max-L sample's H1
 optimal SNR with the file's PSD is reproduced to 1e-3 (GW240109: 10.172 / 10.172; legacy flags give 10.06).
 **Slim files.** Files downloaded from v1.2 on are reduced to the chosen analysis (`pe.slim`: posterior samples,
 meta data, config; ~15–30 MB instead of 60–300 MB) and stored as `<file stem>.slim.h5`; a full file already on

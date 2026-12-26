@@ -149,6 +149,8 @@ def _read(p: str, labels: tuple):
         meta = {"f_ref": float(_decode(md["f_ref"])), "f_low": float(_decode(md["f_low"])),
                 "approximant": _decode(md["approximant"]) if "approximant" in md else label.split(":")[-1],
                 "label": label}
+        if "f_start" in md:                 # the waveform's start frequency (GWTC-4.0: 13.33 Hz)
+            meta["f_start"] = float(_decode(md["f_start"]))
         if "approximant_flags" in md:
             meta["flags"] = {k: int(_decode(v)) for k, v in md["approximant_flags"].items()}
     return s, meta

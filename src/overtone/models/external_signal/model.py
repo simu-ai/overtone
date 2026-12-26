@@ -72,7 +72,10 @@ class ExternalSignalComponent(SignalComponent):
         if not prot:
             raise ValueError("external_signal: the segment has no protected window")
         window = (min(m.start for m in prot), max(m.end for m in prot))
-        return waveform.strain_on_segment(p, meta["f_ref"], seg, window, f_min=self.settings["f_min"],
+        # v1.2: generated from the release's own start frequency when it lies below f_min (the SpinTaylor
+        # precession of GWTC-4.0 depends on it: GW230904_051013 changes by 0.68 rad from 13.33 to 15 Hz)
+        f_min = min(self.settings["f_min"], meta.get("f_start", np.inf))
+        return waveform.strain_on_segment(p, meta["f_ref"], seg, window, f_min=f_min,
                                           taper=self.settings["taper"], calibrate=self.settings["calibrate"],
                                           settings=settings, approximant=meta.get("approximant", "IMRPhenomXPHM"))
 
