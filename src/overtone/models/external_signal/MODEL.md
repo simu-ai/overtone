@@ -2,7 +2,7 @@
 name: external_signal
 stage: research
 kind: signal
-version: 1.2
+version: 1.3
 ---
 
 # External signal model (LVK posterior sample)
@@ -57,7 +57,16 @@ from the analysis' `meta_data/approximant_flags` (`Release.waveform` None; O4a: 
 PhenomXHMReleaseVersion 122022, PhenomXPFinalSpinMod 2) and inserted by name. The waveform is generated from the
 release's start frequency `f_start` when it lies below `f_min` (GWTC-4.0: 13.33 Hz; the SpinTaylor precession
 depends on it: GW230904_051013's H1 waveform changes by overlap 0.975, 0.68 rad between 13.33 and 15 Hz); the taper
-is unchanged. Check: the max-L sample's H1
+is unchanged. **v1.3: the analysis' frequency grid.** When the waveform starts at the release's own start
+frequency (f_min ≥ `f_start`, else `f_low`) and the file gives the analysis `duration`, it is generated on the
+analysis' grid df = 1/duration, as bilby did, and moved to the chunk's grid by placing its time series over the
+analysis window [−(duration − post), post) about the merger (`post` = the config's post-trigger-duration, default
+2 s) and zero-padding (`waveform.regrid`; values at the common frequencies unchanged). Why: IMRPhenomXPHM-SpinTaylor
+starts its backward spin integration at a frequency set by df (6.07 / 6.12 / 6.14 Hz for df = 1/16, 1/32, 1/64), and
+GW230904_051013's max-L sample (q = 0.36, a₂ = 0.96 in-plane) depends on it strongly: overlap 0.82, 1.2 rad between
+1/32 and 1/64 Hz; it came out with A = −0.09 on the old grid, 0.96 now. All other O4a events change by overlap
+≥ 0.9998. GWTC-2.1 / GWTC-3 start at 15 Hz (below their 20 Hz) and keep the chunk's grid; their PrecVersion 223
+waveforms do not depend on df (overlap 1 − 2e-6). Check: the max-L sample's H1
 optimal SNR with the file's PSD is reproduced to 1e-3 (GW240109: 10.172 / 10.172; legacy flags give 10.06).
 **Slim files.** Files downloaded from v1.2 on are reduced to the chosen analysis (`pe.slim`: posterior samples,
 meta data, config; ~15–30 MB instead of 60–300 MB) and stored as `<file stem>.slim.h5`; a full file already on

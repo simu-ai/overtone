@@ -153,6 +153,11 @@ def _read(p: str, labels: tuple):
             meta["f_start"] = float(_decode(md["f_start"]))
         if "approximant_flags" in md:
             meta["flags"] = {k: int(_decode(v)) for k, v in md["approximant_flags"].items()}
+        if "duration" in md:                # the analysis' segment length (its frequency resolution 1/duration)
+            meta["duration"] = float(_decode(md["duration"]))
+            cfg = g["config_file/config"] if "config_file/config" in g else {}
+            post = cfg["post-trigger-duration"] if "post-trigger-duration" in cfg else None
+            meta["post_trigger"] = float(_decode(post)) if post is not None else 2.0   # bilby_pipe's default
     return s, meta
 
 

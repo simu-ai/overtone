@@ -51,6 +51,22 @@ def polarisations(p, f_ref, df, f_min, f_max, settings=LEGACY, approximant="IMRP
     return hp.data.data[:n].copy(), hc.data.data[:n].copy(), iota
 
 
+def regrid(h, df_gen, df, fs, post=2.0):
+    """``h`` (lal FD convention, on 0..fs/2 in steps ``df_gen``, merger near t = 0) on the finer grid ``df``: its
+    time series over the 1/df_gen-periodic window [-(1/df_gen - post), post) s about t = 0 (the window of a bilby
+    analysis of duration 1/df_gen with ``post`` s after the trigger), zero-padded to 1/df s. Values at the common
+    frequencies are unchanged."""
+    n_gen, n = int(round(fs / df_gen)), int(round(fs / df))
+    if n < n_gen:
+        raise ValueError(f"regrid: target 1/df = {1 / df} s is shorter than the generation's {1 / df_gen} s")
+    x = np.fft.irfft(h[: n_gen // 2 + 1], n_gen)
+    k = int(round(post * fs))
+    y = np.zeros(n)
+    y[:k] = x[:k]
+    y[n - (n_gen - k):] = x[k:]
+    return np.fft.rfft(y)
+
+
 def calibration(p, ifo, f):
     """The sample's calibration factor for ``ifo`` at frequencies ``f`` (1 where the sample has no spline)."""
     from scipy.interpolate import interp1d
@@ -80,15 +96,19 @@ def detector_fd(p, ifo, f, hp, hc, t_start, calibrate=True):
 
 
 def strain_on_segment(p, f_ref, seg, protected, f_min=15.0, taper=(15.0, 18.0), edge=0.25, calibrate=True,
-                      settings=LEGACY, approximant="IMRPhenomXPHM"):
+                      settings=LEGACY, approximant="IMRPhenomXPHM", resolution=None):
     """Detector strain of sample ``p`` on the segment grid of ``seg`` (``seg.ifo``): generated on a power-of-two
     chunk that holds the protected window (GPS ``protected`` = (start, end)) with >= 8 s on each side, the
     frequency series tapered in ``taper`` (sin^2), the time series tapered over ``edge`` s at the protected
-    window's edges and zero outside it. Returns (array of length seg.n, fraction of the chunk's energy outside the
-    tapered window)."""
+    window's edges and zero outside it. ``resolution`` (duration, post-trigger duration) in s: generate on the PE
+    analysis' own grid df = 1/duration and :func:`regrid` it (the chunk is then >= duration long); None: generate on
+    the chunk's grid. Why: IMRPhenomXPHM-SpinTaylor (PrecVersion 320) starts its backward spin integration at a
+    frequency set by df, and some samples depend on it strongly (GW230904_051013: overlap 0.83, 1.2 rad between
+    df = 1/32 and 1/64 Hz). Returns (array of length seg.n, fraction of the chunk's energy outside the tapered
+    window)."""
     a, b = protected
     fs = seg.fs
-    T = 2.0 ** np.ceil(np.log2(max(64.0, b - a + 16.0)))
+    T = 2.0 ** np.ceil(np.log2(max(64.0, b - a + 16.0, resolution[0] if resolution else 0.0)))
     t_geo = float(p["geocent_time"])
     before = max(48.0, t_geo - a + 8.0)
     if before > T - (b - t_geo) - 8.0:
@@ -97,7 +117,12 @@ def strain_on_segment(p, f_ref, seg, protected, f_min=15.0, taper=(15.0, 18.0), 
     i0 = int(round((t_geo - before - seg.t0) * fs))
     t_start = seg.t0 + i0 / fs
     df = 1.0 / T
-    hp, hc, _ = polarisations(p, f_ref, df, f_min, fs / 2, settings, approximant)
+    if resolution:
+        df_gen = 1.0 / resolution[0]
+        hp, hc, _ = polarisations(p, f_ref, df_gen, f_min, fs / 2, settings, approximant)
+        hp, hc = (regrid(x, df_gen, df, fs, resolution[1]) for x in (hp, hc))
+    else:
+        hp, hc, _ = polarisations(p, f_ref, df, f_min, fs / 2, settings, approximant)
     f = np.arange(len(hp)) * df
     w = np.sin(0.5 * np.pi * np.clip((f - taper[0]) / (taper[1] - taper[0]), 0, 1)) ** 2
     h = detector_fd(p, seg.ifo, f, hp * w, hc * w, t_start, calibrate)
