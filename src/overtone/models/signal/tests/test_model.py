@@ -227,3 +227,25 @@ def test_chi_fixed_with_previous(spinning):
 def test_spin_grid_values():
     assert SignalComponent()._spins() == [-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
     assert SignalComponent({"spin_grid": None})._spins() == [0.0]
+
+
+def test_psd_falls_back_when_the_span_starts_inside_the_psd_gap():
+    """v1.3.1: a cropped span whose start lies after (protected start - PSD_GAP) uses the unprotected stretches
+    after the window instead of failing on an empty series."""
+    fs, t0 = 1024, 1000.0
+    rng = np.random.default_rng(0)
+    seg = Segment(rng.standard_normal(200 * fs) * 1e-21, fs, t0, "H1", "x",
+                  masks=(Interval(t0 + 10, t0 + 15, "protected"),))
+    comp = SignalComponent()
+    psd = comp._psd(seg, t0 + 14, 1 / 8, 8 * fs // 2 + 1)
+    assert np.all(np.isfinite(np.asarray(psd))) and np.asarray(psd)[200] > 0
+
+
+def test_template_longer_than_the_data_is_truncated_at_its_start():
+    """v1.3.1: a light binary's template from f_lower outlasting the data window keeps its merger end."""
+    comp = SignalComponent()
+    s = TimeSeries(np.zeros(8 * 1024), delta_t=1 / 1024)
+    h = comp._template(5.0, 4.0, s)
+    assert len(h) == len(s) and np.all(np.isfinite(h.numpy()))
+    a = np.abs(h.numpy())
+    assert a.argmax() < 0.05 * len(a) or a.argmax() > 0.95 * len(a)    # merger at t = 0 (wrapped)

@@ -1,0 +1,918 @@
+{
+ "GW150914": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 8.327276457974222,
+  "network_snr": 24.16447627323309,
+  "amplitude": 1.0599674603675822,
+  "ratio": 0.9294029335858881
+ },
+ "GW151226": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 10.509645040961914,
+  "network_snr": 13.173224604682229,
+  "amplitude": 1.0353002883141331,
+  "ratio": 1.0372617798962385
+ },
+ "GW170104": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 5.624304500001017,
+  "network_snr": 13.925674438920943,
+  "amplitude": 1.0447387535145154,
+  "ratio": 1.0091068434000683
+ },
+ "GW170729": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 154.64491612499114,
+  "network_snr": 10.849871722920065,
+  "amplitude": 0.9817788495356397,
+  "ratio": 1.0140067030766418
+ },
+ "GW151012": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 171.07422733295243,
+  "network_snr": 10.093728268489183,
+  "amplitude": 1.0767404745688314,
+  "ratio": 1.0853471256439982
+ },
+ "GW170814": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 6.281631084042601,
+  "network_snr": 17.227596049060242,
+  "amplitude": 1.0581811352952661,
+  "ratio": 0.9733105112463414
+ },
+ "GW170809": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 175.99254216701956,
+  "network_snr": 12.40348227449331,
+  "amplitude": 1.068998684956862,
+  "ratio": 0.9690220526947898
+ },
+ "GW190408_181802": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 133.23288891703123,
+  "network_snr": 14.387335977169133,
+  "amplitude": 0.8831463276306233,
+  "ratio": 0.9854339710389818
+ },
+ "GW170823": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 152.5576987080276,
+  "network_snr": 11.928994901372386,
+  "amplitude": 0.9207769425448481,
+  "ratio": 0.9777864673256055
+ },
+ "GW190412": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 119.94771208404563,
+  "network_snr": 19.193394210992064,
+  "amplitude": 1.0635074403051588,
+  "ratio": 0.9693633439894982
+ },
+ "GW190421_213856": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 131.30338150000898,
+  "network_snr": 10.468454048323782,
+  "amplitude": 1.1506204236082331,
+  "ratio": 0.9783601914321292
+ },
+ "GW170818": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 298.40661729098065,
+  "network_snr": 11.153062869199209,
+  "amplitude": 1.1069146674411197,
+  "ratio": 0.9294219057666008
+ },
+ "GW190517_055101": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 111.867611958005,
+  "network_snr": 11.108208988017662,
+  "amplitude": 1.1576319140378075,
+  "ratio": 1.0285378692608946
+ },
+ "GW190512_180714": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 126.90682033397024,
+  "network_snr": 12.233297144343629,
+  "amplitude": 0.9957745410385949,
+  "ratio": 0.9632517436491047
+ },
+ "GW190521": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 4.55734337499598,
+  "network_snr": 15.47974186553986,
+  "amplitude": 1.0860831337609438,
+  "ratio": 1.0824994311566336
+ },
+ "GW190519_153544": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 144.09701304201735,
+  "network_snr": 13.459171989952138,
+  "amplitude": 1.0775058082858897,
+  "ratio": 0.8464888043995055
+ },
+ "GW190706_222641": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 116.59829312504735,
+  "network_snr": 13.321309336914085,
+  "amplitude": 0.9151936395189644,
+  "ratio": 0.994127562456275
+ },
+ "GW190521_074359": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 182.01177016703878,
+  "network_snr": 24.74104505987443,
+  "amplitude": 1.0120936248114154,
+  "ratio": 0.9552527050144568
+ },
+ "GW190602_175927": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 204.44709533301648,
+  "network_snr": 12.172329382864518,
+  "amplitude": 1.0324116331791329,
+  "ratio": 0.9221461653685241
+ },
+ "GW190707_093326": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 159.61843262502225,
+  "network_snr": 13.440075514835621,
+  "amplitude": 0.9834205304983901,
+  "ratio": 1.0259599629645513
+ },
+ "GW190720_000836": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 185.6730779579957,
+  "network_snr": 11.088437667472462,
+  "amplitude": 1.045854675132318,
+  "ratio": 1.0172878594011432
+ },
+ "GW190727_060333": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 165.3192063330207,
+  "network_snr": 11.660639258220405,
+  "amplitude": 0.889815043977587,
+  "ratio": 0.9966358340359321
+ },
+ "GW190828_063405": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 127.4865315000061,
+  "network_snr": 16.157582781639977,
+  "amplitude": 1.056004035187747,
+  "ratio": 0.9792474413115138
+ },
+ "GW190728_064510": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 205.43524266703753,
+  "network_snr": 13.733600132286442,
+  "amplitude": 1.0165151599801998,
+  "ratio": 1.0483664223119422
+ },
+ "GW190828_065509": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 212.15800087497337,
+  "network_snr": 11.173045908150103,
+  "amplitude": 1.0158910918363102,
+  "ratio": 1.0953966576617749
+ },
+ "GW191204_171526": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 139.46245129097952,
+  "network_snr": 17.457465886109926,
+  "amplitude": 0.9286653778511584,
+  "ratio": 1.0033026371327545
+ },
+ "GW190915_235702": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 236.8439867090201,
+  "network_snr": 13.169145955248727,
+  "amplitude": 0.985108810443878,
+  "ratio": 1.0052783171945594
+ },
+ "GW191129_134029": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 220.7257399589871,
+  "network_snr": 13.408357373502911,
+  "amplitude": 0.9701535230352215,
+  "ratio": 1.023538730801749
+ },
+ "GW191215_223052": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 141.85172929096734,
+  "network_snr": 11.426016675212733,
+  "amplitude": 1.065433047532957,
+  "ratio": 1.0201800602868512
+ },
+ "GW191230_180458": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 167.36814487498486,
+  "network_snr": 10.35137146513802,
+  "amplitude": 0.9297758486481565,
+  "ratio": 0.9953241793401942
+ },
+ "GW191222_033537": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 199.47021670796676,
+  "network_snr": 11.970012033964817,
+  "amplitude": 0.9875558232482641,
+  "ratio": 0.9576009627171854
+ },
+ "GW200128_022011": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 188.93947495898465,
+  "network_snr": 10.338635705283966,
+  "amplitude": 1.12395117215363,
+  "ratio": 0.9753429910645252
+ },
+ "GW200202_154313": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 231.19943654199596,
+  "network_snr": 11.22893412719842,
+  "amplitude": 0.9462059341625128,
+  "ratio": 1.0397161228887424
+ },
+ "GW200208_130117": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 218.88911874999758,
+  "network_snr": 9.963979802183996,
+  "amplitude": 1.0014899697829809,
+  "ratio": 0.922590722424444
+ },
+ "GW200219_094415": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 181.57295133301523,
+  "network_snr": 10.400190376072493,
+  "amplitude": 0.9901185925635296,
+  "ratio": 0.9719804089787377
+ },
+ "GW200224_222234": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 121.78474620898487,
+  "network_snr": 18.329366397665247,
+  "amplitude": 1.069072605053246,
+  "ratio": 0.9164683198832624
+ },
+ "GW200225_060421": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 188.21257350000087,
+  "network_snr": 13.355892604604398,
+  "amplitude": 1.1280225408943387,
+  "ratio": 1.0684714083683517
+ },
+ "GW200311_115853": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 139.57575862499652,
+  "network_snr": 16.340564781612276,
+  "amplitude": 1.057863221078732,
+  "ratio": 0.918009257393948
+ },
+ "GW200316_215756": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 193.0578626669594,
+  "network_snr": 10.527143025342973,
+  "amplitude": 0.9412243479393628,
+  "ratio": 1.0220527209070847
+ },
+ "GW190527_092055": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 198.4975994999986,
+  "network_snr": 8.966789978136301,
+  "amplitude": 1.0559074778371986,
+  "ratio": 1.1208487472670376
+ },
+ "GW190413_052954": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 198.45699245802825,
+  "network_snr": 8.914953506858154,
+  "amplitude": 1.0597723123464782,
+  "ratio": 0.990550389650906
+ },
+ "GW190426_190642": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 282.059116791992,
+  "network_snr": 10.773615281369278,
+  "amplitude": 1.1674928982283184,
+  "ratio": 1.2383465840654344
+ },
+ "GW190725_174728": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 140.49785449996125,
+  "network_snr": 9.742587924586758,
+  "amplitude": 1.107031737476842,
+  "ratio": 1.0706140576468965
+ },
+ "GW190805_211137": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 187.53164508397458,
+  "network_snr": 8.340991809035248,
+  "amplitude": 1.2541974298690353,
+  "ratio": 1.0297520751895368
+ },
+ "GW190916_200658": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 170.1463399999775,
+  "network_snr": 8.096710576336731,
+  "amplitude": 1.127627075639726,
+  "ratio": 0.9995938983131767
+ },
+ "GW190926_050336": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 183.094672834035,
+  "network_snr": 8.55907283683323,
+  "amplitude": 1.1379320470283287,
+  "ratio": 1.0566756588683002
+ },
+ "GW191103_012549": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 169.25328512501437,
+  "network_snr": 9.288319126815527,
+  "amplitude": 0.9069615210403227,
+  "ratio": 1.0436313625635423
+ },
+ "GW191126_115259": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 175.2360388750094,
+  "network_snr": 8.667986861612306,
+  "amplitude": 0.9478916584012969,
+  "ratio": 1.0443357664593138
+ },
+ "GW191204_110529": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 180.49671462498372,
+  "network_snr": 9.547258997948122,
+  "amplitude": 1.107148209508744,
+  "ratio": 1.0727257301065305
+ },
+ "GW200216_220804": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 148.1642677920172,
+  "network_snr": 8.775083246806203,
+  "amplitude": 0.8942593784005551,
+  "ratio": 1.0833436107168153
+ },
+ "GW200220_124850": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 174.7968154999544,
+  "network_snr": 8.483841321388097,
+  "amplitude": 1.078828837820855,
+  "ratio": 0.9980989789868349
+ },
+ "GW230601_224134": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 160.14042754197726,
+  "network_snr": 12.909602366254742,
+  "amplitude": 0.930483059888675,
+  "ratio": 0.9634031616608016
+ },
+ "GW230608_205047": {
+  "state": "failed",
+  "error": "Traceback (most recent call last):\n  File \"/Users/thijs/Projects/overtone/src/overtone/rawpath.py\", line 88, in process\n    event, cropped = load_event(name, protect=protect), False\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 382, in load_event\n    raise ValueError(f\"{ifo}: {k} NaN samples in [{t0}, {t0+duration}]\")\nValueError: H1: 13463552 NaN samples in [1370292480.0, 1370296320.0]\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/private/tmp/claude-501/s/888114121113/scratchpad/batch2/code/rawdriver.py\", line 32, in one\n    s = rawpath.process(name, OUT, verbose=False)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/rawpath.py\", line 92, in process\n    event, cropped = load_event(name, protect=protect, crop_nans=True), True\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 374, in load_event\n    t0, duration = clean_span(name, t0, duration)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 354, in clean_span\n    raise ValueError(f\"{name}: longest clean span around the merger is {span} s < {min_span:g} s\")\nValueError: GW230608_205047: longest clean span around the merger is 485 s < 1024 s\n"
+ },
+ "GW230605_065343": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 233.79883045895258,
+  "network_snr": 11.43156460867262,
+  "amplitude": 1.131131592122115,
+  "ratio": 1.0027688253221596
+ },
+ "GW230624_113103": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 151.40649866696913,
+  "network_snr": 10.700616204885735,
+  "amplitude": 1.224774769743184,
+  "ratio": 0.9386505442882224
+ },
+ "GW230609_064958": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 234.58453558303881,
+  "network_snr": 10.290829823186792,
+  "amplitude": 1.0094078883106479,
+  "ratio": 0.9708330021874333
+ },
+ "GW230627_015337": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 168.60267320799176,
+  "network_snr": 28.834365688896913,
+  "amplitude": 0.9770472260251767,
+  "ratio": 1.00468173132045
+ },
+ "GW230628_231200": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 165.04460641596233,
+  "network_snr": 16.160511185912224,
+  "amplitude": 1.0372087722578267,
+  "ratio": 0.9853970235312333
+ },
+ "GW230630_125806": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 126.8682936670375,
+  "network_snr": 8.922034215221531,
+  "amplitude": 0.9655494716810811,
+  "ratio": 0.9913371350246146
+ },
+ "GW230630_234532": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 152.9905920419842,
+  "network_snr": 10.273705111248777,
+  "amplitude": 1.0018070555896823,
+  "ratio": 1.0377479910352299
+ },
+ "GW230704_021211": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 176.66746804199647,
+  "network_snr": 9.627437713417256,
+  "amplitude": 1.074593677040657,
+  "ratio": 1.0241955014273676
+ },
+ "GW230702_185453": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 212.0827493329998,
+  "network_snr": 10.231414573836352,
+  "amplitude": 0.9439185387008227,
+  "ratio": 1.0130113439441932
+ },
+ "GW230704_212616": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 232.81767024996225,
+  "network_snr": 9.186098665632446,
+  "amplitude": 0.9625244146278031,
+  "ratio": 1.05587340984281
+ },
+ "GW230706_104333": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 177.4784384170198,
+  "network_snr": 9.464556204320319,
+  "amplitude": 1.1478376043973968,
+  "ratio": 1.0287561091652522
+ },
+ "GW230708_230935": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 207.44188520900207,
+  "network_snr": 9.920193463025607,
+  "amplitude": 0.9744055412765111,
+  "ratio": 0.9920193463025606
+ },
+ "GW230709_122727": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 227.14763274998404,
+  "network_snr": 10.064052858751468,
+  "amplitude": 1.0252595351700422,
+  "ratio": 0.9866718488972028
+ },
+ "GW230712_090405": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 280.7267770410399,
+  "network_snr": 9.605999276542798,
+  "amplitude": 0.9556762294563954,
+  "ratio": 1.0111578185834524
+ },
+ "GW230723_101834": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 248.13796366698807,
+  "network_snr": 11.065406520724649,
+  "amplitude": 0.9419453852888314,
+  "ratio": 1.0955848040321434
+ },
+ "GW230729_082317": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 229.47040212503634,
+  "network_snr": 9.641565230129215,
+  "amplitude": 1.0022128251705817,
+  "ratio": 1.0149016031714964
+ },
+ "GW230731_215307": {
+  "state": "failed",
+  "error": "Traceback (most recent call last):\n  File \"/Users/thijs/Projects/overtone/src/overtone/rawpath.py\", line 88, in process\n    event, cropped = load_event(name, protect=protect), False\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 382, in load_event\n    raise ValueError(f\"{ifo}: {k} NaN samples in [{t0}, {t0+duration}]\")\nValueError: H1: 618496 NaN samples in [1374871808.0, 1374875648.0]\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/private/tmp/claude-501/s/888114121113/scratchpad/batch2/code/rawdriver.py\", line 32, in one\n    s = rawpath.process(name, OUT, verbose=False)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/rawpath.py\", line 92, in process\n    event, cropped = load_event(name, protect=protect, crop_nans=True), True\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 374, in load_event\n    t0, duration = clean_span(name, t0, duration)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 354, in clean_span\n    raise ValueError(f\"{name}: longest clean span around the merger is {span} s < {min_span:g} s\")\nValueError: GW230731_215307: longest clean span around the merger is 895 s < 1024 s\n"
+ },
+ "GW230803_033412": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 165.11436320800567,
+  "network_snr": 8.845105583108982,
+  "amplitude": 1.0202025536985182,
+  "ratio": 0.9409686790541469
+ },
+ "GW230805_034249": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 277.10440958297113,
+  "network_snr": 9.915203708175998,
+  "amplitude": 1.0795669105208738,
+  "ratio": 1.0437056534922102
+ },
+ "GW230811_032116": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 196.2596398749738,
+  "network_snr": 13.567507908306217,
+  "amplitude": 1.0547336769001614,
+  "ratio": 0.9976108756107512
+ },
+ "GW230814_061920": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 177.9317569169798,
+  "network_snr": 10.60224334256974,
+  "amplitude": 1.013692961892176,
+  "ratio": 0.9466288698722982
+ },
+ "GW230820_212515": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 163.5251449579955,
+  "network_snr": 9.633020930660898,
+  "amplitude": 1.1072221544324998,
+  "ratio": 1.0358087022216018
+ },
+ "GW230825_041334": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 189.32684162503574,
+  "network_snr": 8.895721929980803,
+  "amplitude": 1.2340787435932141,
+  "ratio": 1.010877492043273
+ },
+ "GW230831_015414": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 182.34329550003167,
+  "network_snr": 8.68937596810252,
+  "amplitude": 0.7899773418003155,
+  "ratio": 1.0103925544305257
+ },
+ "GW230904_051013": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 177.95920891704736,
+  "network_snr": 10.248398126093925,
+  "amplitude": -0.1729713105028767,
+  "ratio": 0.97603791677085
+ },
+ "GW190731_140936": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 116.89345883298665,
+  "network_snr": 8.361015602094692,
+  "amplitude": 1.0212653284281046,
+  "ratio": 0.9501154093289422
+ },
+ "GW230824_033047": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 123.51083495805506,
+  "network_snr": 11.149906377940907,
+  "amplitude": 1.1296509976018947,
+  "ratio": 1.0044960700847665
+ },
+ "GW230914_111401": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 173.9569487500121,
+  "network_snr": 16.58928164519134,
+  "amplitude": 1.059818167176666,
+  "ratio": 0.9644931189064732
+ },
+ "GW230919_215712": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 117.27040787501028,
+  "network_snr": 16.436423488317338,
+  "amplitude": 1.0168082123735218,
+  "ratio": 0.9783585409712701
+ },
+ "GW230920_071124": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 109.36466833302984,
+  "network_snr": 10.480198073380455,
+  "amplitude": 0.9259035961539178,
+  "ratio": 0.9441619885928338
+ },
+ "GW230922_040658": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 108.05863779195352,
+  "network_snr": 11.903308833387241,
+  "amplitude": 1.037963145487169,
+  "ratio": 0.9522647066709793
+ },
+ "GW230922_020344": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 138.3164166669594,
+  "network_snr": 13.127585674174902,
+  "amplitude": 0.990677745162254,
+  "ratio": 0.9796705726996195
+ },
+ "GW230924_124453": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 138.03233258298133,
+  "network_snr": 13.271313557832368,
+  "amplitude": 0.9624950848856224,
+  "ratio": 0.9830602635431384
+ },
+ "GW230927_153832": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 178.78350870800205,
+  "network_snr": 20.413007744062234,
+  "amplitude": 1.0531914680947951,
+  "ratio": 1.0055668839439524
+ },
+ "GW230927_043729": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 211.0175814999966,
+  "network_snr": 11.342675373110943,
+  "amplitude": 1.201213972184357,
+  "ratio": 0.9374111878604086
+ },
+ "GW230928_215827": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 147.53880866599502,
+  "network_snr": 10.075423241213437,
+  "amplitude": 1.099076852003662,
+  "ratio": 0.9595641182108036
+ },
+ "GW231001_140220": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 99.55779445799999,
+  "network_snr": 10.400527820351517,
+  "amplitude": 1.0051045747959997,
+  "ratio": 0.9043937235088275
+ },
+ "GW230930_110730": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 140.8121510000201,
+  "network_snr": 8.582964168600757,
+  "amplitude": 0.9275160745875252,
+  "ratio": 0.9536626854000841
+ },
+ "GW231004_232346": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 148.06094387505436,
+  "network_snr": 8.81088132795011,
+  "amplitude": 1.1998268393029567,
+  "ratio": 0.9899866660618101
+ },
+ "GW231005_091549": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 115.32861258403864,
+  "network_snr": 9.005325753683826,
+  "amplitude": 0.84787475278363,
+  "ratio": 0.8186659776076205
+ },
+ "GW231005_021030": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 161.5724877079483,
+  "network_snr": 10.127603272080119,
+  "amplitude": 0.9556932372972085,
+  "ratio": 0.9738080069307806
+ },
+ "GW231008_142521": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 153.06590241700178,
+  "network_snr": 9.229191902696543,
+  "amplitude": 1.1970192569302343,
+  "ratio": 0.9923862260964025
+ },
+ "GW231018_233037": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 115.64635666599497,
+  "network_snr": 8.921275253179465,
+  "amplitude": 0.9305907476879414,
+  "ratio": 0.9803599179318093
+ },
+ "GW231014_040532": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 162.43708341603633,
+  "network_snr": 9.791575680101351,
+  "amplitude": 1.120880933274259,
+  "ratio": 1.0879528533445946
+ },
+ "GW231020_142947": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 189.5222925840062,
+  "network_snr": 12.459854331740289,
+  "amplitude": 1.0209212571974402,
+  "ratio": 1.0383211943116908
+ },
+ "GW231028_153006": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 134.49025695800083,
+  "network_snr": 22.206832457246033,
+  "amplitude": 1.0150907111829777,
+  "ratio": 0.991376448984198
+ },
+ "GW231102_071736": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 133.0847689579823,
+  "network_snr": 15.043940682990927,
+  "amplitude": 0.93786018057194,
+  "ratio": 0.9643551719865979
+ },
+ "GW231104_133418": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 106.83179900003597,
+  "network_snr": 12.034596901175894,
+  "amplitude": 1.138566837951241,
+  "ratio": 1.0198810933199909
+ },
+ "GW231110_040320": {
+  "state": "failed",
+  "error": "Traceback (most recent call last):\n  File \"/Users/thijs/Projects/overtone/src/overtone/rawpath.py\", line 88, in process\n    event, cropped = load_event(name, protect=protect), False\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 382, in load_event\n    if crop_nans:\n            ^^^^^^\nValueError: H1: 11776000 NaN samples in [1383620864.0, 1383624704.0]\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/private/tmp/claude-501/s/888114121113/scratchpad/batch2/code/rawdriver.py\", line 32, in one\n    s = rawpath.process(name, OUT, verbose=False)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/rawpath.py\", line 92, in process\n    event, cropped = load_event(name, protect=protect, crop_nans=True), True\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 374, in load_event\n    \"\"\"\n        \n  File \"/Users/thijs/Projects/overtone/src/overtone/data.py\", line 354, in clean_span\n    raise ValueError(f\"{name}: NaN at the merger\")\nValueError: GW231110_040320: longest clean span around the merger is 965 s < 1024 s\n"
+ },
+ "GW231108_125142": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 154.65016950003337,
+  "network_snr": 12.967306045030982,
+  "amplitude": 0.8779334516869435,
+  "ratio": 1.0291512734151573
+ },
+ "GW231113_200417": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 100.14308608300053,
+  "network_snr": 10.829036134223298,
+  "amplitude": 1.1237607183045495,
+  "ratio": 1.0313367746879332
+ },
+ "GW231118_005626": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 129.3590453749639,
+  "network_snr": 11.668536165967092,
+  "amplitude": 1.071520020820162,
+  "ratio": 1.0905173986885133
+ },
+ "GW231118_071402": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 122.7156539169955,
+  "network_snr": 9.464583665669084,
+  "amplitude": 1.5122558645966921,
+  "ratio": 1.0287590940944658
+ },
+ "GW231119_075248": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 168.39192712499062,
+  "network_snr": 8.424995348429473,
+  "amplitude": 0.9969325195171934,
+  "ratio": 1.0150596805336713
+ },
+ "GW231127_165300": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 118.85517512500519,
+  "network_snr": 9.363931028901764,
+  "amplitude": 0.9152807541192204,
+  "ratio": 0.9458516190809861
+ },
+ "GW231206_233901": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 39.681957709020935,
+  "network_snr": 21.29190515872016,
+  "amplitude": 0.9885747484497464,
+  "ratio": 0.9722331122703269
+ },
+ "GW231206_233134": {
+  "state": "done",
+  "attempt": 2,
+  "seconds": 11.446212625014596,
+  "network_snr": 11.83025230000631,
+  "amplitude": 0.8326242255946374,
+  "ratio": 0.9242384609379929
+ },
+ "GW231224_024321": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 106.53023666702211,
+  "network_snr": 13.848162413549801,
+  "amplitude": 0.9995082836194109,
+  "ratio": 0.9891544581107
+ },
+ "GW231223_075055": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 117.86276799999177,
+  "network_snr": 9.77531625300936,
+  "amplitude": 0.9543918328959611,
+  "ratio": 1.0399272609584425
+ },
+ "GW231213_111417": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 158.64734950003913,
+  "network_snr": 10.701850907412133,
+  "amplitude": 1.1341684451456948,
+  "ratio": 1.029024125712705
+ },
+ "GW231226_101520": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 112.71990274998825,
+  "network_snr": 33.6319301503198,
+  "amplitude": 0.9755087550490563,
+  "ratio": 0.9692198890582076
+ },
+ "GW231230_170116": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 119.88335974997608,
+  "network_snr": 7.899093671746177,
+  "amplitude": 1.1053520787123412,
+  "ratio": 0.9633041063105094
+ },
+ "GW240107_013215": {
+  "state": "done",
+  "attempt": 1,
+  "seconds": 141.87662066699704,
+  "network_snr": 9.6337890138614,
+  "amplitude": 1.0132173564812914,
+  "ratio": 1.0035196889438958
+ }
+}

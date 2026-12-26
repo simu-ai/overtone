@@ -1,0 +1,31 @@
+{
+ "written": "2026-12-26, before any subset or trend statistic was computed (only the raw-path reproduction check and the binning had run)",
+ "input": "raw path (overtone.rawpath v1.0): whitened full-band residual of the raw strain minus the LVK max-L template, transient mask gates removed (window exactly 1), >= 16 s inside the span, outside the protected window (p0, p1); 1/8 s bins of n, sum y^2, sum y^4 per band (prep_raw.py)",
+ "events": "every event that passes the batch2 selection and runs through the raw path (O1-O4a)",
+ "bands": "full band + 8 log bands 20-2000 Hz (as prepost)",
+ "scales_s": [1, 2, 4, 8, 16, 32, 60],
+ "windows": "pre = [tau+p0-T, tau+p0), post = [tau+p1, tau+p1+T); a window needs >= 50 % good samples; a detector-event enters a scale only if its on-source windows are valid",
+ "null": "fake merger times tau on a 1 s grid, windows inside the span and >= 1 s clear of the real protected window; 10000 null stacks, one uniform u per event per draw shared by its detectors and matched across scales (u-quantile of each scale's valid list); seed 7",
+ "statistics": {
+  "L": "stacked mean over detector-events of log(P_post/P_pre), per band x scale (63 cells)",
+  "K": "stacked mean of excess kurtosis post - pre (63 cells)",
+  "LxL": "mean over events with both detectors of L_H1 * L_L1 (63 cells)"
+ },
+ "test_i_subsets": {
+  "statistic": "per subset and family: max |z| over its 63 cells, z = (on - null mean)/null sd with the subset's own null",
+  "subsets": {
+   "all": "all events",
+   "terciles": "low / mid / high tercile (boundaries from all analysed events) of each of: total_mass_source, chirp_mass_source, mass_ratio q, chi_eff, final_spin, f220 (220 ringdown frequency from the detector-frame final mass and spin), network SNR (published)",
+   "runs": "O1+O2, O3a, O3b, O4a"
+  },
+  "n_tests": "(1 + 7 x 3 + 4) subsets x 3 families = 78"
+ },
+ "test_ii_trends": {
+  "statistic": "per family (L, K) and parameter (the 7 continuous ones above): max over the 63 cells of |Spearman rho| between the per-event value (mean over its detectors) and the parameter",
+  "null": "the same fake draws",
+  "n_tests": "2 x 7 = 14"
+ },
+ "global": "one global p over all 92 tests: min over tests of the test's p (each from its own null max distribution), calibrated with the same null draws (fraction of draws whose min-p is <= the observed one)",
+ "report": "global p; the best few tests with local p and their cell; sensitivity (x50, x90 of a post-merger power excess over [p1, p1+T_inj)) for a typical subset (a tercile) at local p < 0.01 and at global p < 0.01",
+ "cross_check": "the same construction on the pipeline residuals of the 39 earlier events (prepost bins), with the tercile boundaries of the full set; O4a absent there"
+}

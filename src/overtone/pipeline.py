@@ -74,6 +74,81 @@ PUBLISHED = {
     "GW200225_060421": dict(m1=19.3, m2=14.0, z=0.22, snr=12.5, chi_eff=-0.12),
     "GW200311_115853": dict(m1=34.2, m2=27.7, z=0.23, snr=17.8, chi_eff=-0.02),
     "GW200316_215756": dict(m1=13.1, m2=7.8, z=0.22, snr=10.3, chi_eff=0.13),
+    # batch2 2026-12-26 (GWTC-2.1/3 confident BBH at network SNR 8-10, GWTC-4.0 O4a BBH with an XPHM PE analysis)
+    "GW190413_052954": dict(m1=33.7, m2=24.2, z=0.56, snr=9.0, chi_eff=-0.04),
+    "GW190426_190642": dict(m1=105.5, m2=76.0, z=0.73, snr=8.7, chi_eff=0.23),
+    "GW190527_092055": dict(m1=35.6, m2=22.2, z=0.44, snr=8.0, chi_eff=0.1),
+    "GW190725_174728": dict(m1=11.8, m2=6.3, z=0.2, snr=9.1, chi_eff=-0.04),
+    "GW190731_140936": dict(m1=41.8, m2=29.0, z=0.56, snr=8.8, chi_eff=0.07),
+    "GW190805_211137": dict(m1=46.2, m2=30.6, z=0.92, snr=8.1, chi_eff=0.37),
+    "GW190916_200658": dict(m1=43.8, m2=23.3, z=0.77, snr=8.1, chi_eff=0.2),
+    "GW190926_050336": dict(m1=41.1, m2=20.4, z=0.55, snr=8.1, chi_eff=-0.02),
+    "GW191103_012549": dict(m1=11.8, m2=7.9, z=0.2, snr=8.9, chi_eff=0.21),
+    "GW191126_115259": dict(m1=12.1, m2=8.3, z=0.3, snr=8.3, chi_eff=0.21),
+    "GW191204_110529": dict(m1=27.3, m2=19.2, z=0.34, snr=8.9, chi_eff=0.05),
+    "GW200216_220804": dict(m1=51.0, m2=30.0, z=0.63, snr=8.1, chi_eff=0.1),
+    "GW200220_124850": dict(m1=38.9, m2=27.9, z=0.66, snr=8.5, chi_eff=-0.07),
+    "GW230601_224134": dict(m1=64.0, m2=44.0, z=0.6, snr=13.4, chi_eff=-0.03),
+    "GW230605_065343": dict(m1=17.4, m2=11.0, z=0.21, snr=11.4, chi_eff=0.06),
+    "GW230609_064958": dict(m1=35.4, m2=25.2, z=0.56, snr=10.6, chi_eff=-0.14),
+    "GW230624_113103": dict(m1=27.1, m2=16.1, z=0.35, snr=11.4, chi_eff=0.17),
+    "GW230627_015337": dict(m1=8.4, m2=5.74, z=0.07, snr=28.7, chi_eff=0.02),
+    "GW230628_231200": dict(m1=32.5, m2=27.0, z=0.4, snr=16.4, chi_eff=-0.01),
+    "GW230630_125806": dict(m1=51.0, m2=33.0, z=0.83, snr=9.0, chi_eff=0.18),
+    "GW230630_234532": dict(m1=10.0, m2=6.6, z=0.21, snr=9.9, chi_eff=-0.04),
+    "GW230702_185453": dict(m1=40.0, m2=18.0, z=0.44, snr=10.1, chi_eff=0.05),
+    "GW230704_021211": dict(m1=32.6, m2=20.0, z=0.47, snr=9.4, chi_eff=-0.01),
+    "GW230704_212616": dict(m1=89.0, m2=50.0, z=1.06, snr=8.7, chi_eff=0.27),
+    "GW230706_104333": dict(m1=16.3, m2=11.5, z=0.35, snr=9.2, chi_eff=0.19),
+    "GW230708_230935": dict(m1=64.0, m2=40.0, z=0.59, snr=10.0, chi_eff=0.01),
+    "GW230709_122727": dict(m1=45.0, m2=30.0, z=0.74, snr=10.2, chi_eff=0.08),
+    "GW230712_090405": dict(m1=32.0, m2=12.5, z=0.37, snr=9.5, chi_eff=-0.02),
+    "GW230723_101834": dict(m1=16.6, m2=10.6, z=0.3, snr=10.1, chi_eff=-0.18),
+    "GW230729_082317": dict(m1=12.3, m2=7.6, z=0.31, snr=9.5, chi_eff=0.12),
+    "GW230803_033412": dict(m1=44.0, m2=29.0, z=0.78, snr=9.4, chi_eff=0.07),
+    "GW230805_034249": dict(m1=32.2, m2=22.6, z=0.58, snr=9.5, chi_eff=0.06),
+    "GW230811_032116": dict(m1=35.4, m2=22.3, z=0.38, snr=13.6, chi_eff=0.03),
+    "GW230814_061920": dict(m1=69.0, m2=42.0, z=0.64, snr=11.2, chi_eff=0.07),
+    "GW230820_212515": dict(m1=62.0, m2=34.0, z=0.65, snr=9.3, chi_eff=0.21),
+    "GW230824_033047": dict(m1=53.0, m2=36.0, z=0.74, snr=11.1, chi_eff=-0.01),
+    "GW230825_041334": dict(m1=44.0, m2=27.2, z=0.76, snr=8.8, chi_eff=0.29),
+    "GW230831_015414": dict(m1=42.0, m2=30.0, z=0.77, snr=8.6, chi_eff=0.04),
+    "GW230904_051013": dict(m1=10.6, m2=7.1, z=0.2, snr=10.5, chi_eff=0.05),
+    "GW230914_111401": dict(m1=60.0, m2=37.0, z=0.47, snr=17.2, chi_eff=0.12),
+    "GW230919_215712": dict(m1=27.3, m2=21.4, z=0.25, snr=16.8, chi_eff=0.18),
+    "GW230920_071124": dict(m1=32.4, m2=23.8, z=0.49, snr=11.1, chi_eff=None),
+    "GW230922_020344": dict(m1=39.3, m2=29.2, z=0.31, snr=13.4, chi_eff=0.03),
+    "GW230922_040658": dict(m1=76.0, m2=51.0, z=0.96, snr=12.5, chi_eff=0.31),
+    "GW230924_124453": dict(m1=28.8, m2=23.2, z=0.42, snr=13.5, chi_eff=0.02),
+    "GW230927_043729": dict(m1=35.0, m2=27.1, z=0.55, snr=12.1, chi_eff=0.01),
+    "GW230927_153832": dict(m1=21.7, m2=16.6, z=0.23, snr=20.3, chi_eff=0.03),
+    "GW230928_215827": dict(m1=54.0, m2=29.0, z=0.77, snr=10.5, chi_eff=0.4),
+    "GW230930_110730": dict(m1=34.5, m2=24.4, z=0.76, snr=9.0, chi_eff=0.02),
+    "GW231001_140220": dict(m1=76.0, m2=41.0, z=0.7, snr=11.5, chi_eff=-0.04),
+    "GW231004_232346": dict(m1=64.0, m2=35.0, z=0.7, snr=8.9, chi_eff=-0.04),
+    "GW231005_021030": dict(m1=84.0, m2=50.0, z=0.93, snr=10.4, chi_eff=0.1),
+    "GW231005_091549": dict(m1=28.8, m2=21.2, z=0.62, snr=11.0, chi_eff=-0.03),
+    "GW231008_142521": dict(m1=45.0, m2=25.6, z=0.51, snr=9.3, chi_eff=-0.01),
+    "GW231014_040532": dict(m1=20.6, m2=14.7, z=0.42, snr=9.0, chi_eff=0.18),
+    "GW231018_233037": dict(m1=11.6, m2=7.3, z=0.29, snr=9.1, chi_eff=0.01),
+    "GW231020_142947": dict(m1=12.0, m2=7.4, z=0.24, snr=12.0, chi_eff=0.14),
+    "GW231028_153006": dict(m1=94.0, m2=59.0, z=0.68, snr=22.4, chi_eff=0.45),
+    "GW231102_071736": dict(m1=61.0, m2=42.0, z=0.63, snr=15.6, chi_eff=0.06),
+    "GW231104_133418": dict(m1=12.2, m2=8.6, z=0.28, snr=11.8, chi_eff=0.14),
+    "GW231108_125142": dict(m1=23.2, m2=17.4, z=0.37, snr=12.6, chi_eff=-0.08),
+    "GW231113_200417": dict(m1=11.6, m2=7.4, z=0.23, snr=10.5, chi_eff=0.13),
+    "GW231118_005626": dict(m1=20.0, m2=10.8, z=0.39, snr=10.7, chi_eff=0.38),
+    "GW231118_071402": dict(m1=43.0, m2=29.0, z=0.69, snr=9.2, chi_eff=0.12),
+    "GW231119_075248": dict(m1=49.0, m2=33.0, z=0.99, snr=8.3, chi_eff=None),
+    "GW231127_165300": dict(m1=45.0, m2=28.0, z=0.71, snr=9.9, chi_eff=0.05),
+    "GW231206_233134": dict(m1=35.6, m2=28.2, z=0.54, snr=12.8, chi_eff=-0.08),
+    "GW231206_233901": dict(m1=37.6, m2=28.5, z=0.28, snr=21.9, chi_eff=-0.05),
+    "GW231213_111417": dict(m1=35.6, m2=27.2, z=0.65, snr=10.4, chi_eff=0.06),
+    "GW231223_075055": dict(m1=11.9, m2=6.8, z=0.19, snr=9.4, chi_eff=0.07),
+    "GW231224_024321": dict(m1=9.3, m2=7.31, z=0.19, snr=14.0, chi_eff=-0.01),
+    "GW231226_101520": dict(m1=40.2, m2=35.1, z=0.23, snr=34.7, chi_eff=-0.08),
+    "GW231230_170116": dict(m1=53.0, m2=35.0, z=0.87, snr=8.2, chi_eff=-0.18),
+    "GW240107_013215": dict(m1=59.0, m2=33.0, z=0.88, snr=9.6, chi_eff=0.32),
 }
 
 
@@ -740,15 +815,20 @@ def summarise(dec, info=None, compare: bool = True, posterior: int = 0):
 def residual_psd(dec, ifo, seconds=4.0):
     """PSD of the residual itself: median Welch (``seconds`` Hann segments, half overlap) over the unprotected
     samples only (segments touching the protected window are dropped). Returns (f, psd)."""
-    from scipy.signal._spectral_py import _median_bias
     seg = dec.event.segments[ifo]
-    x, ok = dec.residual(ifo), seg.fit_mask()
-    n = int(seconds * seg.fs)
+    return median_psd(dec.residual(ifo), seg.fit_mask(), seg.fs, seconds)
+
+
+def median_psd(x, ok, fs, seconds=4.0):
+    """Median Welch PSD of ``x`` (``seconds`` Hann segments, half overlap) over the segments lying wholly inside
+    ``ok`` (bool per sample). Returns (f, psd)."""
+    from scipy.signal._spectral_py import _median_bias
+    n = int(seconds * fs)
     w = np.hanning(n)
-    norm = seg.fs * (w ** 2).sum()
+    norm = fs * (w ** 2).sum()
     P = [2 * np.abs(np.fft.rfft((x[s:s + n] - x[s:s + n].mean()) * w)) ** 2 / norm
-         for s in range(0, seg.n - n + 1, n // 2) if ok[s:s + n].all()]
-    return np.fft.rfftfreq(n, 1 / seg.fs), np.median(P, axis=0) / _median_bias(len(P))
+         for s in range(0, len(x) - n + 1, n // 2) if ok[s:s + n].all()]
+    return np.fft.rfftfreq(n, 1 / fs), np.median(P, axis=0) / _median_bias(len(P))
 
 
 def whiten_full(x, fs, f, psd):

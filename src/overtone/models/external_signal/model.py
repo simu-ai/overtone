@@ -35,7 +35,7 @@ class ExternalSignalComponent(SignalComponent):
     """Kind "signal"; inherits the PSD, matched filter and template machinery of the signal model (v1.3), which the
     leftover check and the comparison with our own search use."""
     name = "external_signal"
-    version = "1.1"
+    version = "1.2"
     kind = "signal"
 
     @classmethod
@@ -66,11 +66,16 @@ class ExternalSignalComponent(SignalComponent):
         """Detector strain of sample row ``p`` on ``seg`` (zero outside the protected window)."""
         rel = pe.RELEASES.get(meta.get("release"))
         settings = rel.waveform if rel else waveform.LEGACY
+        if settings is None:                    # the release leaves the flags to the file (GWTC-4.0)
+            settings = meta.get("flags", {})
         prot = [m for m in seg.masks if m.purpose == "protected"]
         if not prot:
             raise ValueError("external_signal: the segment has no protected window")
         window = (min(m.start for m in prot), max(m.end for m in prot))
-        return waveform.strain_on_segment(p, meta["f_ref"], seg, window, f_min=self.settings["f_min"],
+        # v1.2: generated from the release's own start frequency when it lies below f_min (the SpinTaylor
+        # precession of GWTC-4.0 depends on it: GW230904_051013 changes by 0.68 rad from 13.33 to 15 Hz)
+        f_min = min(self.settings["f_min"], meta.get("f_start", np.inf))
+        return waveform.strain_on_segment(p, meta["f_ref"], seg, window, f_min=f_min,
                                           taper=self.settings["taper"], calibrate=self.settings["calibrate"],
                                           settings=settings, approximant=meta.get("approximant", "IMRPhenomXPHM"))
 
@@ -129,7 +134,7 @@ class ExternalSignalComponent(SignalComponent):
             t_peaks = {ifo: previous[ifo].t_peak for ifo in h}
         else:
             t_peaks = self.peak_times(p, event, hs, psds, m1, m2, chi)
-        prov = {k_: meta.get(k_) for k_ in ("release", "file", "label", "approximant", "f_ref", "event")}
+        prov = {k_: meta.get(k_) for k_ in ("release", "file", "label", "approximant", "f_ref", "event", "flags")}
         prov.update(sample=k, sample_choice=self.settings["sample"], calibrate=self.settings["calibrate"],
                     amplitude=self.settings["amplitude"],
                     log_likelihood=float(p["log_likelihood"]) if "log_likelihood" in p.dtype.names else None)

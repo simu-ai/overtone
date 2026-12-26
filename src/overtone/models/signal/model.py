@@ -116,7 +116,7 @@ def _sliding_max(x: np.ndarray, half: int) -> np.ndarray:
 
 class SignalComponent(Component):
     name = "signal"
-    version = "1.3"
+    version = "1.3.1"
     kind = "signal"
 
     @classmethod
@@ -166,8 +166,8 @@ class SignalComponent(Component):
         over-subtracts (a notch below the floor in a line core) must not make the matched filter trust those
         bins more than the noise floor."""
         end = _protected_start(seg, gps) - PSD_GAP
-        pieces = [_series(seg, end - self.settings["psd_span"], end)]
-        if pieces[0].duration < MIN_PSD:
+        pieces = [_series(seg, end - self.settings["psd_span"], end)] if end - seg.t0 >= MIN_PSD else []
+        if not pieces or pieces[0].duration < MIN_PSD:           # v1.3.1: also when the span starts after `end`
             pieces = [ts for ts in _unprotected_runs(seg) if ts.duration >= MIN_PSD]
             if not pieces:
                 raise ValueError(f"signal: {seg.ifo} has no {MIN_PSD:g} s of unprotected data for the PSD")
@@ -180,8 +180,11 @@ class SignalComponent(Component):
         spin = {"spin1z": chi, "spin2z": chi} if chi else {}
         hp, _ = get_td_waveform(approximant=self.settings["approximant"], mass1=m1, mass2=m2,
                                 delta_t=s.delta_t, f_lower=self.settings["f_lower"], **spin)
-        if len(hp) > len(s):
-            raise ValueError(f"signal: template ({hp.duration:.1f} s) longer than the data ({s.duration:.1f} s)")
+        if len(hp) > len(s):            # v1.3.1: keep the last len(s) samples (the merger end), 1 s sin^2 taper
+            m = min(int(1.0 / s.delta_t), len(s) // 4)
+            x = hp.numpy()[-len(s):].copy()
+            x[:m] *= np.sin(0.5 * np.pi * (np.arange(m) + 0.5) / m) ** 2
+            hp = TimeSeries(x, delta_t=hp.delta_t, epoch=float(hp.start_time) + (len(hp) - len(s)) * hp.delta_t)
         hp.resize(len(s))
         return hp.cyclic_time_shift(hp.start_time)      # merger at t=0, wrapped
 
