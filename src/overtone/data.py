@@ -297,6 +297,8 @@ FILES = {e: {"H1": u, "L1": u.replace("/H-H1_", "/L-L1_")} for e, u in _H1_FILES
 SPAN_OFFSET = 256.0
 SPAN = 3840.0
 MIN_SPAN = 1024.0       # shortest clean span accepted when the file has NaN gaps
+MIN_PRE = 128.0         # s kept before the merger when it sits early in its file (some O4a event files are not
+                        # centred on the event): the span then starts earlier than SPAN_OFFSET
 
 
 def register_event(name: str, gps: float, h1_url: str, l1_url: str | None = None) -> None:
@@ -308,6 +310,13 @@ def register_event(name: str, gps: float, h1_url: str, l1_url: str | None = None
 def file_start(event: str) -> float:
     """GPS start of the event's GWOSC file (from its name: ``...-<gps>-<duration>.hdf5``)."""
     return float(FILES[event]["H1"].rsplit("-", 2)[1])
+
+
+def default_t0(event: str) -> float:
+    """Start of the event's default analysis span: file start + SPAN_OFFSET, or earlier (down to the file start) so
+    that at least MIN_PRE s precede the merger."""
+    fs = file_start(event)
+    return fs + min(SPAN_OFFSET, max(0.0, EVENTS[event] - fs - MIN_PRE))
 
 
 def _path(event: str, ifo: str) -> Path:
@@ -359,15 +368,15 @@ def load_event(name: str = "GW150914", t0: float | None = None, duration: float 
                protect: tuple[float, float] = (-4.0, 1.0), crop_nans: bool = False):
     """H1 and L1 :class:`~overtone.core.Event` with the merger window ``gps + protect`` marked protected.
 
-    ``t0`` / ``duration`` default to the event file's start + SPAN_OFFSET and SPAN (GW150914: GPS 1126256896,
-    3840 s). Raises ``ValueError`` (naming the detector) if the strain contains NaN samples, unless
+    ``t0`` / ``duration`` default to :func:`default_t0` (the event file's start + SPAN_OFFSET unless the merger
+    sits in the file's first SPAN_OFFSET + MIN_PRE s) and SPAN (GW150914: GPS 1126256896, 3840 s). Raises ``ValueError`` (naming the detector) if the strain contains NaN samples, unless
     ``crop_nans``: then the span is cropped to the longest NaN-free span containing the merger (:func:`clean_span`).
     """
     from overtone.core.segment import Event, Interval, Segment
 
     gps = EVENTS[name]
     if t0 is None:
-        t0 = file_start(name) + SPAN_OFFSET
+        t0 = default_t0(name)
     if duration is None:
         duration = SPAN
     if crop_nans:
