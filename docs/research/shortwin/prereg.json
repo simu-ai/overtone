@@ -1,0 +1,35 @@
+{
+ "topic": "shortwin: sub-second post-merger windows, mass-scaled",
+ "date": "2026-12-27",
+ "written_before_on_source": true,
+ "input": {
+  "data": "raw path (overtone.rawpath, data/raw/<EVENT>-raw.npz): full-band whitened residual of the whole span (float16 copy; float32 copy within +-64 s), NOT band-passed",
+  "events": "all 113 raw-path events except GW230904_051013 (template phase wrong) -> 112 events, 224 detector-events",
+  "mask": "transient-mask gate window w (combine.gate_window, mask json gates + taper); data multiplied by w; a cell / filter output touching any sample with w < 1 (cell bin, or filter support, +-10 ms) is NaN",
+  "reference_time": "per detector: peak of |analytic signal| of the whitened template (template_near)",
+  "source_parameters": "docs/research/subsets/params.json PE medians: M = total_mass (detector frame, s); f220 from final_mass (detector frame) and final_spin (Berti 2006); tau220 = Q/(pi f220), Q = 0.7 + 1.4187 (1 - a_f)^-0.499",
+  "ringdown_snr": "rho_rd per detector = sqrt(sum over t >= peak of whitened template^2); network = quadrature over detectors",
+  "cap_s": 2.0
+ },
+ "tests": {
+  "T1M": "post-merger excess-power map, t/M bins edges [0, 10*10^(k/4), k=0..12] (0..1e4 M, 13 bins) x f/f220 bands geomspace(0.25, 4, 13) (12 bands). A cell = mean over its time bin of |analytic band-passed whitened residual|^2 / the band's mean over clean off-source samples (|t| outside [p0-5, p1+5]); bands with cos^2 roll-offs max(2 Hz, 0.1 width) (stacks/code/lib.band_filter). A band is used for an event only if it lies within 16-1900 Hz; a time bin only if its upper edge <= 2 s. Stack = nanmean over detector-events. Cells with < 10 eligible events are dropped. Statistic: max z over cells (one-sided, excess only).",
+  "T1S": "as T1M in absolute units: time edges [0,2,5,10,20,35,50,75,100,150,200,300,500,750,1000,1500,2000] ms (16 bins) x bands geomspace(20, 2000, 13) Hz (12 bands). Max z, excess only.",
+  "T2M": "echo delay curve: complex matched filter of the whitened residual with each event's own whitened ringdown (f220, tau220, strain-domain damped sinusoid starting at the delay, whitened with the event's PSD, unit norm; complex = analytic filter); rho^2 normalised by its mean over clean off-source samples; per event the mean over its detectors; sampled at delay d*M for d = 0..1e4 step 4 (2501 delays), included if d*M <= 2 s; stack = nanmean over events (>= 10 eligible events). Max z, excess.",
+  "T2S": "as T2M at delays 0..2 s step 0.5 ms (4001 delays). Max z, excess.",
+  "T2cM": "periodic comb: C(D) = mean over k=1..5 of normalised rho^2 at delay k*D*M; D = 20..2000 M step 1 (1981 spacings); event included if 5 D M <= 2 s; stack over events (>= 10). Max z, excess.",
+  "T2cS": "as T2cM with D = 5..400 ms step 0.25 ms (1581 spacings). Max z, excess.",
+  "T3M": "pre-merger mirror of T1M: the same bins at t in [-edge_hi, -edge_lo]. Max z, excess.",
+  "T3S": "pre-merger mirror of T1S. Max z, excess."
+ },
+ "descriptive_not_in_global": ["min z (deficit) of each map", "pre-merger echo curve (T2M at negative delays)", "per-cell near-merger deficit vs t"],
+ "null": "600 fake reference times per event, uniform on a 0.25 s grid over the span (>= 16 s + 2.1 s inside the ends), common to both detectors (per-detector peak offset kept), whose +-2.1 s window stays >= 1 s clear of [p0 - 2, p1 + 2]; processed identically (same mask, normalisation, filters). 10000 null stacks, each draws one fake per event (one index per event, shared by detectors and by all tests). z = (on - null mean) / null sd per cell; per-test p = fraction of null stacks with max z >= on-source max z.",
+ "global_p": "calibrated min-p over the 8 tests (T1M, T1S, T2M, T2S, T2cM, T2cS, T3M, T3S) with the same null draws; also reported: min-p over the 6 post-merger tests",
+ "near_merger": "within ~0.1 s the residual is depleted by the template fit; only excesses count (all tests one-sided); the deficit is reported descriptively and its effect on sensitivity is measured by injecting on-source vs at fake times",
+ "sensitivity": {
+  "extra_ringdown": "whitened ringdown (f220, tau220) starting at the reference time, phase 0, per-detector SNR = eps * rho_rd(det)",
+  "echo_train": "5 equal-amplitude copies of that ringdown, alternating sign, at k*Delta (k=1..5), Delta = 300 M (scaled) or 0.1 s (absolute); quadrature-total per-detector SNR = eps * rho_rd(det)",
+  "realisations": "on-source residual (1) and 40 sets of fake times (each event at a random fake time)",
+  "detection": "per-test p < 0.01 (max-over-cells look-elsewhere of that test); eps50 / eps90 = smallest eps detected in 50 / 90 % of fake-time realisations; also converted to a fraction of network SNR"
+ },
+ "outliers": "amplitude refits |A - 1| > 0.2 listed; leave-out rerun descriptive only"
+}
