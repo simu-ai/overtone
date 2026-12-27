@@ -57,3 +57,18 @@ def test_save_load_round_trip(tmp_path):
     assert r["ifos"] == ["H1"] and r["summary"]["a"] == 1.5
     assert np.max(np.abs(r["H1"]["white"] - x)) < 2e-3 * np.max(np.abs(x))
     assert np.array_equal(r["H1"]["near"], x[86 * FS:214 * FS].astype(np.float32))
+
+
+def test_psd_survives_storage_and_v1_0_psd_is_dropped(tmp_path):
+    f = np.linspace(0, 2048, 8193)
+    P = np.full(f.size, 3e-47)                          # below float32's smallest subnormal (1.4e-45)
+    n = 300 * FS
+    base = {"event": "X", "gps": 1e9, "protect": np.array([-4.0, 1.0]), "half": 64.0, "version": "1.1",
+            "H1_t0": 1e9 - 150, "H1_fs": float(FS), "H1_n": n, "H1_white16": np.zeros(n, np.float16),
+            "H1_near_start": 86 * FS, "H1_near": np.zeros(128 * FS, np.float32),
+            "H1_template_near": np.zeros(128 * FS, np.float32)}
+    rawpath.save(tmp_path, "X", {**base, **rawpath.psd_arrays("H1", f, P)}, {"H1": {"gates": []}}, {"event": "X"})
+    assert np.array_equal(rawpath.load(tmp_path, "X")["H1"]["psd"], P)
+    old = {**base, "H1_psd_f": f.astype(np.float32), "H1_psd": P.astype(np.float32)}
+    rawpath.save(tmp_path, "Y", old, {"H1": {"gates": []}}, {"event": "Y"})
+    assert rawpath.load(tmp_path, "Y")["H1"]["psd"] is None

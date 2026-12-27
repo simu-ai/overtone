@@ -28,7 +28,7 @@ warnings.filterwarnings("ignore", message="Wswiglal-redir-stdio")
 
 import numpy as np
 
-VERSION = "1.0"
+VERSION = "1.1"   # 1.1: PSD stored as float64 (float32 underflowed strain PSDs ~1e-46 to 0)
 HALF = 64.0          # s kept in float32 around the merger
 TAPER = 4.0          # s of cos^2 taper at each end before whitening
 
@@ -111,7 +111,7 @@ def process(name, out_dir, half=HALF, verbose=True):
                        f"{ifo}_white16": np.clip(x, -65000, 65000).astype(np.float16),
                        f"{ifo}_near_start": i0, f"{ifo}_near": x[k].astype(np.float32),
                        f"{ifo}_template_near": xt[k].astype(np.float32),
-                       f"{ifo}_psd_f": f.astype(np.float32), f"{ifo}_psd": P.astype(np.float32)})
+                       **psd_arrays(ifo, f, P)})
         masks[ifo] = mask_record(x, seg.fs, t, protect)
         st = states[ifo]
         summ[f"snr_{ifo}"] = float(abs(st.snr))
@@ -159,9 +159,15 @@ def save(out_dir, name, arrays, masks, summary):
     (out_dir / f"{name}-raw_summary.json").write_text(json.dumps(_jsonable(summary), indent=1))
 
 
+def psd_arrays(ifo, f, P) -> dict:
+    """The PSD entries of a raw-path file, in float64: strain PSDs (~1e-46 /Hz) underflow float32 (v1.0 bug)."""
+    return {f"{ifo}_psd_f": np.asarray(f, np.float64), f"{ifo}_psd": np.asarray(P, np.float64)}
+
+
 def load(out_dir, name) -> dict:
     """{"event", "gps", "protect", "ifos", "mask", "summary", and per ifo: t0, fs, n, white (float32 whole span from
-    the float16 copy), near / template_near (float32, from sample near_start), psd_f, psd}."""
+    the float16 copy), near / template_near (float32, from sample near_start), psd_f, psd (None for v1.0 files,
+    whose float32 PSD underflowed)}."""
     from pathlib import Path
     out_dir = Path(out_dir)
     with np.load(out_dir / f"{name}-raw.npz", allow_pickle=False) as z:
@@ -175,4 +181,6 @@ def load(out_dir, name) -> dict:
                     "white": d[f"{ifo}_white16"].astype(np.float32), "near_start": int(d[f"{ifo}_near_start"]),
                     "near": d[f"{ifo}_near"], "template_near": d[f"{ifo}_template_near"],
                     "psd_f": d[f"{ifo}_psd_f"], "psd": d[f"{ifo}_psd"]}
+        if d[f"{ifo}_psd"].dtype == np.float32:          # v1.0 files: PSD underflowed to 0, unusable
+            out[ifo]["psd"] = None
     return out
