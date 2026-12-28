@@ -20,6 +20,7 @@ dev = [
     "jupyterlab>=4.7.0",
     "nbconvert>=7.18.0",
     "pytest>=9.2.0",
+    "pywavelets>=1.10.0",
 ]
 
 [build-system]
