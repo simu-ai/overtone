@@ -1,7 +1,7 @@
 """Stack the per-event features over events and detectors, on-source and in 10000 null stacks of fake merger times;
-per-cell z, per-test max z and p, global p (prereg.json) -> ../results[_noout].json, ../results[_noout].npz.
+per-cell z, per-test max z and p, global p (prereg.json) -> ../results[_trim][_noout][_drop].json / .npz.
 
-uv run python docs/research/wavelet/code/stack.py [--noout]"""
+uv run python docs/research/wavelet/code/stack.py [--noout] [--drop EVENT ...] [--trim]"""
 import argparse
 import json
 import os
@@ -28,15 +28,55 @@ for _k, _s in SHAPES.items():
     D = OFF[_k][1]
 
 
-def event_rows(name):
-    """(301, D) float32: row 0 on-source, rows 1.. the fakes; detectors summed (C: min over detectors)."""
-    out = SCR / "stk" / f"{name}.npy"
+def trimmed(z, ifo):
+    """(vnode, band, ref) of one detector with the single largest u'^2 of every cell removed (secondary,
+    not pre-registered): per node and window for Vn, per band and window (and in the reference) for the rest."""
+    V = z[f"{ifo}_vnode"].astype(np.float64)
+    B = z[f"{ifo}_band"].astype(np.float64)
+    R = z[f"{ifo}_ref"].astype(np.float64)
+    n = z[f"{ifo}_ncnt"].astype(np.float64)                     # (nr, NW, NN)
+    m = z[f"{ifo}_vmax"].astype(np.float64)                     # (nr, NW + 1, NN)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        V = np.where(n >= 2, (np.nan_to_num(V) * n - m[:, :lib.NW]) / (n - 1), np.nan)
+    bm = np.zeros(B.shape[:-1])                                 # (nr, NW, NB) largest u'^2 per band
+    rm = np.zeros(R.shape[:-1])                                 # (nr, NB)
+    for b in range(lib.NB):
+        k = lib.NODE_BAND == b
+        bm[..., b] = m[:, :lib.NW, k].max(-1)
+        rm[..., b] = m[:, lib.NW, k].max(-1)
+
+    def drop(H, cnt, mx):
+        hb = np.clip(np.searchsorted(lib.HIST, np.sqrt(mx), side="right") - 1, 0, lib.NH - 1)
+        have = cnt > 0
+        H = H.copy()
+        np.put_along_axis(H, hb[..., None], np.take_along_axis(H, hb[..., None], -1) - have[..., None], -1)
+        return H, have
+
+    hB, have = drop(B[..., 3:], B[..., 0], bm)
+    B = np.concatenate([(B[..., 0] - have)[..., None], (B[..., 1] - bm * have)[..., None],
+                        (B[..., 2] - bm ** 2 * have)[..., None], hB], -1)
+    hR, have = drop(R[..., 2:], R[..., 0], rm)
+    R = np.concatenate([(R[..., 0] - have)[..., None], (R[..., 1] - rm ** 2 * have)[..., None], hR], -1)
+    return V.astype(np.float32), B, R
+
+
+def event_rows(name, trim=False):
+    """(301, D) float32: row 0 on-source, rows 1.. the fakes; detectors summed (C: min over detectors). ``trim``:
+    the secondary outlier-robust variant (:func:`trimmed`)."""
+    sub = "stk_trim" if trim else "stk"
+    out = SCR / sub / f"{name}.npy"
     if out.exists():
         return np.load(out, mmap_mode="r")
     z = np.load(SCR / "feat" / f"{name}.npz")
-    V = np.stack([z["H1_vnode"], z["L1_vnode"]], 1)            # (nr, 2, NW, NN)
-    B = np.stack([z["H1_band"], z["L1_band"]], 1).astype(np.float64)
-    R = np.stack([z["H1_ref"], z["L1_ref"]], 1).astype(np.float64)
+    if trim:
+        tH, tL = trimmed(z, "H1"), trimmed(z, "L1")
+        V = np.stack([tH[0], tL[0]], 1)
+        B = np.stack([tH[1], tL[1]], 1)
+        R = np.stack([tH[2], tL[2]], 1)
+    else:
+        V = np.stack([z["H1_vnode"], z["L1_vnode"]], 1)            # (nr, 2, NW, NN)
+        B = np.stack([z["H1_band"], z["L1_band"]], 1).astype(np.float64)
+        R = np.stack([z["H1_ref"], z["L1_ref"]], 1).astype(np.float64)
     nr = V.shape[0]
     row = np.zeros((nr, D), np.float32)
     fin = np.isfinite(V)
@@ -49,7 +89,7 @@ def event_rows(name):
     for k, v in parts.items():
         a, b = OFF[k]
         row[:, a:b] = v.reshape(nr, -1)
-    (SCR / "stk").mkdir(exist_ok=True)
+    (SCR / sub).mkdir(exist_ok=True)
     np.save(out, row)
     return np.load(out, mmap_mode="r")
 
@@ -62,8 +102,8 @@ def stats(acc):
     return lib.stack_stats(**split(acc))
 
 
-def run(names, tag):
-    rows = [event_rows(n) for n in names]
+def run(names, tag, trim=False):
+    rows = [event_rows(n, trim) for n in names]
     rng = np.random.default_rng(SEED)
     idx = np.stack([rng.integers(1, r.shape[0], NNULL) for r in rows], 1)   # (NNULL, nev)
     on = stats(np.sum([r[0].astype(np.float64) for r in rows], 0))
@@ -120,17 +160,18 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--noout", action="store_true")
     ap.add_argument("--drop", nargs="*", default=[], help="descriptive: leave these events out too")
+    ap.add_argument("--trim", action="store_true", help="secondary: drop each detector-event cell's largest u'")
     a = ap.parse_args()
     names = sorted(PRM)
-    tag = "all"
+    tag = "trim" if a.trim else "all"
     if a.noout:
         names, tag = [n for n in names if n not in OUTLIERS], "noout"
     if a.drop:
         names, tag = [n for n in names if n not in a.drop], tag + "_drop_" + "_".join(a.drop)
-    res, npz = run(names, tag)
+    res, npz = run(names, tag, a.trim)
     res["outliers"] = {n: PRM[n]["amplitude"] for n in OUTLIERS}
     res["dropped"] = a.drop
-    sfx = ("_noout" if a.noout else "") + ("_drop" if a.drop else "")
+    sfx = ("_trim" if a.trim else "") + ("_noout" if a.noout else "") + ("_drop" if a.drop else "")
     (HERE.parent / f"results{sfx}.json").write_text(json.dumps(res, indent=1))
     np.savez_compressed(HERE.parent / f"results{sfx}.npz", **npz)
     print(json.dumps({k: v for k, v in res.items() if k != "tests"}, indent=1))

@@ -1,4 +1,5 @@
-"""Figures: normalisation.png (off-source check), zmaps.png (per-cell z, post and mirror), sensitivity.png.
+"""Figures: normalisation.png (off-source check), zmaps.png / zmaps_rank.png (per-cell z, post and mirror; the
+rank-based variant), sensitivity.png.
 
 uv run python docs/research/wavelet/code/figs.py"""
 import json
@@ -46,8 +47,8 @@ def normalisation():
     fig.savefig(OUT / "normalisation.png", dpi=110)
 
 
-def zmaps():
-    R = np.load(OUT / "results.npz")
+def zmaps(src="results.npz", dst="zmaps.png", what="pre-registered, mean/sd z"):
+    R = np.load(OUT / src)
     fams = ["V", "K", "T4", "AD"]
     fig, ax = plt.subplots(1, 4, figsize=(10, 4.4), constrained_layout=True, sharey=True)
     for a, f in zip(ax, fams):
@@ -65,13 +66,18 @@ def zmaps():
     ax[0].set_yticklabels(lib.BAND_LABEL, fontsize=5.5)
     fig.colorbar(im, ax=ax, shrink=0.6, label="z vs 10 000 fake-time stacks")
     fig.supxlabel("T (s) in each panel: post [0, T)  |  post [50 ms, T)  |  mirror [p0 - T, p0)", fontsize=8)
-    fig.suptitle("Stacked post / pre-reference statistics, 113 events, 226 detector-events (positive = excess)",
-                 fontsize=9)
-    fig.savefig(OUT / "zmaps.png", dpi=100)
+    fig.suptitle("Stacked post / pre-reference statistics, 113 events, 226 detector-events (positive = excess); "
+                 f"fixed null, {what}", fontsize=9)
+    fig.savefig(OUT / dst, dpi=100)
+
+
+def zmaps_rank():
+    zmaps("results_rank.npz", "zmaps_rank.png", "rank-based variant (secondary)")
 
 
 def sensitivity():
     S = json.loads((OUT / "sensitivity.json").read_text())["detail"]
+    SR = json.loads((OUT / "sensitivity_rank.json").read_text())["detail"]
     fams = ["Vn", "V", "K", "T4", "AD", "C"]
     cols = dict(zip(fams, ["#4c72b0", "#55a868", "#c44e52", "#8172b2", "#dd8452", "#937860"]))
     xl = {"ringdown": "ε (× own ringdown SNR per detector)", "burst": "burst SNR per detector",
@@ -82,6 +88,7 @@ def sensitivity():
         for f in fams:
             fr = [S[typ][str(x)][f]["frac_fake"] for x in amps]
             a.plot(amps, fr, "o-", ms=3, lw=1, color=cols[f], label=f)
+            a.plot(amps, [x[1] for x in SR[typ][f]], "s--", ms=2.5, lw=0.8, color=cols[f], alpha=0.7)
         a.set_xscale("log")
         a.set_xticks(amps)
         a.set_xticklabels([f"{x:g}" for x in amps], fontsize=6.5)
@@ -92,10 +99,11 @@ def sensitivity():
         a.axhline(0.9, color="0.7", lw=0.5, ls=":")
     ax[0].set_ylabel("detected (p < 0.01), 20 fake-time sets")
     ax[0].legend(frameon=False, fontsize=6.5)
+    fig.suptitle("Fixed null: solid = pre-registered (mean/sd z), dashed = rank-based variant (secondary)", fontsize=8)
     fig.savefig(OUT / "sensitivity.png", dpi=110)
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["normalisation", "zmaps", "sensitivity"]
+    which = sys.argv[1:] or ["normalisation", "zmaps", "zmaps_rank", "sensitivity"]
     for w in which:
         globals()[w]()
