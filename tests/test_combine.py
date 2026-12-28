@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from scipy.stats import kstest
 
-from overtone.combine import gate_window, linear_basis, select_refit, transient_mask
+from overtone.combine import gate_window, linear_basis, select_refit, transient_mask, zone_gates, zone_window
 
 FS = 1024.0
 
@@ -143,3 +143,22 @@ def test_injection_null_linear_update_matches_full_scan():
                 res[ifo] = x
             sc = _leftover_scan(dec, res, half=40.0, family=fam)
             assert out[f"rho2_{v}"][j] == pytest.approx(float(sc["netmax"][out["windows"][j]]), rel=0.02, abs=0.2)
+
+
+def test_zone_moves_to_fake_merger_time():
+    """A fake merger time gets the real merger's ungated zone; the real zone is then gated like any other time."""
+    t, x = _noise(seed=2)
+    x = x + _blip(t, -0.3, 30.0) + _blip(t, 100.2, 30.0) + _blip(t, -150.0, 30.0)   # real zone, fake zone, elsewhere
+    m = transient_mask(x, FS, t)
+    rec = {k: m[k] for k in ("flags", "taper", "settings", "gates")}
+    assert zone_gates(rec, 0.0) == m["gates"]                       # on-source: bit-identical
+    assert np.array_equal(zone_window(rec, t, 0.0), m["window"])
+    at = {tg: np.argmin(np.abs(t - tg)) for tg in (-0.3, 100.2, -150.0)}
+    w_fake = zone_window(rec, t, 100.0)
+    assert np.all(w_fake[(t >= 99.0) & (t <= 100.5)] == 1.0)        # the fake's zone is ungated, glitch kept
+    assert w_fake[at[-0.3]] == 0.0 and w_fake[at[-150.0]] == 0.0    # real zone and elsewhere gated
+    w_other = zone_window(rec, t, -200.0)
+    assert w_other[at[100.2]] == 0.0 and w_other[at[-0.3]] == 0.0   # for another fake time: gated
+    assert m["window"][at[100.2]] == 0.0
+    w_none = zone_window(rec, t, None)
+    assert np.all(w_none <= m["window"]) and w_none[at[-0.3]] == 0.0
