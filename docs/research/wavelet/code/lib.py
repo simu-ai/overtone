@@ -168,6 +168,8 @@ def features(det, r, p0r, coeffs=None, i0=None, sig=None):
     vnode = np.full((NW, NN), np.nan)
     band = np.zeros((NW, NB, 3 + NH))
     ref = np.zeros((NB, 2 + NH))
+    ncnt = np.zeros((NW, NN))                       # for the trimmed (secondary) variant: count and largest u'^2
+    vmax = np.zeros((NW + 1, NN))                   # per node and window (row NW: the reference)
     sig_out = {}
     for j in LEVELS:
         C = coeffs[j]
@@ -198,6 +200,13 @@ def features(det, r, p0r, coeffs=None, i0=None, sig=None):
         rr = np.arange(nk)[None, :]
         win = np.concatenate([cm[rr, hi] - cm[rr, lo], (ch[rr, hi] - ch[rr, lo]).astype(np.float64)], 2)
         sl = LEVEL_SL[j]
+        ncnt[:, sl] = win[:NW, :, 0]
+        for w in range(NW + 1):
+            a, b = int(lo[w].min()), int(hi[w].max())
+            if b > a:
+                ar = np.arange(a, b)
+                inw = (ar[None, :] >= lo[w][:, None]) & (ar[None, :] < hi[w][:, None])
+                vmax[w, sl] = np.where(inw, U2[:, a:b], 0.0).max(1)
         with np.errstate(invalid="ignore", divide="ignore"):
             vnode[:, sl] = np.where(win[:NW, :, 0] > 0, win[:NW, :, 1] / win[:NW, :, 0], np.nan)
         bidx = NODE_BAND[sl]
@@ -205,7 +214,7 @@ def features(det, r, p0r, coeffs=None, i0=None, sig=None):
             m = bidx == b
             band[:, b] = win[:NW, m].sum(1)
             ref[b] = np.concatenate([win[-1, m, :1].sum(0), win[-1, m, 2:].sum(0)])
-    return {"vnode": vnode, "band": band, "ref": ref, "sig": sig_out, "fallback": fb}
+    return {"vnode": vnode, "band": band, "ref": ref, "sig": sig_out, "fallback": fb, "ncnt": ncnt, "vmax": vmax}
 
 
 # ---------------- stacked statistics ----------------

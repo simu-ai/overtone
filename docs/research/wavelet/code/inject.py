@@ -4,6 +4,7 @@ post windows change (the injections are causal from r - 20 ms; the reference and
 before), so each injection re-transforms a short stretch [r - 2, r + 6] on the same 256-sample grid (identical
 coefficients away from its ends) and reuses the reference rms -> <scratch>/wavelet/inj/<EVENT>.npy:
 (21 realisations, 3 types, 7 amplitudes, DP) float32 rows of the post-window part of stack.py's layout.
+Each realisation is gated with the merger zone at its own (fake) merger time (prep.RefDet; fixed null 2026-12-28).
 
 uv run python docs/research/wavelet/code/inject.py [--workers 4]"""
 import argparse
@@ -94,38 +95,40 @@ def one(name):
     fakes = np.concatenate([[0.0], prm["fakes"]])
     out = np.zeros((NSET + 1, len(TYPES), NA, DP), np.float32)
     base_check = []
-    dets, r = {}, None
+    rds, r = {}, None
     for ifo in ("H1", "L1"):
-        dets[ifo], r = prep.load_det(name, ifo, r)
+        rds[ifo] = prep.RefDet(name, ifo, r)           # gating follows the (fake) merger time: fixed null
+        r = rds[ifo].r
     for s in range(NSET + 1):
         ref_idx = real[s, e]
-        feats = {ifo: {} for ifo in dets}
-        for ifo, det in dets.items():
-            pk = prm["peak"][ifo]
-            p0r = prm["protect"][0] - pk
-            rr = fakes[ref_idx] + pk
-            full = lib.features(det, rr, p0r)
-            i0 = int(np.floor(((rr - 2.0) - det.t0) * lib.FS / 256)) * 256
-            L = int(8.0 * lib.FS)
-            x = det.x[i0:i0 + L]
-            t = det.t0 + (i0 + np.arange(L)) / lib.FS - rr
-            c0 = lib.wpt(x)
-            f0 = lib.features(det, rr, p0r, coeffs=c0, i0=i0, sig=full["sig"])
-            base_check.append(float(np.nanmax(np.abs(f0["vnode"][:NPW] - full["vnode"][:NPW]))))
-            rng = np.random.default_rng([SEED2, e, s, 0 if ifo == "H1" else 1])
-            hr = ringdown(t, prm["f220"], prm["tau220"])
-            hb = burst(t, rng)
-            for ti, typ in enumerate(TYPES):
-                for ai, amp in enumerate(AMPS[typ]):
-                    if typ == "ringdown":
-                        d = amp * prm["rho_rd"][ifo] * hr
-                    elif typ == "burst":
-                        d = amp * hb
-                    else:
-                        d = impulses(t, x, amp, rng)
-                    cd = lib.wpt(d)
-                    c = {j: c0[j] + cd[j] for j in lib.LEVELS}
-                    feats[ifo][(ti, ai)] = lib.features(det, rr, p0r, coeffs=c, i0=i0, sig=full["sig"])
+        feats = {ifo: {} for ifo in rds}
+        for ifo, rd in rds.items():
+            with rd.at(fakes[ref_idx]) as det:
+                pk = prm["peak"][ifo]
+                p0r = prm["protect"][0] - pk
+                rr = fakes[ref_idx] + pk
+                full = lib.features(det, rr, p0r)
+                i0 = int(np.floor(((rr - 2.0) - det.t0) * lib.FS / 256)) * 256
+                L = int(8.0 * lib.FS)
+                x = det.x[i0:i0 + L]
+                t = det.t0 + (i0 + np.arange(L)) / lib.FS - rr
+                c0 = lib.wpt(x)
+                f0 = lib.features(det, rr, p0r, coeffs=c0, i0=i0, sig=full["sig"])
+                base_check.append(float(np.nanmax(np.abs(f0["vnode"][:NPW] - full["vnode"][:NPW]))))
+                rng = np.random.default_rng([SEED2, e, s, 0 if ifo == "H1" else 1])
+                hr = ringdown(t, prm["f220"], prm["tau220"])
+                hb = burst(t, rng)
+                for ti, typ in enumerate(TYPES):
+                    for ai, amp in enumerate(AMPS[typ]):
+                        if typ == "ringdown":
+                            d = amp * prm["rho_rd"][ifo] * hr
+                        elif typ == "burst":
+                            d = amp * hb
+                        else:
+                            d = impulses(t, x, amp, rng)
+                        cd = lib.wpt(d)
+                        c = {j: c0[j] + cd[j] for j in lib.LEVELS}
+                        feats[ifo][(ti, ai)] = lib.features(det, rr, p0r, coeffs=c, i0=i0, sig=full["sig"])
         for ti in range(len(TYPES)):
             for ai in range(NA):
                 out[s, ti, ai] = post_row(feats["H1"][(ti, ai)], feats["L1"][(ti, ai)])

@@ -18,6 +18,12 @@ no band-pass), per detector:
   that would reach into the zone (taper included) is clipped so the window is exactly 1 inside the zone;
 - the first and last ``edge`` s (FFT whitening wraps there) are not flagged.
 
+Fake merger times (:func:`zone_gates`, :func:`zone_window`). A null built from fake merger times must see the same
+mask as the merger: the zone [t_ref - 1, t_ref + 0.5] around the fake time t_ref ungated exactly as the real zone is
+(a glitch there enters the window), and the real merger's zone gated like any other time. Both are rebuilt from a
+stored mask record (its ``flags`` hold every flagged stretch, in-zone ones included, so no re-flagging is needed);
+for t_ref = 0 the gates equal the stored ones bit for bit.
+
 Injection null (:func:`injection_null`). The leftover check (:func:`overtone.pipeline.leftover`) compares the
 on-source statistic with off-source windows of the residual, which never had a template fitted to them; at the LVK
 max-likelihood template the on-source residual had (the sample was chosen on this very noise), so the naive p is
@@ -79,6 +85,38 @@ def _clip_to_zone(gates, zone, taper):
     return out
 
 
+def _cores(stretches, pad, merge):
+    """Gate cores (before the zone clip): flagged stretches (start, end) widened by ``pad``, those closer than
+    ``merge`` joined."""
+    cores = []
+    for ta, tb in stretches:                        # widen, then join stretches closer than merge
+        lo, hi = ta - pad, tb + pad
+        if cores and lo - cores[-1][1] < merge:
+            cores[-1][1] = max(cores[-1][1], hi)
+        else:
+            cores.append([lo, hi])
+    return [tuple(c) for c in cores]
+
+
+def zone_gates(record, t_ref=0.0):
+    """Gates of a stored mask record (:func:`transient_mask`'s or :func:`overtone.rawpath.mask_record`'s dict: needs
+    ``flags``, ``taper``, ``settings`` pad / merge / zone) with the merger zone moved to the reference time
+    ``t_ref`` (s from the real merger; a fake merger time): every flagged stretch is gated as by the mask rule, the
+    real merger's zone included, and gates reaching into [t_ref + zone[0], t_ref + zone[1]] are clipped exactly as
+    for the real merger. ``t_ref=0`` reproduces ``record["gates"]``; ``t_ref=None`` gives the gates with no zone."""
+    s = record["settings"]
+    cores = _cores([(f["start"], f["end"]) for f in record["flags"]], s["pad"], s["merge"])
+    if t_ref is None:
+        return cores
+    z0, z1 = s["zone"]
+    return _clip_to_zone(cores, (t_ref + z0, t_ref + z1), record["taper"])
+
+
+def zone_window(record, t, t_ref=0.0):
+    """Gate window on times ``t`` (s from the real merger) for reference time ``t_ref`` (:func:`zone_gates`)."""
+    return gate_window(t, zone_gates(record, t_ref), record["taper"])
+
+
 def transient_mask(x, fs, t, off=None, **settings):
     """Transient mask of one detector's full-band whitened residual ``x`` (sampled at ``fs``, times ``t`` in s from
     the merger); rule and settings in the module docstring (MASK_DEFAULTS). Returns a dict: ``gates`` (zeroed
@@ -112,15 +150,8 @@ def transient_mask(x, fs, t, off=None, **settings):
             flag |= hot & inner
         power_peak = np.maximum(power_peak, pw / m)
     starts, ends = _runs(flag)
-    pad = s["pad"]
-    cores = []
-    for a, b in zip(starts, ends):                  # widen, then join stretches closer than merge
-        lo, hi = t[a] - pad, t[b - 1] + pad
-        if cores and lo - cores[-1][1] < s["merge"]:
-            cores[-1][1] = max(cores[-1][1], hi)
-        else:
-            cores.append([lo, hi])
-    gates = _clip_to_zone([tuple(c) for c in cores], s["zone"], s["taper"])
+    cores = _cores([(t[a], t[b - 1]) for a, b in zip(starts, ends)], s["pad"], s["merge"])
+    gates = _clip_to_zone(cores, s["zone"], s["taper"])
     flags = []
     for a, b in zip(starts, ends):
         ta, tb = float(t[a]), float(t[b - 1])

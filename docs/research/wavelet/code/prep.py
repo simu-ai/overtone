@@ -1,5 +1,7 @@
 """Wavelet-packet features (lib.py) of every event at its merger and its 300 fake merger times, plus the off-source
-normalisation check -> <scratch>/wavelet/feat/<EVENT>.npz.
+normalisation check -> <scratch>/wavelet/feat/<EVENT>.npz. Fixed null (2026-12-28): each reference time is gated
+by the mask with its merger zone at that (fake) merger time (RefDet, overtone.combine.zone_window); per node and
+window also the count and the largest u'^2 (for the trimmed secondary variant, stack.py --trim).
 
 uv run python docs/research/wavelet/code/prep.py [--workers 4] [EVENT ...]"""
 import argparse
@@ -8,6 +10,7 @@ import os
 import sys
 import time
 import warnings
+from contextlib import contextmanager
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -26,6 +29,8 @@ DESC_BINS = np.linspace(0, 12, 481)          # |u| histogram for the robust sigm
 
 
 def load_det(name, ifo, r=None):
+    """(Det gated by the stored mask, as on-source, rawpath record). Superseded for the features by RefDet (the
+    fixed null); kept for the bit-identity check."""
     from overtone import rawpath
     from overtone.combine import gate_window
     r = r or rawpath.load(RAW, name)
@@ -39,6 +44,62 @@ def load_det(name, ifo, r=None):
     w = gate_window(t, [tuple(g) for g in m["gates"]], m["taper"])
     del t
     return lib.Det(x * w, w, t0, fs), r
+
+
+class RefDet:
+    """One detector whose gating follows the reference time (fixed null, 2026-12-28): ``with rd.at(t_ref) as det``
+    gives a lib.Det gated by combine.zone_window(mask, t, t_ref), i.e. the merger zone [t_ref - 1, t_ref + 0.5]
+    ungated as for the real merger (t_ref = 0: the stored mask, bit for bit) and the real merger's zone gated like
+    any other time when t_ref is a fake. The base is the no-zone window; ``at`` patches the zone in and out."""
+    PAD = 0.5                                       # s of margin around [z0 - taper, z1 + taper] in the patch
+
+    def __init__(self, name, ifo, r=None):
+        from overtone import rawpath
+        from overtone.combine import zone_window
+        r = r or rawpath.load(RAW, name)
+        self.r = r
+        d = r[ifo]
+        self.fs, self.n = d["fs"], d["n"]
+        x = d["white"].astype(np.float64)
+        x[d["near_start"]:d["near_start"] + len(d["near"])] = d["near"]
+        self.t0 = d["t0"] - r["gps"]
+        self.rec = r["mask"][ifo]
+        t = self.t0 + np.arange(self.n) / self.fs
+        w = zone_window(self.rec, t, None)
+        del t
+        self.raw, self.w = x, w
+        self.det = lib.Det(x * w, w, self.t0, self.fs)
+
+    def _range(self, t_ref):
+        z0, z1 = self.rec["settings"]["zone"]
+        tap = self.rec["taper"]
+        i0 = max(0, int(np.floor((t_ref + z0 - tap - self.PAD - self.t0) * self.fs)))
+        i1 = min(self.n, int(np.ceil((t_ref + z1 + tap + self.PAD - self.t0) * self.fs)) + 1)
+        return i0, i1
+
+    @contextmanager
+    def at(self, t_ref):
+        from overtone.combine import zone_window
+        i0, i1 = self._range(t_ref)
+        det = self.det
+        if i1 <= i0:
+            yield det
+            return
+        t = self.t0 + (i0 + np.arange(i1 - i0)) / self.fs
+        w = zone_window(self.rec, t, t_ref)
+        dbad = np.cumsum((w < 1.0).astype(np.int64) - (self.w[i0:i1] < 1.0))
+        changed = dbad.any() or np.any(w != self.w[i0:i1])
+        if changed:
+            det.x[i0:i1] = self.raw[i0:i1] * w
+            det.badcum[i0 + 1:i1 + 1] += dbad
+            det.badcum[i1 + 1:] += dbad[-1]
+        try:
+            yield det
+        finally:
+            if changed:
+                det.x[i0:i1] = self.raw[i0:i1] * self.w[i0:i1]
+                det.badcum[i0 + 1:i1 + 1] -= dbad
+                det.badcum[i1 + 1:] -= dbad[-1]
 
 
 def describe(det, protect, chunk=128.0, trim=4.0):
@@ -82,24 +143,29 @@ def one(name):
     fakes = np.array(prm["fakes"])
     out, r = {}, None
     for ifo in ("H1", "L1"):
-        det, r = load_det(name, ifo, r)
+        rd = RefDet(name, ifo, r)
+        r = rd.r
         pk = prm["peak"][ifo]
         p0r = prm["protect"][0] - pk
-        refs = np.concatenate([[0.0], fakes]) + pk
-        V = np.zeros((len(refs), lib.NW, lib.NN), np.float32)
-        B = np.zeros((len(refs), lib.NW, lib.NB, 3 + lib.NH), np.float32)
-        R = np.zeros((len(refs), lib.NB, 2 + lib.NH), np.float32)
-        for i, rr in enumerate(refs):
-            f = lib.features(det, rr, p0r)
-            V[i], B[i], R[i] = f["vnode"], f["band"], f["ref"]
+        trefs = np.concatenate([[0.0], fakes])               # zone reference: the (fake) merger time
+        V = np.zeros((len(trefs), lib.NW, lib.NN), np.float32)
+        B = np.zeros((len(trefs), lib.NW, lib.NB, 3 + lib.NH), np.float32)
+        R = np.zeros((len(trefs), lib.NB, 2 + lib.NH), np.float32)
+        NC = np.zeros((len(trefs), lib.NW, lib.NN), np.uint16)
+        VM = np.zeros((len(trefs), lib.NW + 1, lib.NN), np.float32)
+        for i, tr in enumerate(trefs):
+            with rd.at(tr) as det:
+                f = lib.features(det, tr + pk, p0r)
+            V[i], B[i], R[i], NC[i], VM[i] = f["vnode"], f["band"], f["ref"], f["ncnt"], f["vmax"]
             if i == 0:
                 out[f"{ifo}_sig_on"] = np.concatenate([f["sig"][j] for j in lib.LEVELS])
-        for k, v in (("vnode", V), ("band", B), ("ref", R)):
+        for k, v in (("vnode", V), ("band", B), ("ref", R), ("ncnt", NC), ("vmax", VM)):
             out[f"{ifo}_{k}"] = v
-        d = describe(det, prm["protect"])
+        with rd.at(0.0) as det:
+            d = describe(det, prm["protect"])
         for k, v in d.items():
             out[f"{ifo}_desc_{k}"] = v
-        del det
+        del rd
     np.savez(SCR / "feat" / f"{name}.npz", **out)
     return name, time.time() - t_start
 

@@ -61,7 +61,7 @@ for a, j in zip(ax, (3, 5, 8)):
     a.set_yscale("log"); a.set_title(f"level {j}: all {2**j} nodes pooled"); a.set_xlabel("|u'|")
 ax[0].legend(frameon=False, fontsize=7)
 """)
-md("## 3. Stacked tests: max z, p, global p")
+md("## 3. Stacked tests: max z, p, global p (fixed null, 2026-12-28)")
 code(r"""
 RS = json.loads((W / "results.json").read_text())
 display(pd.DataFrame(RS["tests"]).T[["max_z", "p", "window", "cell", "on", "null_mean", "null_sd", "null_max_z_median", "min_z", "n_cells"]])
@@ -75,12 +75,41 @@ print("without GW200220_124850 (H1 glitch next to the merger; descriptive):", {k
       "global post", round(RD["global_p_post"], 3))
 display(Image(W / "zmaps.png"))
 """)
-md("## 4. Sensitivity (injections into the real residual, 20 fake-time sets + on-source)")
+md("## 4. Sensitivity (injections into the real residual, 20 fake-time sets + on-source; fixed null)")
 code(r"""
 SE = json.loads((W / "sensitivity.json").read_text())
 rows = [{"injection": t, "family": f, **v} for t, d in SE["summary"].items() for f, v in d.items()]
 display(pd.DataFrame(rows).pivot(index="family", columns="injection", values=["a50", "a90", "on_source"]))
 display(Image(W / "sensitivity.png"))
+""")
+md(r"""
+## 5. Fixed null (2026-12-28): fake merger times get the merger's ungated zone
+
+The transient mask keeps the merger zone [−1, +0.5] s ungated; the first null gated glitches at the fake times
+everywhere, so the fakes were cleaner than the on-source. Now each fake time t_ref is gated with the zone at
+[t_ref − 1, t_ref + 0.5] (`overtone.combine.zone_window`, `prep.RefDet`); on-source is bit-identical. Sections 3 and 4
+above already show the fixed-null results. Below: the zone statistics, where GW200220_124850 now sits, and the two
+secondary (not pre-registered) outlier-robust variants: trimmed (each detector-event cell's largest u' dropped) and
+rank-based (per-event rank normal scores, `rank.py`).
+""")
+code(r"""
+FZ = json.loads((W / "fakezone.json").read_text())
+print(json.dumps(FZ["zones"], indent=1))
+print(json.dumps(FZ["K_cell"], indent=1))
+""")
+code(r"""
+tab = {}
+for tag, fn in (("fixed", "results.json"), ("fixed, trimmed", "results_trim.json"), ("fixed, rank", "results_rank.json")):
+    R = json.loads((W / fn).read_text())
+    tab[tag] = {**{k: round(v["p"], 3) for k, v in R["tests"].items() if k.endswith("_post")},
+                "global post": round(R["global_p_post"], 3), "global all": round(R["global_p_all"], 3)}
+tab["first null (before)"] = {"Vn_post": 0.153, "V_post": 0.758, "K_post": 0.0099, "T3_post": 0.732, "T4_post": 0.225,
+                              "T5_post": 0.172, "AD_post": 0.896, "C_post": 0.807, "global post": 0.063, "global all": 0.12}
+display(pd.DataFrame(tab))
+display(Image(W / "zmaps_rank.png"))
+SR = json.loads((W / "sensitivity_rank.json").read_text())
+rows = [{"injection": t, "family": f, **v} for t, d in SR["summary"].items() for f, v in d.items()]
+display(pd.DataFrame(rows).pivot(index="family", columns="injection", values=["a50", "a90", "on_source"]))
 """)
 nbf.write(nb, NB)
 print("wrote", NB)
