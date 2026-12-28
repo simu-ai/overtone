@@ -1,0 +1,51 @@
+{
+ "topic": "wavelet: wavelet-packet coefficient-magnitude distributions directly after vs before the merger",
+ "date": "2026-12-28",
+ "written_before_on_source": true,
+ "input": {
+  "data": "raw path (overtone.rawpath.load, data/raw/<EVENT>-raw.npz): full-band whitened residual of the whole span (float16 copy, float32 within +-64 s), NOT band-passed, multiplied by the transient-mask gate window w (combine.gate_window)",
+  "events": "all 113 raw-path events (GW230904_051013 included: its template was fixed in external_signal v1.3 and its raw files replaced), 226 detector-events",
+  "reference_time": "per detector: peak of |analytic signal| of the whitened template (template_near), as shortwin; fakes: fake time + the same per-detector peak offset",
+  "params": "params.json (code/params.py): peak, protect (p0, p1), amplitude, f220 and tau220 (Berti fits from PE final mass, detector frame, and final spin; for the injections only), rho_rd per detector, 300 fake times"
+ },
+ "transform": {
+  "wavelet": "sym8, orthonormal, mode periodization, full wavelet-packet tree; levels j = 3..8 kept (node bandwidth 2048/2^j = 256, 128, 64, 32, 16, 8 Hz at fs 4096); nodes in frequency order (natural index = Gray code of the frequency index); 504 nodes in all",
+  "stretch": "each reference time r is transformed on its own stretch [r + p0' - 70 s, r + 6 s] (p0' = p0 - peak offset), start snapped to a multiple of 256 samples of the global sample grid, length a multiple of 256; coefficients are selected by time well inside it (>= 6 s from both ends)",
+  "coefficient_time": "centre time of coefficient i of node (j, k) = stretch start + (i 2^j + delta_jk)/fs, delta_jk calibrated from the energy centroid of the impulse response (code/lib.py)",
+  "mask": "a coefficient is dropped if any sample with w < 1 lies within its support (centre +- h_j, h_j = half-width holding 99.9 % of the impulse-response energy, max over the level's nodes)",
+  "normalisation": "u' = c / sigma_pre(node), sigma_pre^2 = mean c^2 of that node over the detector-event's own pre-merger reference stretch; descriptive check (not in the tests): per node off-source rms, robust sigma (1.4826 MAD), excess kurtosis and |u| > 3, 4, 5 tail fractions over the whole span's clean coefficients (>= 16 s inside, outside [p0 - 5, p1 + 5]) against N(0, 1)"
+ },
+ "windows_relative_to_r": {
+  "post0": "[0, T) for T = 0.25, 0.5, 1, 2, 4 s (starts at the merger)",
+  "post50": "[0.05, T) for the same T (skips the first 50 ms, the known template-fit deficit)",
+  "mirror": "[p0' - T, p0') for the same T (control: adjacent to the protected-window start)",
+  "reference": "[p0' - 64, p0' - 4) (60 s, before the signal, disjoint from the mirror windows)",
+  "assignment": "a coefficient belongs to a window if its centre time lies inside"
+ },
+ "cells": {
+  "nodes": "504 (level, node) cells",
+  "bands": "38 (level, octave) groups: the nodes of a level pooled by octave of their centre frequency, edges 0, 16, 32, 64, 128, 256, 512, 1024, 2048 Hz (empty groups dropped)",
+  "windows": "10 post (post0 + post50) and 5 mirror",
+  "eligibility": "a cell needs >= 10 detector-events with >= 1 unmasked coefficient"
+ },
+ "families": {
+  "Vn": "per node: stack mean over detector-events of mean(u'^2) in the window (variance ratio post / reference). Excess = larger",
+  "V": "per band: pooled sum u'^2 / pooled count over detector-events",
+  "K": "per band: pooled excess kurtosis of u' in the window (sum u'^4 / N) / (sum u'^2 / N)^2 - 3, minus the pooled excess kurtosis of the reference stretch (fixed-power shape change). Excess = larger",
+  "T3, T4, T5": "per band: pooled fraction |u'| > 3, 4, 5 in the window minus the pooled reference fraction. Excess = larger",
+  "AD": "per band: signed binned two-sample Anderson-Darling statistic between pooled |u'| histograms of window and reference, bins edges 0, 0.5, ..., 4.5, 5, 6, inf; sign + where the window's survival function lies above the reference's (heavier / wider). Excess = larger",
+  "C": "H1 x L1 coincident: per band, per event min(V_H1, V_L1) of the detector-event variance ratios, mean over events with both. Excess = larger"
+ },
+ "tests": "8 families x {post (10 windows), mirror (5 windows)} = 16 tests; statistic = max z over the test's cells, z = (on - null mean) / null sd per cell; all one-sided (excess only)",
+ "null": "300 fake reference times per event on a 0.25 s grid, common to both detectors, whose stretch [f + p0 - 70, f + 6] lies >= 16 s inside the span and is disjoint from the real [p0 - 2, 6]; processed identically. 10000 null stacks, each draws one fake per event (one index shared by detectors, families and windows). Per-test p = fraction of null stacks with max z >= on-source",
+ "global_p": "primary: calibrated min-p over the 8 post tests; also reported: over all 16",
+ "near_merger": "the first ~50 ms are depleted by the template fit (on/null ~0.77 within 5 ms); only excesses count; the post50 windows skip it",
+ "outliers": "amplitude refits |A - 1| > 0.2 listed; the stack without them is a descriptive rerun",
+ "sensitivity": {
+  "realisations": "on-source (1) and 20 sets of fake times (one random fake per event)",
+  "a_ringdown": "whitened (flat-ASD) damped sinusoid f220, tau220, phase 0, starting at r, per-detector SNR eps * rho_rd; eps 0.2, 0.3, 0.4, 0.6, 0.8, 1.2, 1.6",
+  "b_burst": "Gaussian-enveloped white noise band-limited to 20-1000 Hz, envelope sigma 5 ms centred at r + 20 ms, per-detector whitened SNR rho_b 2, 3, 4, 6, 8, 12, 16",
+  "c_impulses": "fixed power in [r, r + 1 s): data scaled by sqrt(1 - f) there (5 ms cos^2 edges) plus 8 unit deltas at uniform random times with random signs, total energy f x the window's sample count; f 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4",
+  "detection": "per-test p < 0.01 against the null; amplitude50 / amplitude90 = smallest grid amplitude detected in 50 / 90 % of fake-time realisations; on-source detection reported"
+ }
+}
