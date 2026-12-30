@@ -1,0 +1,77 @@
+{
+ "peak_z>0 | zone [-1, 0.5]": {
+  "on_detector_events": 2,
+  "expected_from_fakes": 3.27,
+  "poisson_p_low": 0.36548690564706
+ },
+ "peak_z>0 | protected [p0, p1]": {
+  "on_detector_events": 4,
+  "expected_from_fakes": 9.463333333333333,
+  "poisson_p_low": 0.04120407424387876
+ },
+ "peak_z>0 | [-8, 2]": {
+  "on_detector_events": 6,
+  "expected_from_fakes": 12.09,
+  "poisson_p_low": 0.04357995039076388
+ },
+ "peak_z>0 | mirror [p0-4, p0)": {
+  "on_detector_events": 5,
+  "expected_from_fakes": 6.086666666666667,
+  "poisson_p_low": 0.43186140179345484
+ },
+ "peak_z>0 | reference [p0-64, p0-4)": {
+  "on_detector_events": 49,
+  "expected_from_fakes": 47.17666666666667,
+  "poisson_p_low": 0.6404509495166771
+ },
+ "peak_z>6 | zone [-1, 0.5]": {
+  "on_detector_events": 0,
+  "expected_from_fakes": 1.11,
+  "poisson_p_low": 0.329558961075189
+ },
+ "peak_z>6 | protected [p0, p1]": {
+  "on_detector_events": 1,
+  "expected_from_fakes": 2.8966666666666665,
+  "poisson_p_low": 0.2151230304535124
+ },
+ "peak_z>6 | [-8, 2]": {
+  "on_detector_events": 3,
+  "expected_from_fakes": 3.68,
+  "poisson_p_low": 0.49833549293708346
+ },
+ "peak_z>6 | mirror [p0-4, p0)": {
+  "on_detector_events": 2,
+  "expected_from_fakes": 1.8566666666666667,
+  "poisson_p_low": 0.7154037336943277
+ },
+ "peak_z>6 | reference [p0-64, p0-4)": {
+  "on_detector_events": 15,
+  "expected_from_fakes": 18.296666666666667,
+  "poisson_p_low": 0.2639241811899277
+ },
+ "peak_z>20 | zone [-1, 0.5]": {
+  "on_detector_events": 0,
+  "expected_from_fakes": 0.5966666666666667,
+  "poisson_p_low": 0.5506440605584249
+ },
+ "peak_z>20 | protected [p0, p1]": {
+  "on_detector_events": 1,
+  "expected_from_fakes": 1.4933333333333334,
+  "poisson_p_low": 0.5600591756595656
+ },
+ "peak_z>20 | [-8, 2]": {
+  "on_detector_events": 2,
+  "expected_from_fakes": 1.83,
+  "poisson_p_low": 0.722574895364877
+ },
+ "peak_z>20 | mirror [p0-4, p0)": {
+  "on_detector_events": 0,
+  "expected_from_fakes": 1.0066666666666666,
+  "poisson_p_low": 0.36543506852567714
+ },
+ "peak_z>20 | reference [p0-64, p0-4)": {
+  "on_detector_events": 10,
+  "expected_from_fakes": 9.263333333333334,
+  "poisson_p_low": 0.6743457507589496
+ }
+}
